@@ -5,5 +5,6 @@
 -- RLS: lesen/anlegen/ändern für anon offen (wer den Link hat, arbeitet mit). Trigger schützen id, board, autor, likes.
 -- Funktionen (anon): smv_board_anlegen(id, titel), smv_vorlage_beanspruchen(board), smv_like(id, ±1),
 --                    smv_pad_basis(board, bis, daten) – verdichtet den Notizblock ab 150 Änderungen.
+-- Fotos: Spalte smv_karten.bild (Pfad), öffentlicher Storage-Bucket smv-fotos (max. 5 MB, JPEG/PNG/WebP; App verkleinert auf 1600 px). Migration smv_fotos.
 -- Realtime: alle drei Tabellen in der Publikation supabase_realtime.
 -- Vollständiger Code: Supabase → Database → Migrations.
