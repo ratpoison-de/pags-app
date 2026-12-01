@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A81010">
+<title>SMV-Pinnwand – PAGS Külsheim</title>
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<script src="../config.js?v=20261201"></script>
+<style>
+:root{--red:#A81010;--red-dark:#860000;--tint:#FFF4F2;--line:#E1E1E1;--text:#2E2E2E;--muted:#6F6F6F;--bg:#F3F1EE;
+  --gelb:#FFF2A8;--rosa:#FFD6DE;--blau:#D3E8FF;--gruen:#D6F2D3;--lila:#E6DBFF;--weiss:#FFFFFF;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.45 "Open Sans",Arial,sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.hidden{display:none!important}
+
+/* Kopf */
+header{background:var(--red);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;flex:none}
+header .in{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .logo{height:40px;width:auto;background:#fff;border-radius:7px;padding:3px 5px;flex:none}
+header .tt{min-width:0;flex:1 1 220px}
+header h1{margin:0;font-size:1.05rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 button{all:unset;cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.5)}
+header .sub{font-size:.76rem;opacity:.9}
+.status{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:.78rem;white-space:nowrap}
+.status i{width:8px;height:8px;border-radius:50%;background:#7CE07C;display:inline-block}
+.status.speichert i{background:#FFD45C;animation:puls 1s infinite}
+.status.offline i{background:#FF8A8A}
+@keyframes puls{50%{opacity:.35}}
+.leute{display:flex;align-items:center}
+.leute span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;color:#fff;border:2px solid var(--red);margin-left:-7px;position:relative}
+.leute span.tippt::after{content:"✎";position:absolute;right:-5px;bottom:-5px;background:#fff;color:var(--red);border-radius:50%;width:15px;height:15px;font-size:.6rem;display:grid;place-items:center}
+.leute em{font-style:normal;font-size:.76rem;margin-left:6px;opacity:.9;white-space:nowrap}
+.kn{display:flex;gap:6px;flex-wrap:wrap}
+.hb{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:6px 10px;cursor:pointer;font-size:.82rem;white-space:nowrap}
+.hb:hover{background:rgba(255,255,255,.24)}
+
+/* Reiter */
+.reiter{display:flex;gap:4px;padding:8px 14px 0;flex:none}
+.reiter button{border:1px solid var(--line);border-bottom:none;background:#E9E6E2;border-radius:10px 10px 0 0;padding:7px 14px;cursor:pointer;font-weight:600;font-size:.86rem;color:var(--muted)}
+.reiter button[aria-selected=true]{background:#fff;color:var(--red)}
+.reiter .platz{flex:1}
+.reiter small{align-self:center;color:var(--muted);font-size:.74rem}
+
+main{flex:1;min-height:0;display:flex;gap:0;background:#fff;border-top:1px solid var(--line)}
+#bereichBoard{flex:1;min-width:0;display:flex;flex-direction:column}
+#bereichPad{width:400px;flex:none;border-left:1px solid var(--line);display:flex;flex-direction:column;background:#FFFDF8}
+main.nurBoard #bereichPad{display:none}
+main.nurPad #bereichBoard{display:none}
+main.nurPad #bereichPad{width:auto;flex:1;border-left:none}
+
+/* Pinnwand */
+.board{flex:1;min-height:0;overflow:auto;display:flex;gap:14px;padding:14px;align-items:flex-start;background:
+  radial-gradient(circle at 1px 1px,#E4DED6 1px,transparent 0) 0 0/18px 18px,#F8F6F2}
+.spalte{width:290px;flex:none;background:#EFECE7;border-radius:14px;display:flex;flex-direction:column;max-height:100%}
+.spalte.drueber{outline:2px dashed var(--red);outline-offset:-2px}
+.sk{display:flex;align-items:center;gap:6px;padding:10px 10px 6px 14px}
+.sk h2{margin:0;font-size:.95rem;flex:1;min-width:0;overflow-wrap:anywhere}
+.sk .anz{font-size:.74rem;color:var(--muted);background:#fff;border-radius:999px;padding:1px 8px}
+.ib{border:none;background:transparent;cursor:pointer;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;color:var(--muted);font-size:1.05rem;flex:none}
+.ib:hover{background:rgba(0,0,0,.06);color:var(--text)}
+.karten{overflow-y:auto;padding:4px 10px 6px;display:flex;flex-direction:column;gap:9px;min-height:30px}
+.neu{margin:4px 10px 10px;border:1.5px dashed #C8C1B8;background:transparent;border-radius:10px;padding:8px;cursor:pointer;color:var(--muted);font-weight:600}
+.neu:hover{border-color:var(--red);color:var(--red);background:#fff}
+.karte{background:var(--gelb);border-radius:10px;padding:10px 12px 8px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.04);cursor:grab;position:relative;animation:rein .25s ease}
+@keyframes rein{from{transform:scale(.96);opacity:.3}}
+.karte.zieht{opacity:.45}
+.karte.markiert{box-shadow:0 0 0 3px #FFB300}
+.karte .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem}
+.karte .tx a{color:#0B57A3}
+.karte .fu{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.74rem;color:rgba(0,0,0,.55)}
+.karte .fu .au{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.like{border:none;background:rgba(255,255,255,.55);border-radius:999px;padding:2px 9px;cursor:pointer;font-size:.78rem;display:inline-flex;gap:4px;align-items:center}
+.like.an{background:#fff;color:var(--red);font-weight:700}
+.karte .bearb{position:absolute;top:4px;right:4px;opacity:0;background:rgba(255,255,255,.7)}
+.karte:hover .bearb,.karte:focus-within .bearb{opacity:1}
+@media (hover:none){.karte .bearb{opacity:.75}}
+.neueSpalte{width:220px;flex:none;border:2px dashed #CFC8BF;border-radius:14px;background:transparent;padding:14px;cursor:pointer;color:var(--muted);font-weight:600}
+.neueSpalte:hover{border-color:var(--red);color:var(--red)}
+
+/* Notizblock */
+.pk{padding:10px 14px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.pk h2{margin:0;font-size:.95rem;flex:1}
+.pk small{color:var(--muted);font-size:.74rem}
+#pad{flex:1;min-height:0;width:100%;border:none;resize:none;padding:16px 18px 40px;font:15px/1.6 "Open Sans",Arial,sans-serif;color:var(--text);background:
+  repeating-linear-gradient(#FFFDF8 0 23px,#EEE8DC 23px 24px);background-attachment:local;outline:none}
+#pad:disabled{opacity:.6}
+.pf{padding:6px 14px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted);display:flex;gap:10px}
+.pf span:first-child{flex:1}
+
+footer{flex:none;text-align:center;font-size:.72rem;color:var(--muted);padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+
+/* Dialoge */
+dialog{border:none;border-radius:16px;padding:0;width:min(460px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(40,20,20,.45)}
+dialog form{padding:18px}
+dialog h3{margin:0 0 12px;font-size:1.08rem}
+dialog label{display:block;font-weight:600;font-size:.86rem;margin:0 0 4px}
+dialog textarea,dialog input[type=text],dialog select{width:100%;font:inherit;padding:10px 12px;border:1px solid #C9C9C9;border-radius:10px;background:#fff;color:var(--text);margin-bottom:12px}
+dialog textarea{min-height:120px;resize:vertical}
+dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--red);outline:2px solid rgba(168,16,16,.15)}
+.farben{display:flex;gap:8px;margin-bottom:14px}
+.farben label{margin:0}
+.farben input{position:absolute;opacity:0;pointer-events:none}
+.farben span{display:block;width:32px;height:32px;border-radius:50%;border:2px solid rgba(0,0,0,.12);cursor:pointer}
+.farben input:checked+span{border:3px solid var(--text)}
+.farben input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.db{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.btn{border:1px solid #C9C9C9;background:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:var(--red-dark)}
+.btn.weg{color:var(--red);border-color:#E7B9B9;margin-right:auto}
+.hinweis{font-size:.82rem;color:var(--muted);margin:0 0 12px}
+.qr{display:block;margin:4px auto 10px;width:220px;height:220px;image-rendering:pixelated}
+.link{word-break:break-all;font-size:.86rem;background:var(--tint);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+
+/* Lade-/Fehlerbild */
+.mitte{flex:1;display:grid;place-items:center;padding:30px;text-align:center;color:var(--muted)}
+.mitte .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;max-width:420px}
+
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#2E2E2E;color:#fff;padding:9px 16px;border-radius:10px;font-size:.86rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+#toast.an{opacity:1}
+
+@media (max-width:900px){
+  #bereichPad{width:340px}
+}
+@media (max-width:720px){
+  main.beide #bereichPad{display:none}
+  .reiter [data-ansicht=beide]{display:none}
+  header .logo{height:34px}
+  .leute em{display:none}
+  header .sub,.reiter small{display:none}
+  .hb{padding:5px 8px;font-size:.78rem}
+  .reiter button{white-space:nowrap}
+  .spalte{width:min(290px,calc(100vw - 60px))}
+}
+
+/* Druck: Protokoll */
+#druck{display:none}
+@media print{
+  @page{size:A4;margin:16mm 16mm 18mm}
+  body{display:block;overflow:visible;background:#fff;height:auto;font-family:Arial,sans-serif}
+  body>*:not(#druck){display:none!important}
+  #druck{display:block;font-size:10.5pt;line-height:1.45;color:#000}
+  #druck .dk{display:flex;align-items:center;gap:12px;border-bottom:2px solid #A81010;padding-bottom:8px;margin-bottom:14px}
+  #druck .dk img{height:38px}
+  #druck h1{font-size:15pt;margin:0}
+  #druck h2{font-size:12pt;color:#A81010;margin:16px 0 6px;break-after:avoid}
+  #druck pre{white-space:pre-wrap;font:inherit;margin:0}
+  #druck ul{margin:0;padding-left:18px}
+  #druck li{margin-bottom:4px;break-inside:avoid}
+  #druck .klein{font-size:8.5pt;color:#555}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="in">
+    <img class="logo" src="../img/logo.png" alt="PAGS Külsheim" width="80" height="40">
+    <div class="tt">
+      <h1><button id="titelKnopf" type="button" title="Titel ändern">SMV-Pinnwand</button></h1>
+      <div class="sub">SMV der Pater-Alois-Grimm-Schule · Pinnwand &amp; gemeinsamer Notizblock</div>
+    </div>
+    <div class="status speichert" id="status" role="status" aria-live="polite"><i></i><span>Verbinde …</span></div>
+    <div class="leute" id="leute" aria-label="Gerade online"></div>
+    <div class="kn">
+      <button class="hb" id="kTeilen" type="button">QR / Link</button>
+      <button class="hb" id="kProtokoll" type="button">Protokoll drucken</button>
+      <button class="hb" id="kExport" type="button">Export</button>
+      <button class="hb" id="kName" type="button" title="Namen ändern">👤 <span id="meinName">–</span></button>
+    </div>
+  </div>
+</header>
+
+<nav class="reiter" role="tablist" aria-label="Ansicht">
+  <button type="button" role="tab" data-ansicht="beide" aria-selected="true">Beides</button>
+  <button type="button" role="tab" data-ansicht="board" aria-selected="false">📋 Pinnwand</button>
+  <button type="button" role="tab" data-ansicht="pad" aria-selected="false">📝 Notizblock</button>
+  <span class="platz"></span>
+  <small>Jede Änderung wird sofort gespeichert.</small>
+</nav>
+
+<main id="main" class="beide">
+  <div class="mitte" id="laden"><div class="box">Pinnwand wird geladen …</div></div>
+  <section id="bereichBoard" class="hidden" aria-label="Pinnwand">
+    <div class="board" id="board"></div>
+  </section>
+  <section id="bereichPad" class="hidden" aria-label="Gemeinsamer Notizblock">
+    <div class="pk"><h2>📝 Gemeinsamer Notizblock</h2><small id="tippen"></small></div>
+    <textarea id="pad" spellcheck="true" disabled placeholder="Hier gemeinsam mitschreiben – alle sehen es live."></textarea>
+    <div class="pf"><span>Alle schreiben gleichzeitig mit · speichert automatisch</span><span id="zeichen">0 Zeichen</span></div>
+  </section>
+</main>
+
+<footer>SMV-Pinnwand der PAGS Külsheim · entwickelt von Thorsten von Plotho-Kettner</footer>
+
+<!-- Name -->
+<dialog id="dName">
+  <form method="dialog" id="fName">
+    <h3>Willkommen beim SMV-Treffen!</h3>
+    <p class="hinweis">Dein Name steht an deinen Karten und zeigt den anderen, wer gerade da ist.</p>
+    <label for="eName">Vorname</label>
+    <input type="text" id="eName" maxlength="40" autocomplete="given-name" required>
+    <label for="eKlasse">Klasse oder Rolle (z. B. 7b, Schülersprecherin, Lehrkraft)</label>
+    <input type="text" id="eKlasse" maxlength="18">
+    <div class="db"><button class="btn pri" value="ok">Los geht’s</button></div>
+  </form>
+</dialog>
+
+<!-- Karte -->
+<dialog id="dKarte">
+  <form method="dialog" id="fKarte">
+    <h3 id="kTitel">Neue Karte</h3>
+    <label for="kText">Text</label>
+    <textarea id="kText" maxlength="2000" required placeholder="Deine Idee, Frage, Aufgabe …"></textarea>
+    <label>Farbe</label>
+    <div class="farben" id="kFarben"></div>
+    <label for="kSpalte">Spalte</label>
+    <select id="kSpalte"></select>
+    <div class="db">
+      <button class="btn weg" type="button" id="kLoeschen">Löschen</button>
+      <button class="btn" value="abbr" formnovalidate>Abbrechen</button>
+      <button class="btn pri" value="ok">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Text-Eingabe (Spalte, Titel) -->
+<dialog id="dEingabe">
+  <form method="dialog">
+    <h3 id="eTitel">Spalte</h3>
+    <input type="text" id="eWert" maxlength="60" required>
+    <div class="db">
+      <button class="btn weg" type="button" id="eLoeschen">Spalte löschen</button>
+      <button class="btn" value="abbr" formnovalidate>Abbrechen</button>
+      <button class="btn pri" value="ok">Übernehmen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Teilen -->
+<dialog id="dTeilen">
+  <form method="dialog">
+    <h3>Zur Pinnwand einladen</h3>
+    <p class="hinweis">QR-Code mit dem iPad oder Handy scannen – oder den Link teilen.</p>
+    <img class="qr" id="qrBild" alt="QR-Code zur Pinnwand">
+    <div class="link" id="teilLink"></div>
+    <div class="db">
+      <button class="btn" type="button" id="kKopieren">Link kopieren</button>
+      <button class="btn pri" value="ok">Fertig</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Export -->
+<dialog id="dExport">
+  <form method="dialog">
+    <h3>Export</h3>
+    <p class="hinweis">Lädt Notizblock und alle Karten als Datei herunter – z. B. fürs Protokoll oder zum Weiterarbeiten.</p>
+    <div class="db" style="justify-content:stretch">
+      <button class="btn" type="button" id="xTxt">Textdatei (.txt)</button>
+      <button class="btn" type="button" id="xMd">Markdown (.md)</button>
+      <button class="btn" type="button" id="xJson">Sicherung (.json)</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <p class="hinweis">Für ein weiteres Treffen eine neue, leere Pinnwand anlegen:</p>
+    <div class="db"><button class="btn" type="button" id="xNeu">Neue Pinnwand …</button><button class="btn pri" value="ok">Schließen</button></div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+<div id="druck"></div>
+
+<script type="module">
+import * as Y from 'https://esm.sh/yjs@13.6.27';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import QRCode from 'https://esm.sh/qrcode@1.5.4';
+
+const C = window.PAGS_CONFIG;
+const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 20 } } });
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const BOARD = (params.get('b') || 'smv-2026-12-02').toLowerCase();
+const FARBEN = { gelb: 'Gelb', rosa: 'Rosa', blau: 'Blau', gruen: 'Grün', lila: 'Lila', weiss: 'Weiß' };
+const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+let board = null;                 // {id,titel,spalten}
+const karten = new Map();         // id -> karte
+let ich = ls.get('smv-ich', null); // {name, klasse}
+let gelikt = new Set(ls.get('smv-likes-' + BOARD, []));
+let kanal = null;
+
+/* ---------- Status ---------- */
+let offen = 0, offline = false, zuletzt = null;
+function status() {
+  const el = $('#status');
+  el.className = 'status' + (offline ? ' offline' : offen ? ' speichert' : '');
+  el.querySelector('span').textContent = offline ? 'Offline – wird nachgeholt'
+    : offen ? 'Speichert …'
+    : zuletzt ? 'Gespeichert ' + zuletzt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    : 'Verbunden';
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('an'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('an'), 2200); }
+const autorName = () => ich ? (ich.klasse ? `${ich.name} (${ich.klasse})` : ich.name) : 'Gast';
+
+/* ---------- Warteschlange: jede Änderung wird gespeichert, bei Fehlern erneut versucht ---------- */
+const schlange = ls.get('smv-schlange-' + BOARD, []);
+let laeuft = false;
+function einreihen(op) { schlange.push(op); ls.set('smv-schlange-' + BOARD, schlange); abarbeiten(); }
+async function abarbeiten() {
+  if (laeuft) return; laeuft = true;
+  while (schlange.length) {
+    offen = schlange.length; status();
+    const op = schlange[0];
+    let fehler = null;
+    try {
+      if (op.t === 'karte') ({ error: fehler } = await sb.from('smv_karten').upsert(op.k));
+      else if (op.t === 'weg') ({ error: fehler } = await sb.from('smv_karten').delete().eq('id', op.id));
+      else if (op.t === 'like') ({ error: fehler } = await sb.rpc('smv_like', { p_id: op.id, p_delta: op.d }));
+      else if (op.t === 'board') ({ error: fehler } = await sb.from('smv_boards').update(op.w).eq('id', BOARD));
+    } catch (e) { fehler = e; }
+    if (fehler && /fetch|network|Failed|timeout/i.test(String(fehler.message || fehler))) {
+      offline = true; status(); await new Promise(r => setTimeout(r, 3000)); continue;
+    }
+    if (fehler) console.warn('Speichern abgelehnt', op, fehler);
+    offline = false; schlange.shift(); ls.set('smv-schlange-' + BOARD, schlange); zuletzt = new Date();
+  }
+  offen = 0; laeuft = false; status();
+}
+addEventListener('online', () => { abarbeiten(); padSenden(); });
+
+/* ---------- Pinnwand ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const sortiert = sp => [...karten.values()].filter(k => k.spalte === sp).sort((a, b) => a.pos - b.pos);
+
+function zeichneBoard() {
+  if (!board) return;
+  $('#titelKnopf').textContent = board.titel;
+  document.title = board.titel + ' – SMV PAGS';
+  const el = $('#board');
+  const scroll = [...el.querySelectorAll('.karten')].map(k => k.scrollTop), sx = el.scrollLeft;
+  const ids = new Set(board.spalten.map(s => s.id));
+  // Karten in gelöschten Spalten landen in der ersten Spalte
+  for (const k of karten.values()) if (!ids.has(k.spalte) && board.spalten[0]) k.spalte = board.spalten[0].id;
+  el.innerHTML = board.spalten.map(s => {
+    const ks = sortiert(s.id);
+    return `<div class="spalte" data-sp="${esc(s.id)}">
+      <div class="sk"><h2>${esc(s.titel)}</h2><span class="anz">${ks.length}</span>
+        <button class="ib" data-akt="spalte" data-sp="${esc(s.id)}" title="Spalte bearbeiten" aria-label="Spalte ${esc(s.titel)} bearbeiten">⋯</button></div>
+      <div class="karten" data-sp="${esc(s.id)}">${ks.map(karteHtml).join('')}</div>
+      <button class="neu" data-akt="neu" data-sp="${esc(s.id)}">＋ Karte hinzufügen</button>
+    </div>`;
+  }).join('') + (board.spalten.length < 12 ? `<button class="neueSpalte" data-akt="neueSpalte">＋ Neue Spalte</button>` : '');
+  el.querySelectorAll('.karten').forEach((k, i) => k.scrollTop = scroll[i] || 0);
+  el.scrollLeft = sx;
+}
+function karteHtml(k) {
+  const an = gelikt.has(k.id);
+  return `<article class="karte" draggable="true" data-id="${k.id}" style="background:var(--${k.farbe})" tabindex="0">
+    <div class="tx">${linkify(k.text)}</div>
+    <div class="fu"><span class="au">${esc(k.autor || '')}</span>
+      <button class="like${an ? ' an' : ''}" data-akt="like" data-id="${k.id}" aria-pressed="${an}" aria-label="Gefällt mir">${an ? '♥' : '♡'} ${k.likes || 0}</button></div>
+    <button class="ib bearb" data-akt="bearb" data-id="${k.id}" aria-label="Karte bearbeiten">✎</button>
+  </article>`;
+}
+
+$('#board').addEventListener('click', e => {
+  const b = e.target.closest('[data-akt]');
+  if (!b) { const k = e.target.closest('.karte'); if (k && !e.target.closest('a')) karteDialog(karten.get(k.dataset.id)); return; }
+  const akt = b.dataset.akt;
+  if (akt === 'neu') karteDialog(null, b.dataset.sp);
+  else if (akt === 'bearb') karteDialog(karten.get(b.dataset.id));
+  else if (akt === 'like') like(b.dataset.id);
+  else if (akt === 'spalte') spalteDialog(b.dataset.sp);
+  else if (akt === 'neueSpalte') spalteDialog(null);
+});
+$('#board').addEventListener('keydown', e => {
+  const k = e.target.closest('.karte');
+  if (k && e.target === k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); karteDialog(karten.get(k.dataset.id)); }
+});
+
+function like(id) {
+  const k = karten.get(id); if (!k) return;
+  const d = gelikt.has(id) ? -1 : 1;
+  d > 0 ? gelikt.add(id) : gelikt.delete(id);
+  ls.set('smv-likes-' + BOARD, [...gelikt]);
+  k.likes = Math.max(0, (k.likes || 0) + d);
+  zeichneBoard();
+  einreihen({ t: 'like', id, d });
+}
+
+/* Karten-Dialog */
+const dK = $('#dKarte'); let aktKarte = null, neueSpalte = null;
+$('#kFarben').innerHTML = Object.entries(FARBEN).map(([f, n]) =>
+  `<label title="${n}"><input type="radio" name="farbe" value="${f}" aria-label="${n}"><span style="background:var(--${f})"></span></label>`).join('');
+function karteDialog(k, sp) {
+  aktKarte = k; neueSpalte = sp || null;
+  $('#kTitel').textContent = k ? 'Karte bearbeiten' : 'Neue Karte';
+  $('#kText').value = k ? k.text : '';
+  const farbe = k ? k.farbe : (ls.get('smv-farbe', 'gelb'));
+  dK.querySelectorAll('[name=farbe]').forEach(r => r.checked = r.value === farbe);
+  $('#kSpalte').innerHTML = board.spalten.map(s => `<option value="${esc(s.id)}">${esc(s.titel)}</option>`).join('');
+  $('#kSpalte').value = k ? k.spalte : sp;
+  $('#kLoeschen').classList.toggle('hidden', !k);
+  dK.showModal(); setTimeout(() => $('#kText').focus(), 30);
+}
+$('#kText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dK.close('ok'); } });
+dK.addEventListener('close', () => {
+  if (dK.returnValue !== 'ok') return;
+  const text = $('#kText').value.trim(); if (!text) return;
+  const farbe = dK.querySelector('[name=farbe]:checked')?.value || 'gelb';
+  ls.set('smv-farbe', farbe);
+  const spalte = $('#kSpalte').value;
+  let k;
+  if (aktKarte) {
+    k = { ...aktKarte, text, farbe };
+    if (spalte !== aktKarte.spalte) { k.spalte = spalte; k.pos = endPos(spalte); }
+  } else {
+    k = { id: crypto.randomUUID(), board: BOARD, spalte, text, farbe, autor: autorName(), likes: 0, pos: endPos(spalte) };
+  }
+  karten.set(k.id, k); zeichneBoard();
+  einreihen({ t: 'karte', k: speicherForm(k) });
+  if (!aktKarte) setTimeout(() => document.querySelector(`.karte[data-id="${k.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
+});
+$('#kLoeschen').addEventListener('click', () => {
+  if (!aktKarte || !confirm('Diese Karte wirklich löschen?')) return;
+  karten.delete(aktKarte.id); einreihen({ t: 'weg', id: aktKarte.id }); dK.close('weg'); zeichneBoard();
+});
+const speicherForm = k => ({ id: k.id, board: BOARD, spalte: k.spalte, text: k.text, farbe: k.farbe, autor: k.autor, pos: k.pos });
+const endPos = sp => { const l = sortiert(sp); return l.length ? l[l.length - 1].pos + 1000 : 1000; };
+
+/* Ziehen & Ablegen */
+let gezogen = null;
+$('#board').addEventListener('dragstart', e => {
+  const k = e.target.closest('.karte'); if (!k) return;
+  gezogen = k.dataset.id; k.classList.add('zieht');
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', gezogen);
+});
+$('#board').addEventListener('dragend', () => { gezogen = null; document.querySelectorAll('.zieht,.drueber').forEach(x => x.classList.remove('zieht', 'drueber')); });
+$('#board').addEventListener('dragover', e => {
+  const sp = e.target.closest('.spalte'); if (!sp || !gezogen) return;
+  e.preventDefault();
+  document.querySelectorAll('.drueber').forEach(x => x !== sp && x.classList.remove('drueber'));
+  sp.classList.add('drueber');
+});
+$('#board').addEventListener('drop', e => {
+  const sp = e.target.closest('.spalte'); if (!sp || !gezogen) return;
+  e.preventDefault();
+  const k = karten.get(gezogen); if (!k) return;
+  const ziel = sp.dataset.sp;
+  const liste = sortiert(ziel).filter(x => x.id !== k.id);
+  const els = [...sp.querySelectorAll('.karte')].filter(x => x.dataset.id !== k.id);
+  let i = els.findIndex(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+  if (i < 0) i = liste.length;
+  const vor = liste[i - 1]?.pos, nach = liste[i]?.pos;
+  const pos = vor != null && nach != null ? (vor + nach) / 2 : vor != null ? vor + 1000 : nach != null ? nach - 1000 : 1000;
+  if (k.spalte === ziel && k.pos === pos) return;
+  k.spalte = ziel; k.pos = pos; zeichneBoard();
+  einreihen({ t: 'karte', k: speicherForm(k) });
+});
+
+/* Spalten */
+const dE = $('#dEingabe'); let eingabeZweck = null;
+function spalteDialog(id) {
+  const s = id ? board.spalten.find(x => x.id === id) : null;
+  eingabeZweck = { art: 'spalte', id };
+  $('#eTitel').textContent = s ? 'Spalte umbenennen' : 'Neue Spalte';
+  $('#eWert').value = s ? s.titel : '';
+  $('#eLoeschen').classList.toggle('hidden', !s);
+  dE.showModal(); setTimeout(() => $('#eWert').select(), 30);
+}
+$('#titelKnopf').addEventListener('click', () => {
+  eingabeZweck = { art: 'titel' };
+  $('#eTitel').textContent = 'Titel der Pinnwand';
+  $('#eWert').value = board.titel; $('#eLoeschen').classList.add('hidden');
+  dE.showModal(); setTimeout(() => $('#eWert').select(), 30);
+});
+dE.addEventListener('close', () => {
+  if (dE.returnValue !== 'ok') return;
+  const w = $('#eWert').value.trim(); if (!w) return;
+  if (eingabeZweck.art === 'titel') { board.titel = w; einreihen({ t: 'board', w: { titel: w } }); }
+  else {
+    const sp = board.spalten.map(s => ({ ...s }));
+    if (eingabeZweck.id) sp.find(s => s.id === eingabeZweck.id).titel = w;
+    else sp.push({ id: 's' + Date.now().toString(36), titel: w });
+    board.spalten = sp; einreihen({ t: 'board', w: { spalten: sp } });
+  }
+  zeichneBoard();
+});
+$('#eLoeschen').addEventListener('click', () => {
+  const id = eingabeZweck.id;
+  if (sortiert(id).length) { toast('Bitte erst alle Karten aus der Spalte verschieben oder löschen.'); return; }
+  if (board.spalten.length <= 1) { toast('Die letzte Spalte bleibt stehen.'); return; }
+  if (!confirm('Spalte löschen?')) return;
+  board.spalten = board.spalten.filter(s => s.id !== id);
+  einreihen({ t: 'board', w: { spalten: board.spalten } }); dE.close('weg'); zeichneBoard();
+});
+
+/* ---------- Notizblock (Yjs: gleichzeitiges Schreiben ohne Überschreiben) ---------- */
+const doc = new Y.Doc();
+const ytext = doc.getText('pad');
+const ta = $('#pad');
+let letzterWert = '', tippt = false, komponiert = false, puffer = [];
+let padWarte = ls.get('smv-pad-offen-' + BOARD, []).map(b64zuU8);
+let padMaxId = 0, seitBasis = 0;
+
+function u8zuB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64zuU8(b) { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+
+ta.addEventListener('compositionstart', () => komponiert = true);
+ta.addEventListener('compositionend', () => { komponiert = false; setTimeout(() => { eingabe(); const p = puffer; puffer = []; p.forEach(fremdAnwenden); }, 0); });
+ta.addEventListener('input', () => { if (!komponiert) eingabe(); meldeTippen(); });
+function eingabe() {
+  const neu = ta.value, alt = letzterWert;
+  if (neu === alt) return;
+  let a = 0; const max = Math.min(neu.length, alt.length);
+  while (a < max && neu[a] === alt[a]) a++;
+  let e = 0;
+  while (e < max - a && neu[neu.length - 1 - e] === alt[alt.length - 1 - e]) e++;
+  doc.transact(() => {
+    const weg = alt.length - a - e; if (weg > 0) ytext.delete(a, weg);
+    const rein = neu.slice(a, neu.length - e); if (rein) ytext.insert(a, rein);
+  }, 'lokal');
+  letzterWert = neu; zeichen();
+}
+function fremdAnwenden(update) {
+  if (komponiert) { puffer.push(update); return; }
+  const fokus = document.activeElement === ta;
+  const rs = Y.createRelativePositionFromTypeIndex(ytext, ta.selectionStart);
+  const re = Y.createRelativePositionFromTypeIndex(ytext, ta.selectionEnd);
+  Y.applyUpdate(doc, update, 'fern');
+  const neu = ytext.toString();
+  if (neu !== ta.value) {
+    const st = ta.scrollTop;
+    ta.value = neu; letzterWert = neu;
+    if (fokus) {
+      const s = Y.createAbsolutePositionFromRelativePosition(rs, doc), e = Y.createAbsolutePositionFromRelativePosition(re, doc);
+      if (s && e) ta.setSelectionRange(s.index, e.index);
+    }
+    ta.scrollTop = st; zeichen();
+  }
+}
+const zeichen = () => $('#zeichen').textContent = ta.value.length.toLocaleString('de-DE') + ' Zeichen';
+
+doc.on('update', (u, origin) => {
+  if (origin === 'fern') return;
+  padWarte.push(u);
+  ls.set('smv-pad-offen-' + BOARD, padWarte.map(u8zuB64));
+  offen = Math.max(offen, 1); status();
+  clearTimeout(padSenden.t); padSenden.t = setTimeout(padSenden, 250);
+});
+let padSendetGerade = false;
+async function padSenden() {
+  if (padSendetGerade || !padWarte.length) return;
+  padSendetGerade = true;
+  const paket = padWarte; padWarte = [];
+  const daten = u8zuB64(Y.mergeUpdates(paket));
+  let fehler;
+  try { ({ error: fehler } = await sb.from('smv_pad').insert({ board: BOARD, daten, autor: autorName() })); } catch (e) { fehler = e; }
+  padSendetGerade = false;
+  if (fehler) {
+    padWarte = paket.concat(padWarte); offline = true; status();
+    setTimeout(padSenden, 3000);
+  } else {
+    offline = false; zuletzt = new Date();
+    if (padWarte.length) padSenden();
+  }
+  ls.set('smv-pad-offen-' + BOARD, padWarte.map(u8zuB64));
+  if (!schlange.length && !padWarte.length) { offen = 0; } status();
+}
+
+async function padLaden() {
+  const { data: basis } = await sb.from('smv_pad').select('id,daten,bis').eq('board', BOARD).eq('basis', true).order('bis', { ascending: false }).limit(1);
+  const ab = basis?.[0]?.bis || 0;
+  const updates = basis?.[0] ? [b64zuU8(basis[0].daten)] : [];
+  let von = 0; const seite = 500;
+  while (true) {
+    const { data, error } = await sb.from('smv_pad').select('id,daten').eq('board', BOARD).eq('basis', false).gt('id', ab).order('id').range(von, von + seite - 1);
+    if (error) throw error;
+    for (const r of data) { updates.push(b64zuU8(r.daten)); padMaxId = Math.max(padMaxId, r.id); }
+    seitBasis += data.length;
+    if (data.length < seite) break;
+    von += seite;
+  }
+  if (updates.length) Y.applyUpdate(doc, Y.mergeUpdates(updates), 'fern');
+  padWarte.forEach(u => Y.applyUpdate(doc, u, 'fern'));   // offline Geschriebenes zurückholen
+  ta.value = letzterWert = ytext.toString(); zeichen();
+  ta.disabled = false;
+  if (padWarte.length) padSenden();
+  if (seitBasis >= 150) verdichten();
+}
+async function verdichten() {
+  const bis = padMaxId; seitBasis = 0;
+  await sb.rpc('smv_pad_basis', { p_board: BOARD, p_bis: bis, p_daten: u8zuB64(Y.encodeStateAsUpdate(doc)) });
+}
+function vorlage() {
+  const d = new Date(board.erstellt || Date.now());
+  const m = BOARD.match(/(\d{4})-(\d{2})-(\d{2})/);
+  const datum = m ? new Date(+m[1], m[2] - 1, +m[3]) : d;
+  const tag = datum.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return `SMV-TREFFEN · ${tag}
+Pater-Alois-Grimm-Schule Külsheim
+
+Beginn:            Ende:
+Ort:
+Protokoll:
+Anwesend:
+Entschuldigt:
+
+TOP 1 – Begrüßung, Anwesenheit, Protokoll der letzten Sitzung
+
+
+TOP 2 – Berichte aus den Klassen
+
+
+TOP 3 – Ideen und Anträge (siehe Pinnwand „Ideen & Wünsche“)
+
+
+TOP 4 – Abstimmungen und Beschlüsse
+(Beschluss – dafür / dagegen / Enthaltung)
+
+
+TOP 5 – Aufgaben: Wer macht was bis wann?
+
+
+TOP 6 – Verschiedenes
+
+
+Nächstes Treffen:
+`;
+}
+
+/* ---------- Anwesenheit ---------- */
+const farbeVon = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 55% 42%)`; };
+let tippTimer = null, zuletztGemeldet = 0;
+function meldeTippen() {
+  if (!kanal) return;
+  if (!tippt || Date.now() - zuletztGemeldet > 4000) { tippt = true; zuletztGemeldet = Date.now(); kanal.track({ name: autorName(), tippt: true }); }
+  clearTimeout(tippTimer); tippTimer = setTimeout(() => { tippt = false; kanal.track({ name: autorName(), tippt: false }); }, 2500);
+}
+function zeichneLeute() {
+  const st = kanal.presenceState();
+  const leute = Object.values(st).map(l => l[0]).filter(Boolean);
+  const kurz = n => n.replace(/\(.*\)/, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+  $('#leute').innerHTML = leute.slice(0, 8).map(p =>
+    `<span class="${p.tippt ? 'tippt' : ''}" style="background:${farbeVon(p.name)}" title="${esc(p.name)}${p.tippt ? ' schreibt' : ''}">${esc(kurz(p.name))}</span>`).join('')
+    + `<em>${leute.length} online</em>`;
+  const schreiben = leute.filter(p => p.tippt && p.name !== autorName()).map(p => p.name.split(' ')[0]);
+  $('#tippen').textContent = schreiben.length ? schreiben.join(', ') + (schreiben.length > 1 ? ' schreiben …' : ' schreibt …') : '';
+}
+
+/* ---------- Start ---------- */
+async function start() {
+  let { data, error } = await sb.from('smv_boards').select('*').eq('id', BOARD).maybeSingle();
+  if (error) { fehlerBild('Die Pinnwand konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.'); return; }
+  if (!data) { neuBild(); return; }
+  board = data;
+
+  const { data: ks } = await sb.from('smv_karten').select('*').eq('board', BOARD);
+  (ks || []).forEach(k => karten.set(k.id, k));
+  // offline gespeicherte, noch nicht übertragene Änderungen vorab anzeigen
+  for (const op of schlange) {
+    if (op.t === 'karte') karten.set(op.k.id, { ...(karten.get(op.k.id) || { likes: 0 }), ...op.k });
+    if (op.t === 'weg') karten.delete(op.id);
+  }
+
+  $('#laden').classList.add('hidden');
+  $('#bereichBoard').classList.remove('hidden'); $('#bereichPad').classList.remove('hidden');
+  zeichneBoard();
+
+  kanal = sb.channel('smv-' + BOARD, { config: { presence: { key: crypto.randomUUID() } } })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'smv_karten', filter: 'board=eq.' + BOARD }, p => {
+      if (p.eventType === 'DELETE') karten.delete(p.old.id);
+      else {
+        const wartet = schlange.some(op => op.t === 'karte' && op.k.id === p.new.id);
+        if (!wartet) karten.set(p.new.id, p.new); else if (karten.has(p.new.id)) karten.get(p.new.id).likes = p.new.likes;
+      }
+      zeichneBoard();
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'smv_boards', filter: 'id=eq.' + BOARD }, p => {
+      if (schlange.some(op => op.t === 'board')) return;
+      board = { ...board, ...p.new }; zeichneBoard();
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'smv_pad', filter: 'board=eq.' + BOARD }, p => {
+      if (p.new.basis) return;
+      padMaxId = Math.max(padMaxId, p.new.id);
+      fremdAnwenden(b64zuU8(p.new.daten));
+      if (++seitBasis >= 250) setTimeout(() => seitBasis >= 250 && verdichten(), Math.random() * 8000);
+    })
+    .on('presence', { event: 'sync' }, zeichneLeute)
+    .subscribe(async s => {
+      if (s === 'SUBSCRIBED') { offline = false; status(); await kanal.track({ name: autorName(), tippt: false }); }
+      if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { offline = true; status(); }
+    });
+
+  await padLaden();
+  if (!ytext.length) {
+    const { data: meins } = await sb.rpc('smv_vorlage_beanspruchen', { p_board: BOARD });
+    if (meins && !ytext.length) { doc.transact(() => ytext.insert(0, vorlage()), 'lokal'); ta.value = letzterWert = ytext.toString(); zeichen(); }
+  }
+  status(); abarbeiten();
+  if (!ich) namensDialog();
+}
+function fehlerBild(t) { $('#laden').innerHTML = `<div class="box">${esc(t)}</div>`; }
+function neuBild() {
+  $('#laden').innerHTML = `<div class="box"><p><b>Diese Pinnwand gibt es noch nicht.</b></p>
+    <p>Kennung: <code>${esc(BOARD)}</code></p><button class="btn pri" id="anlegen">Jetzt anlegen</button></div>`;
+  $('#anlegen').onclick = () => neuAnlegen(BOARD);
+}
+async function neuAnlegen(id, titel) {
+  const m = id.match(/(\d{4})-(\d{2})-(\d{2})/);
+  titel = titel || 'SMV-Treffen' + (m ? ' · ' + new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const { error } = await sb.rpc('smv_board_anlegen', { p_id: id, p_titel: titel });
+  if (error) { toast('Anlegen hat nicht geklappt: ' + error.message); return; }
+  location.href = location.pathname + '?b=' + encodeURIComponent(id);
+}
+$('#xNeu').addEventListener('click', () => {
+  const d = prompt('Datum des nächsten Treffens (TT.MM.JJJJ):', '');
+  if (!d) return;
+  const m = d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  if (!m) { toast('Bitte als TT.MM.JJJJ eingeben.'); return; }
+  neuAnlegen(`smv-${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
+});
+
+/* Name */
+const dN = $('#dName');
+function namensDialog() {
+  $('#eName').value = ich?.name || ''; $('#eKlasse').value = ich?.klasse || '';
+  dN.showModal(); setTimeout(() => $('#eName').focus(), 30);
+}
+dN.addEventListener('cancel', e => { if (!ich) e.preventDefault(); });
+dN.addEventListener('close', () => {
+  const n = $('#eName').value.trim(); if (!n) { if (!ich) setTimeout(namensDialog, 0); return; }
+  ich = { name: n, klasse: $('#eKlasse').value.trim() }; ls.set('smv-ich', ich);
+  $('#meinName').textContent = ich.name;
+  kanal?.track({ name: autorName(), tippt: false });
+});
+$('#kName').addEventListener('click', namensDialog);
+if (ich) $('#meinName').textContent = ich.name;
+
+/* Ansicht */
+const ansicht = a => {
+  $('#main').className = a === 'beide' ? 'beide' : a === 'board' ? 'nurBoard' : 'nurPad';
+  document.querySelectorAll('.reiter [data-ansicht]').forEach(b => b.setAttribute('aria-selected', b.dataset.ansicht === a));
+  ls.set('smv-ansicht', a);
+};
+document.querySelectorAll('.reiter [data-ansicht]').forEach(b => b.addEventListener('click', () => ansicht(b.dataset.ansicht)));
+{ let a = ls.get('smv-ansicht', null) || (innerWidth <= 720 ? 'board' : 'beide'); if (innerWidth <= 720 && a === 'beide') a = 'board'; ansicht(a); }
+
+/* Teilen */
+const url = () => location.origin + location.pathname + (BOARD === 'smv-2026-12-02' ? '' : '?b=' + BOARD);
+$('#kTeilen').addEventListener('click', async () => {
+  $('#teilLink').textContent = url();
+  try { $('#qrBild').src = await QRCode.toDataURL(url(), { width: 440, margin: 1, color: { dark: '#2E2E2E' } }); } catch {}
+  $('#dTeilen').showModal();
+});
+$('#kKopieren').addEventListener('click', async () => { try { await navigator.clipboard.writeText(url()); toast('Link kopiert'); } catch { toast(url()); } });
+
+/* Export & Protokoll */
+const datumJetzt = () => new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+function alsText(md) {
+  const h = md ? '# ' : '', h2 = md ? '## ' : '', li = md ? '- ' : '• ';
+  let s = `${h}${board.titel}\n${md ? '\n' : ''}SMV der PAGS Külsheim · Stand ${datumJetzt()}\n\n${h2}Notizblock\n\n${ytext.toString().trim()}\n\n${h2}Pinnwand\n`;
+  for (const sp of board.spalten) {
+    s += `\n${md ? '### ' : ''}${sp.titel}\n`;
+    const ks = sortiert(sp.id);
+    if (!ks.length) s += `${li}–\n`;
+    for (const k of ks) {
+      const info = [k.autor, k.likes ? `♥ ${k.likes}` : ''].filter(Boolean).join(', ');
+      s += `${li}${k.text.replace(/\n/g, md ? '  \n  ' : '\n  ')}${info ? ` (${info})` : ''}\n`;
+    }
+  }
+  return s;
+}
+function herunterladen(name, inhalt, typ) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([inhalt], { type: typ + ';charset=utf-8' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#kExport').addEventListener('click', () => $('#dExport').showModal());
+$('#xTxt').addEventListener('click', () => herunterladen(BOARD + '.txt', alsText(false), 'text/plain'));
+$('#xMd').addEventListener('click', () => herunterladen(BOARD + '.md', alsText(true), 'text/markdown'));
+$('#xJson').addEventListener('click', () => herunterladen(BOARD + '.json', JSON.stringify({ board, karten: [...karten.values()], notizblock: ytext.toString(), stand: new Date().toISOString() }, null, 2), 'application/json'));
+$('#kProtokoll').addEventListener('click', () => {
+  $('#druck').innerHTML = `<div class="dk"><img src="../img/logo.png" alt=""><div><h1>${esc(board.titel)}</h1>
+    <div class="klein">Protokoll der SMV · Pater-Alois-Grimm-Schule Külsheim · Stand ${esc(datumJetzt())}</div></div></div>
+    <h2>Notizblock</h2><pre>${esc(ytext.toString().trim())}</pre>
+    ${board.spalten.map(sp => { const ks = sortiert(sp.id); return `<h2>${esc(sp.titel)}</h2>${ks.length ? `<ul>${ks.map(k =>
+      `<li>${esc(k.text)} <span class="klein">– ${esc(k.autor || '')}${k.likes ? ` · ♥ ${k.likes}` : ''}</span></li>`).join('')}</ul>` : '<p class="klein">keine Karten</p>'}`; }).join('')}
+    <p class="klein" style="margin-top:24px">Erstellt mit der SMV-Pinnwand der PAGS · entwickelt von Thorsten von Plotho-Kettner</p>`;
+  setTimeout(() => print(), 100);
+});
+
+addEventListener('beforeunload', e => { if (schlange.length || padWarte.length) { e.preventDefault(); e.returnValue = ''; } });
+start().catch(e => { console.error(e); fehlerBild('Fehler beim Laden: ' + (e.message || e)); });
+</script>
+</body>
+</html>

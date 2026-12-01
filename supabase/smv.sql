@@ -1,0 +1,9 @@
+-- SMV-Pinnwand (smv/). Eingerichtet am 01.12.2026 (Migrationen smv_pinnwand_tabellen, smv_pinnwand_funktionen, smv_pad_basis_bis).
+-- public.smv_boards  (id, titel, spalten jsonb)           – eine Zeile je Treffen, z. B. smv-2026-12-02
+-- public.smv_karten  (id, board, spalte, text, autor, farbe, likes, pos)
+-- public.smv_pad     (id, board, daten, basis, bis)       – Notizblock als Yjs-Änderungen (base64), nur anhängen
+-- RLS: lesen/anlegen/ändern für anon offen (wer den Link hat, arbeitet mit). Trigger schützen id, board, autor, likes.
+-- Funktionen (anon): smv_board_anlegen(id, titel), smv_vorlage_beanspruchen(board), smv_like(id, ±1),
+--                    smv_pad_basis(board, bis, daten) – verdichtet den Notizblock ab 150 Änderungen.
+-- Realtime: alle drei Tabellen in der Publikation supabase_realtime.
+-- Vollständiger Code: Supabase → Database → Migrations.
