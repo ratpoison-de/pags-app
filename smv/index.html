@@ -181,7 +181,8 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
 #update button{border:none;background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:700}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:1100px){
+@media (max-width:1500px){.leute em{display:none}}
+@media (max-width:1280px){
   .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand akt" "seg seg";row-gap:10px}
   .brand{grid-area:brand}.aktionen{grid-area:akt}.seg{grid-area:seg;justify-self:start}
   #bereichPad{width:360px}
@@ -221,6 +222,127 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
   #druck li img{display:block;max-width:60mm;max-height:45mm;margin:3px 0;border-radius:3px}
   #druck .klein{font-size:8.5pt;color:#555}
 }
+
+/* ---------- Erweiterungen: Kollaboration ---------- */
+.timer{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:45;display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:9px 20px;font-weight:700;font-size:1.05rem;background:#1F4FA8;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:calc(100vw - 32px);box-shadow:0 10px 30px -8px rgba(31,79,168,.55)}
+.timer b{font-size:1.25rem}
+.timer span{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.timer.knapp{background:#D98E04;color:#fff}
+.timer.um{background:var(--bad);color:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.6}}
+.ik.an{background:var(--brand-soft);color:var(--brand);border-color:#EFC9C9}
+
+.sperre{display:flex;align-items:center;gap:10px;background:#FFF4DB;border:1px solid #F1D592;color:#6B4A00;border-radius:var(--r-m);padding:9px 14px;font-size:.88rem;font-weight:500;margin-bottom:12px}
+.sperre svg.i{flex:none}
+body.gesperrt .neu,body.gesperrt .neueSpalte,body.gesperrt .karte .bearb,body.gesperrt [data-akt=spalte]{display:none}
+body.gesperrt .karte{cursor:default}
+
+.werkzeug{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.suche{position:relative;flex:0 1 260px;min-width:160px}
+.suche svg.i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--soft);width:16px;height:16px}
+.suche input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px 8px 34px;font-size:.88rem}
+.werkzeug select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 30px 8px 12px;font-size:.86rem;font-weight:500;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23646B78' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.suche input:focus,.werkzeug select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(168,16,16,.1)}
+.werkzeug .info{font-size:.82rem;color:var(--muted);margin-left:2px}
+.werkzeug .info button{border:none;background:none;color:var(--brand);font-weight:600;padding:0 4px;font-size:.82rem}
+
+.karte.erledigt .tx{text-decoration:line-through;opacity:.55}
+.aufg{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px dashed rgba(29,33,41,.15);font-size:.8rem;flex-wrap:wrap}
+.aufg .chk{width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(29,33,41,.35);background:#fff;display:grid;place-items:center;padding:0;flex:none}
+.aufg .chk svg.i{width:13px;height:13px;stroke-width:3;opacity:0}
+.aufg .chk.an{background:var(--ok);border-color:var(--ok);color:#fff}
+.aufg .chk.an svg.i{opacity:1}
+.aufg .wer{font-weight:600}
+.aufg .bis{color:rgba(29,33,41,.65)}
+.aufg .bis.ueber{color:var(--bad);font-weight:700}
+.stimmen{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+.stimmen button{border:1px solid rgba(29,33,41,.14);background:rgba(255,255,255,.75);border-radius:8px;padding:5px 4px;font-size:.74rem;font-weight:600;color:rgba(29,33,41,.7);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.stimmen button b{font-size:1rem;font-variant-numeric:tabular-nums}
+.stimmen button:hover{background:#fff}
+.stimmen button.an[data-w=ja]{background:var(--ok);border-color:var(--ok);color:#fff}
+.stimmen button.an[data-w=nein]{background:var(--bad);border-color:var(--bad);color:#fff}
+.stimmen button.an[data-w=enth]{background:#6B7280;border-color:#6B7280;color:#fff}
+.stimmbalken{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:6px;background:rgba(29,33,41,.08)}
+.stimmbalken i{display:block}
+.kchip{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:600;color:rgba(29,33,41,.6);border:none;background:none;padding:2px 4px}
+.kchip svg.i{width:14px;height:14px}
+
+/* Notizblock mit Autorenfarben */
+.padWrap{position:relative;flex:1;min-height:0}
+#padSpiegel,#pad{position:absolute;inset:0;margin:0;border:0;box-sizing:border-box;padding:20px 24px 48px;font:15.5px/1.7 var(--font);letter-spacing:normal;
+  white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:4;scrollbar-gutter:stable}
+#padSpiegel{overflow:hidden;color:transparent;pointer-events:none;background:var(--surface)}
+#pad{background:transparent;overflow-y:auto}
+main.nurPad #padSpiegel,main.nurPad #pad{padding:32px 48px 60px;font-size:16.5px}
+#padSpiegel .cur{position:relative;border-left:2px solid var(--cc);margin-left:-1px}
+#padSpiegel .cur::after{content:attr(data-n);position:absolute;left:-2px;top:-1.15em;background:var(--cc);color:#fff;font-size:10.5px;line-height:1;padding:2px 5px;border-radius:4px 4px 4px 0;white-space:nowrap;font-weight:700}
+.legende{display:flex;flex-wrap:wrap;gap:6px;padding:8px 20px;border-bottom:1px solid var(--line);font-size:.76rem;background:#FAFBFC}
+.legende span{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;background:var(--surface);border:1px solid var(--line)}
+.legende i{width:14px;height:14px;border-radius:50%;display:block}
+.pk .ib{width:34px;height:34px}
+.pk .ib.an{color:var(--brand);background:var(--brand-soft)}
+
+/* Kommentare */
+.komm{border-top:1px solid var(--line);margin-top:4px;padding-top:14px}
+.komm h4{margin:0 0 10px;font-size:.88rem}
+.kliste{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:240px;overflow:auto}
+.kliste .k{background:var(--bg);border-radius:10px;padding:8px 11px;font-size:.88rem}
+.kliste .k small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:2px;font-weight:600}
+.kliste .leer{font-size:.84rem;color:var(--soft)}
+.kneu{display:flex;gap:8px}
+.kneu input{margin:0!important;flex:1}
+.zweisp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.schalter{display:flex!important;align-items:center;gap:10px;font-weight:500!important;font-size:.9rem!important;margin-bottom:12px!important;cursor:pointer}
+.schalter input{width:18px;height:18px;accent-color:var(--brand);margin:0}
+details.mehr{margin-bottom:14px;border:1px solid var(--line);border-radius:var(--r-m);padding:0 12px}
+details.mehr summary{cursor:pointer;padding:11px 0;font-weight:600;font-size:.88rem;list-style:none;display:flex;align-items:center;gap:8px}
+details.mehr summary::-webkit-details-marker{display:none}
+details.mehr summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+details.mehr[open] summary::after{transform:rotate(-135deg)}
+details.mehr[open]{padding-bottom:4px}
+
+/* Moderation */
+.modab{border-top:1px solid var(--line);padding:14px 0}
+.modab:first-of-type{border-top:none;padding-top:0}
+.modab h4{margin:0 0 8px;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.modab p{margin:0 0 10px;font-size:.84rem;color:var(--muted)}
+.knopfreihe{display:flex;gap:6px;flex-wrap:wrap}
+.knopfreihe .btn{padding:8px 12px;font-size:.86rem}
+.papier{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto}
+.papier div{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:7px 8px 7px 12px;font-size:.86rem}
+.papier div span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.papier .btn{padding:6px 10px;font-size:.8rem}
+.pinfeld{letter-spacing:.3em;font-size:1.3rem!important;text-align:center;font-weight:700}
+
+/* Verlauf */
+.vliste{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;margin-bottom:12px}
+.vliste button{display:flex;justify-content:space-between;gap:10px;border:1px solid transparent;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.86rem;text-align:left}
+.vliste button.an{border-color:var(--brand);background:var(--brand-soft)}
+.vliste small{color:var(--muted)}
+.vorschau{white-space:pre-wrap;background:#FAFBFC;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.84rem;max-height:220px;overflow:auto;margin-bottom:14px}
+
+/* Fokus */
+#fokus{position:fixed;inset:0;z-index:40;background:rgba(20,24,32,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:24px}
+#fokus .fk{background:var(--c,#fff);border:1px solid var(--cr,var(--line));border-radius:24px;padding:28px 32px;width:min(760px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);animation:auf .25s ease-out}
+#fokus .fkkopf{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:.84rem;font-weight:600;color:rgba(29,33,41,.6)}
+#fokus .fkkopf span{flex:1}
+#fokus img{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:12px;margin-bottom:16px;background:rgba(0,0,0,.05)}
+#fokus .fktx{font-size:clamp(1.3rem,3vw,2rem);font-weight:600;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+#fokus .stimmen{margin-top:20px;gap:10px}
+#fokus .stimmen button{padding:12px;font-size:.9rem;border-radius:12px}
+#fokus .stimmen button b{font-size:1.6rem}
+#fokus .aufg{font-size:.95rem}
+@media (max-width:760px){
+  .timer{font-size:.95rem;padding:8px 16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .timer b{font-size:1.1rem}
+  .seg button svg.i{display:none}
+  .seg button{font-size:.84rem;padding:7px 6px}
+  #kExport{display:none}
+  .werkzeug .suche{flex:1 1 100%}
+  .werkzeug select{flex:1}
+}
+
 </style>
 </head>
 <body>
@@ -238,6 +360,16 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.4-4.5-8.2-10-8.2z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
 </svg>
 
 <header class="top">
@@ -260,6 +392,7 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
     <button class="ik" id="kTeilen" type="button" title="Einladen per QR-Code" aria-label="Einladen per QR-Code"><svg class="i"><use href="#i-qr"/></svg></button>
     <button class="ik" id="kProtokoll" type="button" title="Protokoll drucken" aria-label="Protokoll drucken"><svg class="i"><use href="#i-print"/></svg></button>
     <button class="ik" id="kExport" type="button" title="Herunterladen" aria-label="Herunterladen"><svg class="i"><use href="#i-down"/></svg></button>
+    <button class="ik" id="kMod" type="button" title="Moderation" aria-label="Moderation"><svg class="i"><use href="#i-shield"/></svg></button>
     <button class="ich" id="kName" type="button" title="Namen ändern"><b id="meinKuerzel">?</b><span id="meinName">Name</span></button>
   </div>
 </header>
@@ -267,21 +400,42 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
 <main id="main" class="beide">
   <div class="mitte" id="laden"><div class="box">Pinnwand wird geladen …</div></div>
   <section id="bereichBoard" class="hidden" aria-label="Pinnwand">
+    <div class="sperre hidden" id="sperre"><svg class="i"><use href="#i-lock"/></svg><span>Die Moderation hat die Pinnwand gesperrt. Ihr könnt alles lesen, aber gerade nichts ändern.</span></div>
+    <div class="werkzeug">
+      <label class="suche"><svg class="i"><use href="#i-search"/></svg><input type="search" id="fSuche" placeholder="Karten durchsuchen" aria-label="Karten durchsuchen"></label>
+      <select id="fKlasse" aria-label="Nach Klasse filtern"><option value="">Alle Klassen</option></select>
+      <select id="fSort" aria-label="Sortierung">
+        <option value="eigen">Eigene Reihenfolge</option>
+        <option value="likes">Meiste Herzen</option>
+        <option value="ja">Meiste Zustimmung</option>
+        <option value="neu">Neueste zuerst</option>
+      </select>
+      <span class="info" id="fInfo"></span>
+    </div>
     <div class="board" id="board"></div>
   </section>
   <section id="bereichPad" class="hidden" aria-label="Gemeinsamer Notizblock">
-    <div class="pk"><svg class="i"><use href="#i-pad"/></svg><h2>Notizblock</h2><small id="tippen"></small></div>
-    <textarea id="pad" spellcheck="true" disabled placeholder="Hier schreibt ihr gemeinsam mit. Alle sehen jede Änderung sofort."></textarea>
+    <div class="pk"><svg class="i"><use href="#i-pad"/></svg><h2>Notizblock</h2><small id="tippen"></small>
+      <button class="ib an" id="kPadFarben" type="button" title="Autorenfarben ein/aus" aria-pressed="true" aria-label="Autorenfarben"><svg class="i"><use href="#i-palette"/></svg></button>
+      <button class="ib" id="kVerlauf" type="button" title="Verlauf und Versionen" aria-label="Verlauf"><svg class="i"><use href="#i-history"/></svg></button>
+    </div>
+    <div class="legende" id="legende"></div>
+    <div class="padWrap">
+      <div id="padSpiegel" aria-hidden="true"></div>
+      <textarea id="pad" spellcheck="true" disabled placeholder="Hier schreibt ihr gemeinsam mit. Alle sehen jede Änderung sofort."></textarea>
+    </div>
     <div class="pf"><span>Speichert jede Änderung sofort</span><span id="zeichen">0 Zeichen</span></div>
   </section>
 </main>
 
 <footer>SMV-Pinnwand der PAGS Külsheim, entwickelt von Thorsten von Plotho-Kettner</footer>
 
+<div id="fokus" class="hidden"></div>
+<div class="timer hidden" id="timerChip" role="timer"><svg class="i"><use href="#i-clock"/></svg><b id="timerZeit">0:00</b><span id="timerTitel"></span></div>
 
 <!-- Name -->
 <dialog id="dName">
-  <form method="dialog" id="fName">
+  <form method="dialog">
     <h3>Willkommen beim SMV-Treffen</h3>
     <p class="hinweis">Dein Name steht an deinen Karten und zeigt den anderen, wer gerade da ist.</p>
     <label for="eName">Vorname</label>
@@ -292,9 +446,20 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
   </form>
 </dialog>
 
+<!-- Zugangscode -->
+<dialog id="dCode">
+  <form method="dialog">
+    <h3>Zugangscode eingeben</h3>
+    <p class="hinweis">Diese Pinnwand ist geschützt. Den Code zeigt die Moderation im Treffen.</p>
+    <input type="text" id="eCode" class="pinfeld" maxlength="20" inputmode="numeric" autocomplete="off" required>
+    <p class="hinweis hidden" id="codeFehler" style="color:var(--bad);margin-top:-6px">Der Code stimmt nicht. Bitte nochmal versuchen.</p>
+    <div class="db"><button class="btn pri" value="ok">Öffnen</button></div>
+  </form>
+</dialog>
+
 <!-- Karte -->
 <dialog id="dKarte">
-  <form method="dialog" id="fKarte">
+  <form method="dialog">
     <h3 id="kTitel">Neue Karte</h3>
     <label for="kText">Text</label>
     <textarea id="kText" maxlength="2000" placeholder="Deine Idee, Frage, Aufgabe …"></textarea>
@@ -312,10 +477,26 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
     <div class="farben" id="kFarben"></div>
     <label for="kSpalte">Spalte</label>
     <select id="kSpalte"></select>
+    <label class="schalter"><input type="checkbox" id="kAbst">Abstimmung an dieser Karte (dafür, dagegen, Enthaltung)</label>
+    <label class="schalter" id="kAnonZeile"><input type="checkbox" id="kAnon">Ohne meinen Namen posten</label>
+    <details class="mehr" id="kAufgabe">
+      <summary><svg class="i"><use href="#i-check"/></svg>Als Aufgabe: wer macht es bis wann?</summary>
+      <div class="zweisp">
+        <div><label for="kWer">Wer?</label><input type="text" id="kWer" maxlength="80" placeholder="z. B. Lena und Tim"></div>
+        <div><label for="kBis">Bis wann?</label><input type="date" id="kBis"></div>
+      </div>
+      <label class="schalter"><input type="checkbox" id="kErledigt">Erledigt</label>
+    </details>
     <div class="db">
-      <button class="btn weg" type="button" id="kLoeschen">Löschen</button>
+      <button class="btn weg" type="button" id="kLoeschen"><svg class="i"><use href="#i-trash"/></svg>Löschen</button>
+      <button class="btn hidden" type="button" id="kFokus"><svg class="i"><use href="#i-screen"/></svg>Groß zeigen</button>
       <button class="btn" value="abbr" formnovalidate>Abbrechen</button>
       <button class="btn pri" value="ok">Speichern</button>
+    </div>
+    <div class="komm hidden" id="kKomm">
+      <h4 id="kKommTitel">Kommentare</h4>
+      <div class="kliste" id="kListe"></div>
+      <div class="kneu"><input type="text" id="kKommText" maxlength="1000" placeholder="Kommentar schreiben"><button class="btn" type="button" id="kKommSenden">Senden</button></div>
     </div>
   </form>
 </dialog>
@@ -340,6 +521,7 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
     <p class="hinweis">Scannt den Code mit dem iPad oder Handy, oder teilt den Link.</p>
     <img class="qr" id="qrBild" alt="QR-Code zur Pinnwand">
     <div class="link" id="teilLink"></div>
+    <p class="hinweis hidden" id="teilCode" style="text-align:center;margin-top:-6px"></p>
     <div class="db">
       <button class="btn" type="button" id="kKopieren">Link kopieren</button>
       <button class="btn pri" value="ok">Fertig</button>
@@ -362,9 +544,82 @@ dialog textarea:focus,dialog input:focus,dialog select:focus{border-color:var(--
   </form>
 </dialog>
 
+<!-- Neue Pinnwand -->
+<dialog id="dNeu">
+  <form method="dialog">
+    <h3>Pinnwand fürs nächste Treffen</h3>
+    <label for="nDatum">Datum des Treffens</label>
+    <input type="text" id="nDatum" placeholder="TT.MM.JJJJ" inputmode="numeric" required>
+    <label for="nPin">Moderations-PIN (mindestens 4 Ziffern)</label>
+    <input type="text" id="nPin" class="pinfeld" inputmode="numeric" minlength="4" maxlength="12" autocomplete="off" required>
+    <p class="hinweis">Mit der PIN kannst du sperren, den Timer starten, Karten groß zeigen und einen Zugangscode setzen.</p>
+    <div class="db"><button class="btn" value="abbr" formnovalidate>Abbrechen</button><button class="btn pri" value="ok">Anlegen</button></div>
+  </form>
+</dialog>
+
+<!-- Moderation -->
+<dialog id="dMod">
+  <form method="dialog" id="modForm">
+    <h3>Moderation</h3>
+    <div id="modLogin">
+      <p class="hinweis" id="modLoginText">Gib die Moderations-PIN ein.</p>
+      <input type="password" id="modPin" class="pinfeld" inputmode="numeric" maxlength="12" autocomplete="off">
+      <p class="hinweis hidden" id="modFehler" style="color:var(--bad);margin-top:-6px">Die PIN stimmt nicht.</p>
+      <div class="db"><button class="btn" value="abbr" formnovalidate>Abbrechen</button><button class="btn pri" type="button" id="modAnmelden">Anmelden</button></div>
+    </div>
+    <div id="modPanel" class="hidden">
+      <div class="modab">
+        <h4><svg class="i"><use href="#i-lock"/></svg>Pinnwand sperren</h4>
+        <p>Alle können weiter lesen, aber nichts ändern. Du als Moderation kannst weiterarbeiten.</p>
+        <label class="schalter"><input type="checkbox" id="modSperre">Gesperrt</label>
+      </div>
+      <div class="modab">
+        <h4><svg class="i"><use href="#i-clock"/></svg>Timer für alle</h4>
+        <input type="text" id="modTimerTitel" maxlength="80" placeholder="Wofür? z. B. Ideen sammeln" style="margin-bottom:10px">
+        <div class="knopfreihe">
+          <button class="btn" type="button" data-timer="120">2 Min.</button>
+          <button class="btn" type="button" data-timer="300">5 Min.</button>
+          <button class="btn" type="button" data-timer="600">10 Min.</button>
+          <button class="btn" type="button" data-timer="900">15 Min.</button>
+          <button class="btn" type="button" data-timer="0">Stoppen</button>
+        </div>
+      </div>
+      <div class="modab">
+        <h4><svg class="i"><use href="#i-shield"/></svg>Zugangscode</h4>
+        <p id="modCodeText">Die Pinnwand ist offen: Wer den Link hat, kann mitmachen.</p>
+        <div class="kneu"><input type="text" id="modCode" maxlength="20" inputmode="numeric" placeholder="z. B. 2412" autocomplete="off"><button class="btn" type="button" id="modCodeSetzen">Setzen</button></div>
+        <button class="btn hidden" type="button" id="modCodeWeg" style="margin-top:8px">Code entfernen</button>
+      </div>
+      <div class="modab">
+        <h4><svg class="i"><use href="#i-trash"/></svg>Papierkorb</h4>
+        <div class="papier" id="modPapier"></div>
+      </div>
+      <div class="modab">
+        <h4>PIN ändern</h4>
+        <div class="kneu"><input type="password" id="modNeuPin" inputmode="numeric" maxlength="12" placeholder="Neue PIN" autocomplete="off"><button class="btn" type="button" id="modPinAendern">Ändern</button></div>
+      </div>
+      <div class="db"><button class="btn weg" type="button" id="modAbmelden">Abmelden</button><button class="btn pri" value="ok">Fertig</button></div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Verlauf -->
+<dialog id="dVerlauf" style="width:min(560px,calc(100vw - 24px))">
+  <form method="dialog">
+    <h3>Verlauf des Notizblocks</h3>
+    <p class="hinweis">Alle paar Minuten wird automatisch eine Version gesichert. Tippe eine an, um sie anzusehen.</p>
+    <div class="vliste" id="vListe"></div>
+    <div class="vorschau hidden" id="vVorschau"></div>
+    <div class="db">
+      <button class="btn" type="button" id="vSichern">Jetzt sichern</button>
+      <button class="btn hidden" type="button" id="vWieder">Diese Version wiederherstellen</button>
+      <button class="btn pri" value="ok">Schließen</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dFoto"><img id="fotoGross" alt="Foto"><button type="button" aria-label="Schließen" onclick="this.closest('dialog').close()"><svg class="i"><use href="#i-x"/></svg></button></dialog>
 <div id="update" class="hidden" role="status">Es gibt eine neue Version.<button type="button" onclick="location.reload()">Neu laden</button></div>
-
 <div id="toast"></div>
 <div id="druck"></div>
 
@@ -373,20 +628,58 @@ import * as Y from 'https://esm.sh/yjs@13.6.27';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import QRCode from 'https://esm.sh/qrcode@1.5.4';
 
+const VERSION = '2026-12-01-e';
 const C = window.PAGS_CONFIG;
-const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 20 } } });
+const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: false } });
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const BOARD = (params.get('b') || 'smv-2026-12-02').toLowerCase();
+const STANDARD = 'smv-2026-12-02';
 const FARBEN = { gelb: 'Gelb', rosa: 'Rosa', blau: 'Blau', gruen: 'Grün', lila: 'Lila', weiss: 'Weiß' };
+const AKZENTE = ['#E0A100', '#2F6FDB', '#1F9D61', '#A81010', '#7C4DDB', '#0E9AA7'];
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+             weg(k) { try { localStorage.removeItem(k); } catch {} } };
 
-let board = null;                 // {id,titel,spalten}
-const karten = new Map();         // id -> karte
-let ich = ls.get('smv-ich', null); // {name, klasse}
+let board = null;
+const karten = new Map();          // id -> Karte
+const zaehl = new Map();           // karte -> {ja,nein,enth}
+const kommentare = new Map();      // karte -> [Kommentar]
+let ich = ls.get('smv-ich', null);
 let gelikt = new Set(ls.get('smv-likes-' + BOARD, []));
+let meineStimmen = ls.get('smv-stimmen-' + BOARD, {});
+let geraet = ls.get('smv-geraet', null); if (!geraet) { geraet = crypto.randomUUID(); ls.set('smv-geraet', geraet); }
+let zugangscode = params.get('c') || ls.get('smv-code-' + BOARD, '');
+let modPin = ls.get('smv-mod-' + BOARD, '');
+let istMod = false;
 let kanal = null;
+const ichKey = crypto.randomUUID();
+let fokusAusgeblendet = null;
+
+function kopfzeilen() {
+  const h = sb.rest.headers;
+  if (zugangscode) h['x-smv-code'] = zugangscode; else delete h['x-smv-code'];
+  if (istMod && modPin) h['x-smv-mod'] = modPin; else delete h['x-smv-mod'];
+}
+const gesperrt = () => !!board?.gesperrt && !istMod;
+
+/* ---------- Hilfsfunktionen ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const kurz = n => String(n || '').replace(/\(.*\)/, '').trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+function hue(n) { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+const farbeVon = n => `hsl(${hue(n)} 50% 45%)`;
+const tonVon = n => `hsl(${hue(n)} 85% 62% / .22)`;
+const fotoUrl = p => `${C.supabaseUrl}/storage/v1/object/public/smv-fotos/${p}`;
+const klasseVon = a => (String(a || '').match(/\(([^)]+)\)\s*$/) || [])[1] || '';
+const autorName = () => ich ? (ich.klasse ? `${ich.name} (${ich.klasse})` : ich.name) : 'Gast';
+const datumDe = iso => iso ? new Date(iso + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '';
+const zeitDe = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('an'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('an'), 2600); }
+async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function u8zuB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64zuU8(b) { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+const senden = msg => { try { kanal?.send({ type: 'broadcast', event: 'm', payload: msg }); } catch {} };
 
 /* ---------- Status ---------- */
 let offen = 0, offline = false, zuletzt = null;
@@ -398,41 +691,58 @@ function status() {
     : zuletzt ? 'Gespeichert ' + zuletzt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
     : 'Verbunden';
 }
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('an'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('an'), 2200); }
-const autorName = () => ich ? (ich.klasse ? `${ich.name} (${ich.klasse})` : ich.name) : 'Gast';
 
-/* ---------- Warteschlange: jede Änderung wird gespeichert, bei Fehlern erneut versucht ---------- */
+/* ---------- Warteschlange: jede Änderung wird gespeichert, bei Netzfehlern erneut versucht ---------- */
 const schlange = ls.get('smv-schlange-' + BOARD, []);
 let laeuft = false;
 function einreihen(op) { schlange.push(op); ls.set('smv-schlange-' + BOARD, schlange); abarbeiten(); }
+const istNetzfehler = f => /fetch|network|Failed|timeout|Load failed/i.test(String(f?.message || f));
 async function abarbeiten() {
   if (laeuft) return; laeuft = true;
   while (schlange.length) {
     offen = schlange.length; status();
     const op = schlange[0];
-    let fehler = null;
+    let fehler = null, data = null;
     try {
       if (op.t === 'karte') ({ error: fehler } = await sb.from('smv_karten').upsert(op.k));
-      else if (op.t === 'weg') ({ error: fehler } = await sb.from('smv_karten').delete().eq('id', op.id));
-      else if (op.t === 'like') ({ error: fehler } = await sb.rpc('smv_like', { p_id: op.id, p_delta: op.d }));
+      else if (op.t === 'like') ({ data, error: fehler } = await sb.rpc('smv_like', { p_id: op.id, p_delta: op.d }));
+      else if (op.t === 'stimme') ({ data, error: fehler } = await sb.rpc('smv_abstimmen', { p_karte: op.id, p_geraet: geraet, p_wahl: op.w || '' }));
       else if (op.t === 'board') ({ error: fehler } = await sb.from('smv_boards').update(op.w).eq('id', BOARD));
+      else if (op.t === 'komm') ({ error: fehler } = await sb.from('smv_kommentare').insert(op.c));
     } catch (e) { fehler = e; }
-    if (fehler && /fetch|network|Failed|timeout/i.test(String(fehler.message || fehler))) {
-      offline = true; status(); await new Promise(r => setTimeout(r, 3000)); continue;
+    if (fehler && istNetzfehler(fehler)) { offline = true; status(); await new Promise(r => setTimeout(r, 3000)); continue; }
+    schlange.shift(); ls.set('smv-schlange-' + BOARD, schlange);
+    if (fehler) {
+      console.warn('Abgelehnt', op, fehler);
+      toast(board?.gesperrt ? 'Die Pinnwand ist gesperrt – deine Änderung wurde nicht gespeichert.' : 'Eine Änderung konnte nicht gespeichert werden.');
+      synchronisieren();
+      continue;
     }
-    if (fehler) console.warn('Speichern abgelehnt', op, fehler);
-    offline = false; schlange.shift(); ls.set('smv-schlange-' + BOARD, schlange); zuletzt = new Date();
+    offline = false; zuletzt = new Date();
+    if (op.t === 'karte') senden({ t: 'karte', k: karten.get(op.k.id) || op.k });
+    if (op.t === 'like' && karten.has(op.id)) { karten.get(op.id).likes = data; senden({ t: 'like', id: op.id, likes: data }); }
+    if (op.t === 'stimme') { zaehl.set(op.id, data); senden({ t: 'stimmen', id: op.id, z: data }); zeichneBoard(); fokusZeigen(); }
+    if (op.t === 'board') senden({ t: 'board', b: op.w });
+    if (op.t === 'komm') senden({ t: 'komm', c: op.c });
   }
-  offen = 0; laeuft = false; status();
+  offen = padWarte.length ? 1 : 0; laeuft = false; status();
 }
-addEventListener('online', () => { abarbeiten(); padSenden(); });
+addEventListener('online', () => { abarbeiten(); padSenden(); synchronisieren(); });
 
 /* ---------- Pinnwand ---------- */
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
-const fotoUrl = p => `${C.supabaseUrl}/storage/v1/object/public/smv-fotos/${p}`;
-const AKZENTE = ['#E0A100', '#2F6FDB', '#1F9D61', '#A81010', '#7C4DDB', '#0E9AA7'];
-const sortiert = sp => [...karten.values()].filter(k => k.spalte === sp).sort((a, b) => a.pos - b.pos);
+const sichtbar = k => !k.geloescht;
+const roh = sp => [...karten.values()].filter(k => k.spalte === sp && sichtbar(k)).sort((a, b) => a.pos - b.pos);
+const filter = { q: '', klasse: '', sort: ls.get('smv-sort', 'eigen') };
+function gefiltert(sp) {
+  let l = roh(sp);
+  const q = filter.q.trim().toLowerCase();
+  if (q) l = l.filter(k => (k.text + ' ' + (k.autor || '') + ' ' + (k.wer || '')).toLowerCase().includes(q));
+  if (filter.klasse) l = l.filter(k => klasseVon(k.autor) === filter.klasse);
+  if (filter.sort === 'likes') l.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+  if (filter.sort === 'ja') l.sort((a, b) => (zaehl.get(b.id)?.ja || 0) - (zaehl.get(a.id)?.ja || 0));
+  if (filter.sort === 'neu') l.sort((a, b) => String(b.erstellt || '').localeCompare(String(a.erstellt || '')));
+  return l;
+}
 
 function zeichneBoard() {
   if (!board) return;
@@ -441,46 +751,86 @@ function zeichneBoard() {
   const el = $('#board');
   const scroll = [...el.querySelectorAll('.karten')].map(k => k.scrollTop), sx = el.scrollLeft;
   const ids = new Set(board.spalten.map(s => s.id));
-  // Karten in gelöschten Spalten landen in der ersten Spalte
   for (const k of karten.values()) if (!ids.has(k.spalte) && board.spalten[0]) k.spalte = board.spalten[0].id;
+  let gesamt = 0, gezeigt = 0;
   el.innerHTML = board.spalten.map((s, i) => {
-    const ks = sortiert(s.id);
+    const alle = roh(s.id), ks = gefiltert(s.id);
+    gesamt += alle.length; gezeigt += ks.length;
     return `<div class="spalte" data-sp="${esc(s.id)}" style="--akz:${AKZENTE[i % AKZENTE.length]}">
-      <div class="sk"><span class="punkt"></span><h2>${esc(s.titel)}</h2><span class="anz">${ks.length}</span>
-        <button class="ib" data-akt="spalte" data-sp="${esc(s.id)}" title="Spalte bearbeiten" aria-label="Spalte ${esc(s.titel)} bearbeiten"><svg class="i"><use href="#i-dots"/></svg></button></div>
-      <div class="karten" data-sp="${esc(s.id)}">${ks.length ? ks.map(karteHtml).join('') : '<p class="leerHinweis">Noch keine Karten</p>'}</div>
-      <button class="neu" data-akt="neu" data-sp="${esc(s.id)}"><svg class="i"><use href="#i-plus"/></svg>Karte hinzufügen</button>
+      <div class="sk"><span class="punkt"></span><h2>${esc(s.titel)}</h2><span class="anz">${ks.length === alle.length ? alle.length : ks.length + '/' + alle.length}</span>
+        <button class="ib" type="button" data-akt="spalte" data-sp="${esc(s.id)}" title="Spalte bearbeiten" aria-label="Spalte ${esc(s.titel)} bearbeiten"><svg class="i"><use href="#i-dots"/></svg></button></div>
+      <div class="karten" data-sp="${esc(s.id)}">${ks.length ? ks.map(karteHtml).join('') : `<p class="leerHinweis">${alle.length ? 'Keine Treffer' : 'Noch keine Karten'}</p>`}</div>
+      <button class="neu" type="button" data-akt="neu" data-sp="${esc(s.id)}"><svg class="i"><use href="#i-plus"/></svg>Karte hinzufügen</button>
     </div>`;
-  }).join('') + (board.spalten.length < 12 ? `<button class="neueSpalte" data-akt="neueSpalte"><svg class="i"><use href="#i-plus"/></svg>Neue Spalte</button>` : '');
+  }).join('') + (board.spalten.length < 12 ? `<button class="neueSpalte" type="button" data-akt="neueSpalte"><svg class="i"><use href="#i-plus"/></svg>Neue Spalte</button>` : '');
   el.querySelectorAll('.karten').forEach((k, i) => k.scrollTop = scroll[i] || 0);
   el.scrollLeft = sx;
+  const aktiv = filter.q || filter.klasse;
+  $('#fInfo').innerHTML = aktiv ? `${gezeigt} von ${gesamt} Karten <button type="button" id="fWeg">Filter löschen</button>` : '';
+  klassenListe();
+}
+function klassenListe() {
+  const set = [...new Set([...karten.values()].filter(sichtbar).map(k => klasseVon(k.autor)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  const sel = $('#fKlasse'), wert = sel.value;
+  const neu = '<option value="">Alle Klassen</option>' + set.map(k => `<option>${esc(k)}</option>`).join('');
+  if (sel.innerHTML !== neu) { sel.innerHTML = neu; sel.value = set.includes(wert) ? wert : ''; }
+}
+function stimmenHtml(k) {
+  const z = zaehl.get(k.id) || { ja: 0, nein: 0, enth: 0 }, m = meineStimmen[k.id];
+  const sum = (z.ja || 0) + (z.nein || 0) + (z.enth || 0);
+  const b = (w, t) => `<button type="button" class="${m === w ? 'an' : ''}" data-akt="stimme" data-w="${w}" data-id="${k.id}" aria-pressed="${m === w}"><b>${z[w] || 0}</b>${t}</button>`;
+  return `<div class="stimmen">${b('ja', 'dafür')}${b('nein', 'dagegen')}${b('enth', 'Enthaltung')}</div>` +
+    (sum ? `<div class="stimmbalken"><i style="width:${z.ja / sum * 100}%;background:var(--ok)"></i><i style="width:${z.nein / sum * 100}%;background:var(--bad)"></i><i style="width:${z.enth / sum * 100}%;background:#9CA3AF"></i></div>` : '');
+}
+function aufgabeHtml(k) {
+  if (!k.wer && !k.bis) return '';
+  const heute = new Date().toISOString().slice(0, 10);
+  const ueber = k.bis && !k.erledigt && k.bis < heute;
+  return `<div class="aufg"><button type="button" class="chk${k.erledigt ? ' an' : ''}" data-akt="erledigt" data-id="${k.id}" aria-pressed="${!!k.erledigt}" aria-label="Erledigt"><svg class="i"><use href="#i-check"/></svg></button>
+    ${k.wer ? `<span class="wer">${esc(k.wer)}</span>` : ''}${k.bis ? `<span class="bis${ueber ? ' ueber' : ''}">bis ${datumDe(k.bis)}</span>` : ''}</div>`;
 }
 function karteHtml(k) {
-  const an = gelikt.has(k.id);
-  return `<article class="karte" draggable="true" data-id="${k.id}" style="--c:var(--${k.farbe});--cr:var(--${k.farbe}-r)" tabindex="0">
+  const an = gelikt.has(k.id), nk = (kommentare.get(k.id) || []).length;
+  return `<article class="karte${k.erledigt ? ' erledigt' : ''}" draggable="${!gesperrt()}" data-id="${k.id}" style="--c:var(--${k.farbe});--cr:var(--${k.farbe}-r)" tabindex="0">
     ${k.bild ? `<img class="foto" src="${fotoUrl(k.bild)}" alt="Foto" loading="lazy" draggable="false" data-akt="foto" data-id="${k.id}">` : ''}
     ${k.text ? `<div class="tx">${linkify(k.text)}</div>` : ''}
-    <div class="fu">${k.autor ? `<span class="av" style="background:${farbeVon(k.autor)}">${esc(kurz(k.autor))}</span>` : ''}<span class="au">${esc(k.autor || '')}</span>
-      <button class="like${an ? ' an' : ''}" data-akt="like" data-id="${k.id}" aria-pressed="${an}" aria-label="Gefällt mir, ${k.likes || 0}"><svg class="i"><use href="#i-heart"/></svg>${k.likes || 0}</button></div>
-    <button class="ib bearb" data-akt="bearb" data-id="${k.id}" aria-label="Karte bearbeiten"><svg class="i"><use href="#i-edit"/></svg></button>
+    ${k.abstimmung ? stimmenHtml(k) : ''}
+    ${aufgabeHtml(k)}
+    <div class="fu">${k.autor ? `<span class="av" style="background:${farbeVon(k.autor)}">${esc(kurz(k.autor))}</span>` : ''}<span class="au">${esc(k.autor || 'ohne Namen')}</span>
+      ${nk ? `<button type="button" class="kchip" data-akt="bearb" data-id="${k.id}" aria-label="${nk} Kommentare"><svg class="i"><use href="#i-msg"/></svg>${nk}</button>` : ''}
+      <button type="button" class="like${an ? ' an' : ''}" data-akt="like" data-id="${k.id}" aria-pressed="${an}" aria-label="Gefällt mir, ${k.likes || 0}"><svg class="i"><use href="#i-heart"/></svg>${k.likes || 0}</button></div>
+    <button type="button" class="ib bearb" data-akt="bearb" data-id="${k.id}" aria-label="Karte bearbeiten"><svg class="i"><use href="#i-edit"/></svg></button>
   </article>`;
 }
 
-$('#board').addEventListener('click', e => {
-  const b = e.target.closest('[data-akt]');
-  if (!b) { const k = e.target.closest('.karte'); if (k && !e.target.closest('a')) karteDialog(karten.get(k.dataset.id)); return; }
-  const akt = b.dataset.akt;
+function aktion(b) {
+  const akt = b.dataset.akt, id = b.dataset.id;
+  if (akt === 'foto') { $('#fotoGross').src = b.src; $('#dFoto').showModal(); return; }
+  if (akt === 'bearb') { karteDialog(karten.get(id)); return; }
+  if (gesperrt() && ['neu', 'like', 'stimme', 'erledigt', 'spalte', 'neueSpalte'].includes(akt)) { toast('Die Pinnwand ist gerade gesperrt.'); return; }
   if (akt === 'neu') karteDialog(null, b.dataset.sp);
-  else if (akt === 'bearb') karteDialog(karten.get(b.dataset.id));
-  else if (akt === 'like') like(b.dataset.id);
-  else if (akt === 'foto') { $('#fotoGross').src = b.src; $('#dFoto').showModal(); }
+  else if (akt === 'like') like(id);
+  else if (akt === 'stimme') stimme(id, b.dataset.w);
+  else if (akt === 'erledigt') { const k = karten.get(id); if (k) { k.erledigt = !k.erledigt; zeichneBoard(); fokusZeigen(); einreihen({ t: 'karte', k: speicherForm(k) }); } }
   else if (akt === 'spalte') spalteDialog(b.dataset.sp);
   else if (akt === 'neueSpalte') spalteDialog(null);
+}
+$('#board').addEventListener('click', e => {
+  if (e.target.id === 'fWeg') return;
+  const b = e.target.closest('[data-akt]');
+  if (b) { aktion(b); return; }
+  const k = e.target.closest('.karte');
+  if (k && !e.target.closest('a')) karteDialog(karten.get(k.dataset.id));
 });
+$('#fInfo').addEventListener('click', e => { if (e.target.id === 'fWeg') { filter.q = ''; filter.klasse = ''; $('#fSuche').value = ''; $('#fKlasse').value = ''; zeichneBoard(); } });
 $('#board').addEventListener('keydown', e => {
   const k = e.target.closest('.karte');
   if (k && e.target === k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); karteDialog(karten.get(k.dataset.id)); }
 });
+$('#fSuche').addEventListener('input', e => { filter.q = e.target.value; zeichneBoard(); });
+$('#fKlasse').addEventListener('change', e => { filter.klasse = e.target.value; zeichneBoard(); });
+$('#fSort').value = filter.sort;
+$('#fSort').addEventListener('change', e => { filter.sort = e.target.value; ls.set('smv-sort', filter.sort); zeichneBoard(); });
 
 function like(id) {
   const k = karten.get(id); if (!k) return;
@@ -491,56 +841,100 @@ function like(id) {
   zeichneBoard();
   einreihen({ t: 'like', id, d });
 }
+function stimme(id, w) {
+  const alt = meineStimmen[id], z = { ja: 0, nein: 0, enth: 0, ...(zaehl.get(id) || {}) };
+  if (alt) z[alt] = Math.max(0, z[alt] - 1);
+  const neu = alt === w ? null : w;
+  if (neu) { z[neu]++; meineStimmen[id] = neu; } else delete meineStimmen[id];
+  ls.set('smv-stimmen-' + BOARD, meineStimmen);
+  zaehl.set(id, z); zeichneBoard(); fokusZeigen();
+  einreihen({ t: 'stimme', id, w: neu });
+}
 
 /* Karten-Dialog */
-const dK = $('#dKarte'); let aktKarte = null, neueSpalte = null;
+const dK = $('#dKarte'); let aktKarte = null;
 $('#kFarben').innerHTML = Object.entries(FARBEN).map(([f, n]) =>
   `<label title="${n}"><input type="radio" name="farbe" value="${f}" aria-label="${n}"><span style="background:var(--${f})"></span></label>`).join('');
 function karteDialog(k, sp) {
-  aktKarte = k; neueSpalte = sp || null;
-  $('#kTitel').textContent = k ? 'Karte bearbeiten' : 'Neue Karte';
+  if (!k && !sp) return;
+  aktKarte = k;
+  const ro = gesperrt();
+  $('#kTitel').textContent = ro ? 'Karte' : k ? 'Karte bearbeiten' : 'Neue Karte';
   $('#kText').value = k ? k.text : '';
-  const farbe = k ? k.farbe : (ls.get('smv-farbe', 'gelb'));
+  const farbe = k ? k.farbe : ls.get('smv-farbe', 'gelb');
   dK.querySelectorAll('[name=farbe]').forEach(r => r.checked = r.value === farbe);
   $('#kSpalte').innerHTML = board.spalten.map(s => `<option value="${esc(s.id)}">${esc(s.titel)}</option>`).join('');
   $('#kSpalte').value = k ? k.spalte : sp;
-  $('#kLoeschen').classList.toggle('hidden', !k);
+  $('#kAbst').checked = !!k?.abstimmung;
+  $('#kAnon').checked = false; $('#kAnonZeile').classList.toggle('hidden', !!k);
+  $('#kWer').value = k?.wer || ''; $('#kBis').value = k?.bis || ''; $('#kErledigt').checked = !!k?.erledigt;
+  $('#kAufgabe').open = !!(k?.wer || k?.bis);
+  $('#kLoeschen').classList.toggle('hidden', !k || ro);
+  $('#kFokus').classList.toggle('hidden', !k || !istMod);
+  dK.querySelectorAll('input,textarea,select,.fotoBox .btn').forEach(x => { if (!x.closest('.komm')) x.disabled = ro; });
+  dK.querySelector('button[value=ok]').classList.toggle('hidden', ro);
   fotoSetzen(k?.bild || null);
-  dK.showModal(); setTimeout(() => $('#kText').focus(), 30);
+  $('#kKomm').classList.toggle('hidden', !k);
+  if (k) kommZeichnen();
+  dK.showModal(); if (!k) setTimeout(() => $('#kText').focus(), 30);
 }
 $('#kText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dK.close('ok'); } });
 dK.addEventListener('close', () => {
-  if (dK.returnValue !== 'ok') return;
-  const text = $('#kText').value.trim();
-  const bild = aktBild;
+  if (dK.returnValue !== 'ok' || gesperrt()) return;
+  const text = $('#kText').value.trim(), bild = aktBild;
   if (!text && !bild) return;
   const farbe = dK.querySelector('[name=farbe]:checked')?.value || 'gelb';
   ls.set('smv-farbe', farbe);
   const spalte = $('#kSpalte').value;
+  const felder = { text, farbe, bild, abstimmung: $('#kAbst').checked, wer: $('#kWer').value.trim() || null, bis: $('#kBis').value || null, erledigt: $('#kErledigt').checked };
   let k;
   if (aktKarte) {
-    k = { ...aktKarte, text, farbe, bild };
+    k = { ...aktKarte, ...felder };
     if (spalte !== aktKarte.spalte) { k.spalte = spalte; k.pos = endPos(spalte); }
   } else {
-    k = { id: crypto.randomUUID(), board: BOARD, spalte, text, farbe, bild, autor: autorName(), likes: 0, pos: endPos(spalte) };
+    k = { id: crypto.randomUUID(), board: BOARD, spalte, ...felder, autor: $('#kAnon').checked ? '' : autorName(), likes: 0, pos: endPos(spalte), erstellt: new Date().toISOString() };
   }
-  karten.set(k.id, k); zeichneBoard();
+  karten.set(k.id, k); zeichneBoard(); fokusZeigen();
   einreihen({ t: 'karte', k: speicherForm(k) });
   if (!aktKarte) setTimeout(() => document.querySelector(`.karte[data-id="${k.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
 });
 $('#kLoeschen').addEventListener('click', () => {
-  if (!aktKarte || !confirm('Diese Karte wirklich löschen?')) return;
-  karten.delete(aktKarte.id); einreihen({ t: 'weg', id: aktKarte.id }); dK.close('weg'); zeichneBoard();
+  if (!aktKarte || !confirm('Diese Karte löschen? Die Moderation kann sie aus dem Papierkorb zurückholen.')) return;
+  const k = { ...aktKarte, geloescht: new Date().toISOString() };
+  karten.set(k.id, k); einreihen({ t: 'karte', k: speicherForm(k) }); dK.close('weg'); zeichneBoard();
 });
-const speicherForm = k => ({ id: k.id, board: BOARD, spalte: k.spalte, text: k.text, farbe: k.farbe, bild: k.bild || null, autor: k.autor, pos: k.pos });
+$('#kFokus').addEventListener('click', () => { if (aktKarte) { modAktion('fokus', { karte: aktKarte.id }); dK.close('fokus'); } });
+const speicherForm = k => ({ id: k.id, board: BOARD, spalte: k.spalte, text: k.text, farbe: k.farbe, bild: k.bild || null, autor: k.autor ?? '', pos: k.pos,
+  abstimmung: !!k.abstimmung, wer: k.wer || null, bis: k.bis || null, erledigt: !!k.erledigt, geloescht: k.geloescht || null });
+const endPos = sp => { const l = roh(sp); return l.length ? l[l.length - 1].pos + 1000 : 1000; };
 
-/* Fotos: verkleinern und hochladen */
-let aktBild = null, laedtHoch = false;
+/* Kommentare */
+function kommZeichnen() {
+  const l = (kommentare.get(aktKarte?.id) || []).slice().sort((a, b) => String(a.erstellt).localeCompare(String(b.erstellt)));
+  $('#kKommTitel').textContent = l.length ? `Kommentare (${l.length})` : 'Kommentare';
+  $('#kListe').innerHTML = l.length ? l.map(c => `<div class="k"><small>${esc(c.autor || 'ohne Namen')} · ${zeitDe(c.erstellt)}</small>${linkify(c.text)}</div>`).join('') : '<p class="leer">Noch keine Kommentare.</p>';
+  $('#kListe').scrollTop = 1e6;
+  const ro = gesperrt();
+  $('#kKommText').disabled = ro; $('#kKommSenden').disabled = ro;
+}
+function kommNeu(c) { const l = kommentare.get(c.karte) || []; if (!l.some(x => x.id === c.id)) l.push(c); kommentare.set(c.karte, l); }
+function kommSenden() {
+  const t = $('#kKommText').value.trim(); if (!t || !aktKarte || gesperrt()) return;
+  const c = { id: crypto.randomUUID(), karte: aktKarte.id, board: BOARD, autor: autorName(), text: t, erstellt: new Date().toISOString() };
+  kommNeu(c); $('#kKommText').value = ''; kommZeichnen(); zeichneBoard();
+  einreihen({ t: 'komm', c: { id: c.id, karte: c.karte, board: c.board, autor: c.autor, text: c.text } });
+}
+$('#kKommSenden').addEventListener('click', kommSenden);
+$('#kKommText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); kommSenden(); } });
+
+/* Fotos */
+let aktBild = null;
 function fotoSetzen(p) {
   aktBild = p;
   const v = $('#kVorschau');
   v.classList.toggle('hidden', !p); if (p) v.src = fotoUrl(p); else v.removeAttribute('src');
-  $('#kFotoWeg').classList.toggle('hidden', !p);
+  $('#kFotoWeg').classList.toggle('hidden', !p || gesperrt());
+  $('#kLade').classList.add('hidden');
 }
 async function verkleinern(datei, max = 1600) {
   const url = URL.createObjectURL(datei);
@@ -556,8 +950,8 @@ async function verkleinern(datei, max = 1600) {
 async function fotoGewaehlt(e) {
   const datei = e.target.files?.[0]; e.target.value = '';
   if (!datei) return;
-  laedtHoch = true; $('#kLade').classList.remove('hidden'); $('#kLade').textContent = 'Foto wird hochgeladen …';
-  dK.querySelector('button[value=ok]').disabled = true;
+  const ok = dK.querySelector('button[value=ok]');
+  $('#kLade').classList.remove('hidden'); $('#kLade').textContent = 'Foto wird hochgeladen …'; ok.disabled = true;
   try {
     const blob = await verkleinern(datei);
     if (!blob) throw new Error('Bild konnte nicht gelesen werden');
@@ -565,23 +959,19 @@ async function fotoGewaehlt(e) {
     const { error } = await sb.storage.from('smv-fotos').upload(pfad, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
     if (error) throw error;
     fotoSetzen(pfad);
-    $('#kLade').classList.add('hidden');
   } catch (err) {
     console.warn(err);
-    $('#kLade').textContent = 'Hochladen hat nicht geklappt – bitte Internetverbindung prüfen und nochmal versuchen.';
-  } finally {
-    laedtHoch = false; dK.querySelector('button[value=ok]').disabled = false;
-  }
+    $('#kLade').textContent = 'Hochladen hat nicht geklappt. Prüfe die Internetverbindung und versuche es nochmal.';
+  } finally { ok.disabled = false; }
 }
 $('#kKamera').addEventListener('change', fotoGewaehlt);
 $('#kDatei').addEventListener('change', fotoGewaehlt);
 $('#kFotoWeg').addEventListener('click', () => fotoSetzen(null));
-const endPos = sp => { const l = sortiert(sp); return l.length ? l[l.length - 1].pos + 1000 : 1000; };
 
 /* Ziehen & Ablegen */
 let gezogen = null;
 $('#board').addEventListener('dragstart', e => {
-  const k = e.target.closest('.karte'); if (!k) return;
+  const k = e.target.closest('.karte'); if (!k || gesperrt()) { e.preventDefault(); return; }
   gezogen = k.dataset.id; k.classList.add('zieht');
   e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', gezogen);
 });
@@ -597,18 +987,24 @@ $('#board').addEventListener('drop', e => {
   e.preventDefault();
   const k = karten.get(gezogen); if (!k) return;
   const ziel = sp.dataset.sp;
-  const liste = sortiert(ziel).filter(x => x.id !== k.id);
-  const els = [...sp.querySelectorAll('.karte')].filter(x => x.dataset.id !== k.id);
-  let i = els.findIndex(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
-  if (i < 0) i = liste.length;
-  const vor = liste[i - 1]?.pos, nach = liste[i]?.pos;
-  const pos = vor != null && nach != null ? (vor + nach) / 2 : vor != null ? vor + 1000 : nach != null ? nach - 1000 : 1000;
+  const liste = roh(ziel).filter(x => x.id !== k.id);
+  let pos;
+  if (filter.sort !== 'eigen' || filter.q || filter.klasse) {
+    if (k.spalte === ziel) return;
+    pos = liste.length ? liste[liste.length - 1].pos + 1000 : 1000;
+  } else {
+    const els = [...sp.querySelectorAll('.karte')].filter(x => x.dataset.id !== k.id);
+    let i = els.findIndex(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    if (i < 0) i = liste.length;
+    const vor = liste[i - 1]?.pos, nach = liste[i]?.pos;
+    pos = vor != null && nach != null ? (vor + nach) / 2 : vor != null ? vor + 1000 : nach != null ? nach - 1000 : 1000;
+  }
   if (k.spalte === ziel && k.pos === pos) return;
   k.spalte = ziel; k.pos = pos; zeichneBoard();
   einreihen({ t: 'karte', k: speicherForm(k) });
 });
 
-/* Spalten */
+/* Spalten & Titel */
 const dE = $('#dEingabe'); let eingabeZweck = null;
 function spalteDialog(id) {
   const s = id ? board.spalten.find(x => x.id === id) : null;
@@ -619,6 +1015,7 @@ function spalteDialog(id) {
   dE.showModal(); setTimeout(() => $('#eWert').select(), 30);
 }
 $('#titelKnopf').addEventListener('click', () => {
+  if (gesperrt()) return;
   eingabeZweck = { art: 'titel' };
   $('#eTitel').textContent = 'Titel der Pinnwand';
   $('#eWert').value = board.titel; $('#eLoeschen').classList.add('hidden');
@@ -638,23 +1035,21 @@ dE.addEventListener('close', () => {
 });
 $('#eLoeschen').addEventListener('click', () => {
   const id = eingabeZweck.id;
-  if (sortiert(id).length) { toast('Bitte erst alle Karten aus der Spalte verschieben oder löschen.'); return; }
+  if (roh(id).length) { toast('Verschiebe oder lösche erst alle Karten aus dieser Spalte.'); return; }
   if (board.spalten.length <= 1) { toast('Die letzte Spalte bleibt stehen.'); return; }
   if (!confirm('Spalte löschen?')) return;
   board.spalten = board.spalten.filter(s => s.id !== id);
   einreihen({ t: 'board', w: { spalten: board.spalten } }); dE.close('weg'); zeichneBoard();
 });
 
-/* ---------- Notizblock (Yjs: gleichzeitiges Schreiben ohne Überschreiben) ---------- */
+/* ---------- Notizblock (Yjs, mit Autorenfarben und Cursorn) ---------- */
 const doc = new Y.Doc();
 const ytext = doc.getText('pad');
-const ta = $('#pad');
-let letzterWert = '', tippt = false, komponiert = false, puffer = [];
+const ta = $('#pad'), spiegel = $('#padSpiegel');
+let letzterWert = '', komponiert = false, puffer = [];
 let padWarte = ls.get('smv-pad-offen-' + BOARD, []).map(b64zuU8);
 let padMaxId = 0, seitBasis = 0;
-
-function u8zuB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-function b64zuU8(b) { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+let farbenAn = ls.get('smv-padfarben', true);
 
 ta.addEventListener('compositionstart', () => komponiert = true);
 ta.addEventListener('compositionend', () => { komponiert = false; setTimeout(() => { eingabe(); const p = puffer; puffer = []; p.forEach(fremdAnwenden); }, 0); });
@@ -668,9 +1063,9 @@ function eingabe() {
   while (e < max - a && neu[neu.length - 1 - e] === alt[alt.length - 1 - e]) e++;
   doc.transact(() => {
     const weg = alt.length - a - e; if (weg > 0) ytext.delete(a, weg);
-    const rein = neu.slice(a, neu.length - e); if (rein) ytext.insert(a, rein);
+    const rein = neu.slice(a, neu.length - e); if (rein) ytext.insert(a, rein, { a: autorName() });
   }, 'lokal');
-  letzterWert = neu; zeichen();
+  letzterWert = neu; zeichen(); spiegelPlanen(); versionPlanen();
 }
 function fremdAnwenden(update) {
   if (komponiert) { puffer.push(update); return; }
@@ -688,8 +1083,51 @@ function fremdAnwenden(update) {
     }
     ta.scrollTop = st; zeichen();
   }
+  spiegelPlanen();
 }
 const zeichen = () => $('#zeichen').textContent = ta.value.length.toLocaleString('de-DE') + ' Zeichen';
+
+/* Spiegel: Autorenfarben und Cursor der anderen */
+let fremdeCursor = [];
+function spiegelPlanen() { if (!spiegelPlanen.r) spiegelPlanen.r = requestAnimationFrame(() => { spiegelPlanen.r = 0; spiegelZeichnen(); }); }
+function spiegelZeichnen() {
+  const delta = ytext.toDelta();
+  const cur = fremdeCursor.map(c => {
+    try { const p = Y.createAbsolutePositionFromRelativePosition(Y.createRelativePositionFromJSON(c.pos), doc); return p ? { i: p.index, n: c.name } : null; } catch { return null; }
+  }).filter(Boolean).sort((a, b) => a.i - b.i);
+  let html = '', off = 0, ci = 0;
+  const autoren = new Map();
+  const curHtml = c => `<span class="cur" style="--cc:${farbeVon(c.n)}" data-n="${esc(c.n.split(' ')[0])}"></span>`;
+  for (const op of delta) {
+    const t = typeof op.insert === 'string' ? op.insert : '';
+    const a = farbenAn ? op.attributes?.a : null;
+    if (a) autoren.set(a, (autoren.get(a) || 0) + t.replace(/\s/g, '').length);
+    let p = 0;
+    while (true) {
+      while (ci < cur.length && cur[ci].i <= off + p) html += curHtml(cur[ci++]);
+      if (p >= t.length) break;
+      const bis = ci < cur.length && cur[ci].i < off + t.length ? cur[ci].i - off : t.length;
+      const stueck = t.slice(p, bis);
+      html += a ? `<span style="background:${tonVon(a)}">${esc(stueck)}</span>` : esc(stueck);
+      p = bis;
+    }
+    off += t.length;
+  }
+  while (ci < cur.length) html += curHtml(cur[ci++]);
+  spiegel.innerHTML = html + '​';
+  spiegel.scrollTop = ta.scrollTop;
+  const leg = [...autoren.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  $('#legende').classList.toggle('hidden', !farbenAn || !leg.length);
+  $('#legende').innerHTML = leg.map(([a]) => `<span><i style="background:${tonVon(a)};box-shadow:inset 0 0 0 1.5px ${farbeVon(a)}"></i>${esc(a)}</span>`).join('');
+}
+ta.addEventListener('scroll', () => { spiegel.scrollTop = ta.scrollTop; });
+new ResizeObserver(spiegelPlanen).observe(ta);
+$('#kPadFarben').classList.toggle('an', farbenAn); $('#kPadFarben').setAttribute('aria-pressed', farbenAn);
+$('#kPadFarben').addEventListener('click', () => {
+  farbenAn = !farbenAn; ls.set('smv-padfarben', farbenAn);
+  $('#kPadFarben').classList.toggle('an', farbenAn); $('#kPadFarben').setAttribute('aria-pressed', farbenAn);
+  spiegelZeichnen();
+});
 
 doc.on('update', (u, origin) => {
   if (origin === 'fern') return;
@@ -704,50 +1142,70 @@ async function padSenden() {
   padSendetGerade = true;
   const paket = padWarte; padWarte = [];
   const daten = u8zuB64(Y.mergeUpdates(paket));
-  let fehler;
-  try { ({ error: fehler } = await sb.from('smv_pad').insert({ board: BOARD, daten, autor: autorName() })); } catch (e) { fehler = e; }
+  let fehler, data;
+  try { ({ data, error: fehler } = await sb.from('smv_pad').insert({ board: BOARD, daten, autor: autorName() }).select('id').single()); } catch (e) { fehler = e; }
   padSendetGerade = false;
-  if (fehler) {
+  if (fehler && istNetzfehler(fehler)) {
     padWarte = paket.concat(padWarte); offline = true; status();
     setTimeout(padSenden, 3000);
+  } else if (fehler) {
+    console.warn('Notizblock abgelehnt', fehler);
+    toast(board?.gesperrt ? 'Die Pinnwand ist gesperrt – der Notizblock wurde nicht gespeichert.' : 'Der Notizblock konnte nicht gespeichert werden.');
+    padNeuLaden();
   } else {
     offline = false; zuletzt = new Date();
+    padMaxId = Math.max(padMaxId, data.id); seitBasis++;
+    senden({ t: 'pad', id: data.id, d: daten });
     if (padWarte.length) padSenden();
   }
   ls.set('smv-pad-offen-' + BOARD, padWarte.map(u8zuB64));
-  if (!schlange.length && !padWarte.length) { offen = 0; } status();
+  if (!schlange.length && !padWarte.length) offen = 0;
+  status();
 }
-
-async function padLaden() {
-  const { data: basis } = await sb.from('smv_pad').select('id,daten,bis').eq('board', BOARD).eq('basis', true).order('bis', { ascending: false }).limit(1);
-  const ab = basis?.[0]?.bis || 0;
-  const updates = basis?.[0] ? [b64zuU8(basis[0].daten)] : [];
-  let von = 0; const seite = 500;
+async function padZeilen(abId) {
+  const rows = []; let von = 0; const seite = 500;
   while (true) {
-    const { data, error } = await sb.from('smv_pad').select('id,daten').eq('board', BOARD).eq('basis', false).gt('id', ab).order('id').range(von, von + seite - 1);
+    const { data, error } = await sb.from('smv_pad').select('id,daten').eq('board', BOARD).eq('basis', false).gt('id', abId).order('id').range(von, von + seite - 1);
     if (error) throw error;
-    for (const r of data) { updates.push(b64zuU8(r.daten)); padMaxId = Math.max(padMaxId, r.id); }
-    seitBasis += data.length;
+    rows.push(...data);
     if (data.length < seite) break;
     von += seite;
   }
+  return rows;
+}
+async function padLaden() {
+  const { data: basis, error } = await sb.from('smv_pad').select('id,daten,bis').eq('board', BOARD).eq('basis', true).order('bis', { ascending: false }).limit(1);
+  if (error) throw error;
+  const ab = basis?.[0]?.bis || 0;
+  padMaxId = Math.max(padMaxId, ab);
+  const updates = basis?.[0] ? [b64zuU8(basis[0].daten)] : [];
+  const rows = await padZeilen(ab);
+  for (const r of rows) { updates.push(b64zuU8(r.daten)); padMaxId = Math.max(padMaxId, r.id); }
+  seitBasis = rows.length;
   if (updates.length) Y.applyUpdate(doc, Y.mergeUpdates(updates), 'fern');
-  padWarte.forEach(u => Y.applyUpdate(doc, u, 'fern'));   // offline Geschriebenes zurückholen
-  ta.value = letzterWert = ytext.toString(); zeichen();
-  ta.disabled = false;
+  padWarte.forEach(u => Y.applyUpdate(doc, u, 'fern'));
+  ta.value = letzterWert = ytext.toString(); zeichen(); spiegelPlanen();
   if (padWarte.length) padSenden();
   if (seitBasis >= 150) verdichten();
 }
+async function padNachladen() {
+  try {
+    const rows = await padZeilen(padMaxId);
+    if (!rows.length) return;
+    rows.forEach(r => padMaxId = Math.max(padMaxId, r.id));
+    fremdAnwenden(Y.mergeUpdates(rows.map(r => b64zuU8(r.daten))));
+  } catch {}
+}
+async function padNeuLaden() { await padNachladen(); }
 async function verdichten() {
   const bis = padMaxId; seitBasis = 0;
   await sb.rpc('smv_pad_basis', { p_board: BOARD, p_bis: bis, p_daten: u8zuB64(Y.encodeStateAsUpdate(doc)) });
 }
 function vorlage() {
-  const d = new Date(board.erstellt || Date.now());
   const m = BOARD.match(/(\d{4})-(\d{2})-(\d{2})/);
-  const datum = m ? new Date(+m[1], m[2] - 1, +m[3]) : d;
+  const datum = m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date();
   const tag = datum.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  return `SMV-TREFFEN · ${tag}
+  return `SMV-Treffen am ${tag}
 Pater-Alois-Grimm-Schule Külsheim
 
 Beginn:            Ende:
@@ -766,7 +1224,7 @@ TOP 3 – Ideen und Anträge (siehe Pinnwand „Ideen & Wünsche“)
 
 
 TOP 4 – Abstimmungen und Beschlüsse
-(Beschluss – dafür / dagegen / Enthaltung)
+(Ergebnisse stehen auch an den Karten mit Abstimmung)
 
 
 TOP 5 – Aufgaben: Wer macht was bis wann?
@@ -779,73 +1237,320 @@ Nächstes Treffen:
 `;
 }
 
-/* ---------- Anwesenheit ---------- */
-const kurz = n => n.replace(/\(.*\)/, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
-function farbeVon(n) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 50% 45%)`; }
-let tippTimer = null, zuletztGemeldet = 0;
-function meldeTippen() {
-  if (!kanal) return;
-  if (!tippt || Date.now() - zuletztGemeldet > 4000) { tippt = true; zuletztGemeldet = Date.now(); kanal.track({ name: autorName(), tippt: true }); }
-  clearTimeout(tippTimer); tippTimer = setTimeout(() => { tippt = false; kanal.track({ name: autorName(), tippt: false }); }, 2500);
+/* Versionen */
+let versionZeit = 0;
+function versionPlanen() {
+  if (Date.now() - versionZeit < 180000) return;
+  clearTimeout(versionPlanen.t); versionPlanen.t = setTimeout(() => versionSichern(false), 8000);
 }
+async function versionSichern(manuell, notiz) {
+  const text = ytext.toString();
+  if (!text.trim()) return;
+  if (!manuell && Date.now() - versionZeit < 180000) return;
+  versionZeit = Date.now();
+  const { error } = await sb.from('smv_versionen').insert({ board: BOARD, text, autor: notiz || autorName() });
+  if (error) { if (manuell) toast('Version konnte nicht gesichert werden.'); return; }
+  senden({ t: 'version', z: versionZeit });
+  if (manuell) toast('Version gesichert');
+  if ($('#dVerlauf').open) verlaufLaden();
+}
+let versionen = [], gewaehlt = null;
+async function verlaufLaden() {
+  const { data } = await sb.from('smv_versionen').select('id,text,autor,erstellt').eq('board', BOARD).order('id', { ascending: false }).limit(60);
+  versionen = data || [];
+  $('#vListe').innerHTML = versionen.length ? versionen.map(v => `<button type="button" data-v="${v.id}" class="${gewaehlt?.id === v.id ? 'an' : ''}"><span>${zeitDe(v.erstellt)} · ${esc(v.autor)}</span><small>${v.text.length.toLocaleString('de-DE')} Zeichen</small></button>`).join('')
+    : '<p class="hinweis" style="margin:0">Noch keine Versionen gesichert.</p>';
+}
+$('#kVerlauf').addEventListener('click', async () => { gewaehlt = null; $('#vVorschau').classList.add('hidden'); $('#vWieder').classList.add('hidden'); await verlaufLaden(); $('#dVerlauf').showModal(); });
+$('#vListe').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  gewaehlt = versionen.find(v => String(v.id) === b.dataset.v);
+  $('#vListe').querySelectorAll('button').forEach(x => x.classList.toggle('an', x === b));
+  $('#vVorschau').textContent = gewaehlt.text; $('#vVorschau').classList.remove('hidden');
+  $('#vWieder').classList.toggle('hidden', gesperrt());
+});
+$('#vSichern').addEventListener('click', () => versionSichern(true));
+$('#vWieder').addEventListener('click', async () => {
+  if (!gewaehlt || gesperrt() || !confirm('Den Notizblock auf diese Version zurücksetzen? Der jetzige Stand wird vorher als Version gesichert.')) return;
+  await versionSichern(true, 'vor dem Zurücksetzen');
+  doc.transact(() => { ytext.delete(0, ytext.length); ytext.insert(0, gewaehlt.text, { a: autorName() }); }, 'lokal');
+  ta.value = letzterWert = ytext.toString(); zeichen(); spiegelPlanen();
+  $('#dVerlauf').close(); toast('Version wiederhergestellt');
+});
+
+/* ---------- Anwesenheit ---------- */
+const meinePresence = { name: '', tippt: false, pos: null };
+let presenceT = null;
+function presenceSenden(sofort) {
+  if (!kanal) return;
+  meinePresence.name = autorName();
+  clearTimeout(presenceT);
+  const f = () => kanal.track({ ...meinePresence });
+  sofort ? f() : (presenceT = setTimeout(f, 250));
+}
+let tippTimer = null;
+function meldeTippen() {
+  if (!meinePresence.tippt) { meinePresence.tippt = true; }
+  cursorMerken();
+  clearTimeout(tippTimer); tippTimer = setTimeout(() => { meinePresence.tippt = false; presenceSenden(); }, 2500);
+}
+function cursorMerken() {
+  if (document.activeElement !== ta) return;
+  meinePresence.pos = Y.relativePositionToJSON(Y.createRelativePositionFromTypeIndex(ytext, ta.selectionStart));
+  presenceSenden();
+}
+['click', 'keyup', 'select'].forEach(ev => ta.addEventListener(ev, cursorMerken));
+ta.addEventListener('blur', () => { meinePresence.pos = null; meinePresence.tippt = false; presenceSenden(); });
 function zeichneLeute() {
   const st = kanal.presenceState();
-  const leute = Object.values(st).map(l => l[0]).filter(Boolean);
-  $('#leute').innerHTML = leute.slice(0, 8).map(p =>
+  const eintraege = Object.entries(st).map(([key, l]) => ({ key, ...l[0] })).filter(p => p.name);
+  $('#leute').innerHTML = eintraege.slice(0, 8).map(p =>
     `<span class="${p.tippt ? 'tippt' : ''}" style="background:${farbeVon(p.name)}" title="${esc(p.name)}${p.tippt ? ' schreibt' : ''}">${esc(kurz(p.name))}</span>`).join('')
-    + `<em>${leute.length} online</em>`;
-  const schreiben = leute.filter(p => p.tippt && p.name !== autorName()).map(p => p.name.split(' ')[0]);
+    + `<em>${eintraege.length} online</em>`;
+  const fremde = eintraege.filter(p => p.key !== ichKey);
+  const schreiben = fremde.filter(p => p.tippt).map(p => p.name.split(' ')[0]);
   $('#tippen').textContent = schreiben.length ? schreiben.join(', ') + (schreiben.length > 1 ? ' schreiben gerade' : ' schreibt gerade') : '';
+  fremdeCursor = fremde.filter(p => p.pos).map(p => ({ name: p.name, pos: p.pos }));
+  spiegelPlanen();
 }
 
+/* ---------- Empfang von Änderungen anderer ---------- */
+function empfang(m) {
+  if (m.t === 'karte') {
+    const wartet = schlange.some(op => op.t === 'karte' && op.k.id === m.k.id);
+    if (!wartet) karten.set(m.k.id, { ...(karten.get(m.k.id) || {}), ...m.k });
+    zeichneBoard(); fokusZeigen();
+  } else if (m.t === 'like') { if (karten.has(m.id)) { karten.get(m.id).likes = m.likes; zeichneBoard(); } }
+  else if (m.t === 'stimmen') { zaehl.set(m.id, m.z); zeichneBoard(); fokusZeigen(); }
+  else if (m.t === 'board') { if (!schlange.some(op => op.t === 'board')) { board = { ...board, ...m.b }; boardAnwenden(); } }
+  else if (m.t === 'pad') { if (m.id > padMaxId) { padMaxId = m.id; seitBasis++; fremdAnwenden(b64zuU8(m.d)); }
+    if (seitBasis >= 250) setTimeout(() => seitBasis >= 250 && verdichten(), Math.random() * 8000); }
+  else if (m.t === 'komm') { kommNeu(m.c); zeichneBoard(); if (dK.open && aktKarte?.id === m.c.karte) kommZeichnen(); }
+  else if (m.t === 'version') { versionZeit = Math.max(versionZeit, m.z); }
+  else if (m.t === 'code') { zugangscode = m.code || ''; zugangscode ? ls.set('smv-code-' + BOARD, zugangscode) : ls.weg('smv-code-' + BOARD); setTimeout(() => location.reload(), 300); }
+}
+
+/* Abgleich mit der Datenbank (falls eine Live-Nachricht verloren ging) */
+let syncLaeuft = false;
+async function synchronisieren() {
+  if (syncLaeuft || !board) return; syncLaeuft = true;
+  try {
+    const [b, k, s, c] = await Promise.all([
+      sb.from('smv_boards').select('*').eq('id', BOARD).single(),
+      sb.from('smv_karten').select('*').eq('board', BOARD),
+      sb.from('smv_stimmen').select('karte,wahl').eq('board', BOARD),
+      sb.from('smv_kommentare').select('*').eq('board', BOARD)
+    ]);
+    if (b.error && istNetzfehler(b.error)) { offline = true; status(); return; }
+    if (b.data) { if (!schlange.some(op => op.t === 'board')) board = { ...board, ...b.data }; }
+    if (b.data?.geschuetzt && !zugangscode) { location.reload(); return; }
+    if (b.data?.geschuetzt && k.data && !k.data.length && karten.size) {
+      const { data: gueltig } = await sb.rpc('smv_code_pruefen', { p_board: BOARD, p_code: zugangscode });
+      if (!gueltig) { ls.weg('smv-code-' + BOARD); location.reload(); return; }
+    }
+    if (k.data) {
+      const warten = new Set(schlange.filter(op => op.t === 'karte').map(op => op.k.id));
+      const neu = new Map();
+      for (const r of k.data) neu.set(r.id, warten.has(r.id) ? karten.get(r.id) || r : r);
+      for (const id of warten) if (!neu.has(id) && karten.has(id)) neu.set(id, karten.get(id));
+      karten.clear(); neu.forEach((v, id) => karten.set(id, v));
+    }
+    if (s.data) {
+      zaehl.clear();
+      for (const r of s.data) { const z = zaehl.get(r.karte) || { ja: 0, nein: 0, enth: 0 }; z[r.wahl]++; zaehl.set(r.karte, z); }
+    }
+    if (c.data) { kommentare.clear(); c.data.forEach(kommNeu); }
+    await padNachladen();
+    offline = false; status();
+    boardAnwenden();
+  } finally { syncLaeuft = false; }
+}
+setInterval(() => { if (!document.hidden) synchronisieren(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { synchronisieren(); versionPruefen(); } });
+
+/* ---------- Moderation, Sperre, Fokus, Timer ---------- */
+function boardAnwenden() {
+  document.body.classList.toggle('gesperrt', gesperrt());
+  $('#sperre').classList.toggle('hidden', !board.gesperrt);
+  $('#sperre span').textContent = istMod && board.gesperrt
+    ? 'Die Pinnwand ist für alle anderen gesperrt. Du kannst als Moderation weiterarbeiten.'
+    : 'Die Moderation hat die Pinnwand gesperrt. Ihr könnt alles lesen, aber gerade nichts ändern.';
+  ta.readOnly = gesperrt();
+  $('#kMod').classList.toggle('an', istMod);
+  zeichneBoard(); fokusZeigen(); timerTick();
+  if ($('#dMod').open && istMod) modPanelFuellen();
+}
+async function modAktion(aktion, wert = {}) {
+  const { data, error } = await sb.rpc('smv_mod', { p_board: BOARD, p_pin: modPin, p_aktion: aktion, p_wert: wert });
+  if (error) { toast(istNetzfehler(error) ? 'Keine Verbindung.' : 'Das hat nicht geklappt: ' + error.message); return null; }
+  const { vorlage_gesetzt, ...b } = data;
+  board = { ...board, ...b }; senden({ t: 'board', b }); boardAnwenden();
+  return data;
+}
+function fokusZeigen() {
+  const el = $('#fokus');
+  const k = board?.fokus && karten.get(board.fokus);
+  if (!k || !sichtbar(k) || fokusAusgeblendet === board.fokus) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  el.innerHTML = `<div class="fk" style="--c:var(--${k.farbe});--cr:var(--${k.farbe}-r)" role="dialog" aria-label="Karte für alle">
+    <div class="fkkopf"><svg class="i"><use href="#i-screen"/></svg><span>${esc(k.autor || 'ohne Namen')}</span>
+      <button type="button" class="btn" id="fokusZu">${istMod ? 'Für alle beenden' : 'Ausblenden'}</button></div>
+    ${k.bild ? `<img src="${fotoUrl(k.bild)}" alt="Foto">` : ''}
+    ${k.text ? `<div class="fktx">${linkify(k.text)}</div>` : ''}
+    ${k.abstimmung ? stimmenHtml(k) : ''}${aufgabeHtml(k)}</div>`;
+}
+$('#fokus').addEventListener('click', e => {
+  if (e.target.id === 'fokusZu') { if (istMod) modAktion('fokus', { karte: '' }); else { fokusAusgeblendet = board.fokus; fokusZeigen(); } return; }
+  const b = e.target.closest('[data-akt]'); if (b) aktion(b);
+});
+let piepFuer = null;
+function timerTick() {
+  const chip = $('#timerChip');
+  if (!board?.timer_ende) { chip.classList.add('hidden'); return; }
+  const rest = Math.round((new Date(board.timer_ende) - Date.now()) / 1000);
+  chip.classList.remove('hidden');
+  chip.classList.toggle('knapp', rest > 0 && rest <= 60);
+  chip.classList.toggle('um', rest <= 0);
+  $('#timerZeit').textContent = rest > 0 ? `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}` : 'Zeit ist um';
+  $('#timerTitel').textContent = board.timer_titel || '';
+  if (rest <= 0 && piepFuer !== board.timer_ende && rest > -5) { piepFuer = board.timer_ende; piep(); }
+  if (rest < -120 && istMod) modAktion('timer', { sekunden: 0 });
+}
+setInterval(timerTick, 1000);
+function piep() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25, .5].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.15, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + .2); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .22); });
+  } catch {}
+}
+
+const dMod = $('#dMod');
+async function modOeffnen() {
+  $('#modFehler').classList.add('hidden'); $('#modPin').value = '';
+  if (istMod) { $('#modLogin').classList.add('hidden'); $('#modPanel').classList.remove('hidden'); modPanelFuellen(); }
+  else {
+    const { data } = await sb.rpc('smv_mod_pruefen', { p_board: BOARD, p_pin: '' });
+    const keine = data === 'keine';
+    $('#modLoginText').textContent = keine ? 'Für diese Pinnwand gibt es noch keine PIN. Lege jetzt eine fest (mindestens 4 Ziffern).' : 'Gib die Moderations-PIN ein.';
+    $('#modAnmelden').textContent = keine ? 'PIN festlegen' : 'Anmelden';
+    $('#modAnmelden').dataset.keine = keine ? '1' : '';
+    $('#modLogin').classList.remove('hidden'); $('#modPanel').classList.add('hidden');
+  }
+  dMod.showModal();
+  if (!istMod) setTimeout(() => $('#modPin').focus(), 30);
+}
+$('#kMod').addEventListener('click', modOeffnen);
+async function modAnmelden() {
+  const pin = $('#modPin').value.trim(); if (!pin) return;
+  if ($('#modAnmelden').dataset.keine) {
+    if (pin.length < 4) { toast('Die PIN braucht mindestens 4 Zeichen.'); return; }
+    modPin = pin; const r = await modAktion('pin_setzen', { pin }); if (!r) return;
+  } else {
+    const { data } = await sb.rpc('smv_mod_pruefen', { p_board: BOARD, p_pin: pin });
+    if (data !== 'ok') { $('#modFehler').classList.remove('hidden'); return; }
+    modPin = pin;
+  }
+  istMod = true; ls.set('smv-mod-' + BOARD, modPin); kopfzeilen();
+  $('#modLogin').classList.add('hidden'); $('#modPanel').classList.remove('hidden'); modPanelFuellen(); boardAnwenden();
+  toast('Du moderierst jetzt diese Pinnwand.');
+}
+$('#modAnmelden').addEventListener('click', modAnmelden);
+$('#modPin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); modAnmelden(); } });
+function modPanelFuellen() {
+  $('#modSperre').checked = !!board.gesperrt;
+  $('#modCodeText').textContent = board.geschuetzt ? `Geschützt mit Code ${zugangscode || '(auf diesem Gerät unbekannt)'}. Neue Teilnehmende müssen ihn eingeben.` : 'Die Pinnwand ist offen: Wer den Link hat, kann mitmachen.';
+  $('#modCodeWeg').classList.toggle('hidden', !board.geschuetzt);
+  const weg = [...karten.values()].filter(k => k.geloescht).sort((a, b) => String(b.geloescht).localeCompare(String(a.geloescht)));
+  $('#modPapier').innerHTML = weg.length ? weg.map(k => `<div><span>${esc(k.text || 'Foto')}</span><button type="button" class="btn" data-wieder="${k.id}">Zurückholen</button></div>`).join('')
+    : '<p style="margin:0">Der Papierkorb ist leer.</p>';
+}
+$('#modSperre').addEventListener('change', e => modAktion('sperren', { an: e.target.checked }));
+dMod.querySelectorAll('[data-timer]').forEach(b => b.addEventListener('click', () => {
+  modAktion('timer', { sekunden: +b.dataset.timer, titel: $('#modTimerTitel').value.trim() });
+  toast(+b.dataset.timer ? 'Timer gestartet' : 'Timer gestoppt');
+}));
+async function codeSetzen(code) {
+  const r = await modAktion('code', { code }); if (!r) return;
+  senden({ t: 'code', code });
+  zugangscode = code; code ? ls.set('smv-code-' + BOARD, code) : ls.weg('smv-code-' + BOARD);
+  toast(code ? 'Zugangscode gesetzt' : 'Zugangscode entfernt');
+  setTimeout(() => location.reload(), 600);
+}
+$('#modCodeSetzen').addEventListener('click', () => { const c = $('#modCode').value.trim(); if (c.length < 3) { toast('Der Code braucht mindestens 3 Zeichen.'); return; } codeSetzen(c); });
+$('#modCodeWeg').addEventListener('click', () => { if (confirm('Zugangscode entfernen? Dann kann jeder mit dem Link mitmachen.')) codeSetzen(''); });
+$('#modPapier').addEventListener('click', async e => {
+  const id = e.target.dataset?.wieder; if (!id) return;
+  const r = await modAktion('wiederherstellen', { karte: id });
+  if (r && karten.has(id)) { karten.get(id).geloescht = null; senden({ t: 'karte', k: karten.get(id) }); zeichneBoard(); modPanelFuellen(); toast('Karte zurückgeholt'); }
+});
+$('#modPinAendern').addEventListener('click', async () => {
+  const p = $('#modNeuPin').value.trim(); if (p.length < 4) { toast('Die PIN braucht mindestens 4 Zeichen.'); return; }
+  if (await modAktion('pin_aendern', { pin: p })) { modPin = p; ls.set('smv-mod-' + BOARD, p); kopfzeilen(); $('#modNeuPin').value = ''; toast('PIN geändert'); }
+});
+$('#modAbmelden').addEventListener('click', () => { istMod = false; modPin = ''; ls.weg('smv-mod-' + BOARD); kopfzeilen(); dMod.close(); boardAnwenden(); toast('Abgemeldet'); });
+
 /* ---------- Start ---------- */
+async function codeAbfragen() {
+  return new Promise(ok => {
+    const d = $('#dCode');
+    $('#eCode').value = ''; $('#codeFehler').classList.add('hidden');
+    d.addEventListener('cancel', e => e.preventDefault());
+    const pruefen = async e => {
+      e?.preventDefault();
+      const c = $('#eCode').value.trim(); if (!c) return;
+      const { data } = await sb.rpc('smv_code_pruefen', { p_board: BOARD, p_code: c });
+      if (data) { d.close(); ok(c); } else $('#codeFehler').classList.remove('hidden');
+    };
+    d.querySelector('form').onsubmit = pruefen;
+    d.showModal(); setTimeout(() => $('#eCode').focus(), 30);
+  });
+}
 async function start() {
-  let { data, error } = await sb.from('smv_boards').select('*').eq('id', BOARD).maybeSingle();
-  if (error) { fehlerBild('Die Pinnwand konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.'); return; }
+  const { data, error } = await sb.from('smv_boards').select('*').eq('id', BOARD).maybeSingle();
+  if (error) { fehlerBild('Die Pinnwand konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.'); return; }
   if (!data) { neuBild(); return; }
   board = data;
+  if (board.geschuetzt) {
+    let ok = false;
+    if (zugangscode) ({ data: ok } = await sb.rpc('smv_code_pruefen', { p_board: BOARD, p_code: zugangscode }));
+    if (!ok) { $('#laden').innerHTML = '<div class="box">Diese Pinnwand ist mit einem Zugangscode geschützt.</div>'; zugangscode = await codeAbfragen(); }
+    ls.set('smv-code-' + BOARD, zugangscode);
+    if (params.get('c')) history.replaceState(null, '', location.pathname + (BOARD === STANDARD ? '' : '?b=' + BOARD));
+  } else zugangscode = '';
+  if (modPin) { const { data: r } = await sb.rpc('smv_mod_pruefen', { p_board: BOARD, p_pin: modPin }); istMod = r === 'ok'; if (!istMod) { modPin = ''; ls.weg('smv-mod-' + BOARD); } }
+  kopfzeilen();
 
-  const { data: ks } = await sb.from('smv_karten').select('*').eq('board', BOARD);
-  (ks || []).forEach(k => karten.set(k.id, k));
-  // offline gespeicherte, noch nicht übertragene Änderungen vorab anzeigen
-  for (const op of schlange) {
-    if (op.t === 'karte') karten.set(op.k.id, { ...(karten.get(op.k.id) || { likes: 0 }), ...op.k });
-    if (op.t === 'weg') karten.delete(op.id);
-  }
+  const [k, s, c, v] = await Promise.all([
+    sb.from('smv_karten').select('*').eq('board', BOARD),
+    sb.from('smv_stimmen').select('karte,wahl').eq('board', BOARD),
+    sb.from('smv_kommentare').select('*').eq('board', BOARD),
+    sb.from('smv_versionen').select('erstellt').eq('board', BOARD).order('id', { ascending: false }).limit(1)
+  ]);
+  (k.data || []).forEach(r => karten.set(r.id, r));
+  for (const r of s.data || []) { const z = zaehl.get(r.karte) || { ja: 0, nein: 0, enth: 0 }; z[r.wahl]++; zaehl.set(r.karte, z); }
+  (c.data || []).forEach(kommNeu);
+  if (v.data?.[0]) versionZeit = new Date(v.data[0].erstellt).getTime();
+  for (const op of schlange) if (op.t === 'karte') karten.set(op.k.id, { ...(karten.get(op.k.id) || { likes: 0 }), ...op.k });
 
   $('#laden').classList.add('hidden');
   $('#bereichBoard').classList.remove('hidden'); $('#bereichPad').classList.remove('hidden');
-  zeichneBoard();
+  boardAnwenden();
 
-  kanal = sb.channel('smv-' + BOARD, { config: { presence: { key: crypto.randomUUID() } } })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'smv_karten', filter: 'board=eq.' + BOARD }, p => {
-      if (p.eventType === 'DELETE') karten.delete(p.old.id);
-      else {
-        const wartet = schlange.some(op => op.t === 'karte' && op.k.id === p.new.id);
-        if (!wartet) karten.set(p.new.id, p.new); else if (karten.has(p.new.id)) karten.get(p.new.id).likes = p.new.likes;
-      }
-      zeichneBoard();
-    })
-    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'smv_boards', filter: 'id=eq.' + BOARD }, p => {
-      if (schlange.some(op => op.t === 'board')) return;
-      board = { ...board, ...p.new }; zeichneBoard();
-    })
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'smv_pad', filter: 'board=eq.' + BOARD }, p => {
-      if (p.new.basis) return;
-      padMaxId = Math.max(padMaxId, p.new.id);
-      fremdAnwenden(b64zuU8(p.new.daten));
-      if (++seitBasis >= 250) setTimeout(() => seitBasis >= 250 && verdichten(), Math.random() * 8000);
-    })
+  const name = 'smv-' + BOARD + '-' + (board.geschuetzt ? (await sha(BOARD + ':' + zugangscode)).slice(0, 20) : 'offen');
+  kanal = sb.channel(name, { config: { presence: { key: ichKey }, broadcast: { self: false } } })
+    .on('broadcast', { event: 'm' }, ({ payload }) => empfang(payload))
     .on('presence', { event: 'sync' }, zeichneLeute)
-    .subscribe(async s => {
-      if (s === 'SUBSCRIBED') { offline = false; status(); await kanal.track({ name: autorName(), tippt: false }); }
+    .subscribe(s => {
+      if (s === 'SUBSCRIBED') { offline = false; status(); presenceSenden(true); }
       if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { offline = true; status(); }
     });
 
   await padLaden();
+  ta.disabled = false; ta.readOnly = gesperrt();
   if (!ytext.length) {
     const { data: meins } = await sb.rpc('smv_vorlage_beanspruchen', { p_board: BOARD });
-    if (meins && !ytext.length) { doc.transact(() => ytext.insert(0, vorlage()), 'lokal'); ta.value = letzterWert = ytext.toString(); zeichen(); }
+    if (meins && !ytext.length) { doc.transact(() => ytext.insert(0, vorlage(), {}), 'lokal'); ta.value = letzterWert = ytext.toString(); zeichen(); spiegelPlanen(); }
   }
   status(); abarbeiten();
   if (!ich) namensDialog();
@@ -854,35 +1559,35 @@ function fehlerBild(t) { $('#laden').innerHTML = `<div class="box">${esc(t)}</di
 function neuBild() {
   $('#laden').innerHTML = `<div class="box"><p><b>Diese Pinnwand gibt es noch nicht.</b></p>
     <p>Kennung: <code>${esc(BOARD)}</code></p><button class="btn pri" id="anlegen">Jetzt anlegen</button></div>`;
-  $('#anlegen').onclick = () => neuAnlegen(BOARD);
+  $('#anlegen').onclick = () => neuDialog(BOARD);
 }
-async function neuAnlegen(id, titel) {
-  const m = id.match(/(\d{4})-(\d{2})-(\d{2})/);
-  titel = titel || 'SMV-Treffen' + (m ? ' · ' + new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '');
-  const { error } = await sb.rpc('smv_board_anlegen', { p_id: id, p_titel: titel });
-  if (error) { toast('Anlegen hat nicht geklappt: ' + error.message); return; }
+function neuDialog(id) {
+  const m = id?.match(/(\d{4})-(\d{2})-(\d{2})/);
+  $('#nDatum').value = m ? `${m[3]}.${m[2]}.${m[1]}` : ''; $('#nPin').value = '';
+  $('#dNeu').showModal();
+}
+$('#dNeu').addEventListener('close', async () => {
+  if ($('#dNeu').returnValue !== 'ok') return;
+  const m = $('#nDatum').value.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/), pin = $('#nPin').value.trim();
+  if (!m) { toast('Bitte das Datum als TT.MM.JJJJ eingeben.'); return; }
+  if (pin.length < 4) { toast('Die PIN braucht mindestens 4 Zeichen.'); return; }
+  const id = `smv-${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  const titel = 'SMV-Treffen am ' + new Date(+m[3], m[2] - 1, +m[1]).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const { error } = await sb.rpc('smv_board_anlegen', { p_id: id, p_titel: titel, p_pin: pin });
+  if (error && !/gibt es schon/.test(error.message)) { toast('Anlegen hat nicht geklappt: ' + error.message); return; }
+  if (error) toast('Diese Pinnwand gibt es schon – sie wird geöffnet.'); else ls.set('smv-mod-' + id, pin);
   location.href = location.pathname + '?b=' + encodeURIComponent(id);
-}
-$('#xNeu').addEventListener('click', () => {
-  const d = prompt('Datum des nächsten Treffens (TT.MM.JJJJ):', '');
-  if (!d) return;
-  const m = d.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  if (!m) { toast('Bitte als TT.MM.JJJJ eingeben.'); return; }
-  neuAnlegen(`smv-${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
 });
+$('#xNeu').addEventListener('click', () => { $('#dExport').close(); neuDialog(null); });
 
 /* Name */
 const dN = $('#dName');
-function namensDialog() {
-  $('#eName').value = ich?.name || ''; $('#eKlasse').value = ich?.klasse || '';
-  dN.showModal(); setTimeout(() => $('#eName').focus(), 30);
-}
+function namensDialog() { $('#eName').value = ich?.name || ''; $('#eKlasse').value = ich?.klasse || ''; dN.showModal(); setTimeout(() => $('#eName').focus(), 30); }
 dN.addEventListener('cancel', e => { if (!ich) e.preventDefault(); });
 dN.addEventListener('close', () => {
   const n = $('#eName').value.trim(); if (!n) { if (!ich) setTimeout(namensDialog, 0); return; }
   ich = { name: n, klasse: $('#eKlasse').value.trim() }; ls.set('smv-ich', ich);
-  meinChip();
-  kanal?.track({ name: autorName(), tippt: false });
+  meinChip(); presenceSenden(true);
 });
 $('#kName').addEventListener('click', namensDialog);
 function meinChip() { if (!ich) return; $('#meinName').textContent = ich.name; $('#meinKuerzel').textContent = kurz(ich.name); $('#meinKuerzel').style.background = farbeVon(autorName()); }
@@ -892,34 +1597,44 @@ meinChip();
 const ansicht = a => {
   $('#main').className = a === 'beide' ? 'beide' : a === 'board' ? 'nurBoard' : 'nurPad';
   document.querySelectorAll('.seg [data-ansicht]').forEach(b => b.setAttribute('aria-selected', b.dataset.ansicht === a));
-  ls.set('smv-ansicht', a);
+  ls.set('smv-ansicht', a); spiegelPlanen();
 };
 document.querySelectorAll('.seg [data-ansicht]').forEach(b => b.addEventListener('click', () => ansicht(b.dataset.ansicht)));
-{ let a = ls.get('smv-ansicht', null) || (innerWidth <= 720 ? 'board' : 'beide'); if (innerWidth <= 720 && a === 'beide') a = 'board'; ansicht(a); }
+{ let a = ls.get('smv-ansicht', null) || (innerWidth <= 760 ? 'board' : 'beide'); if (innerWidth <= 760 && a === 'beide') a = 'board'; ansicht(a); }
 
 /* Teilen */
-const url = () => location.origin + location.pathname + (BOARD === 'smv-2026-12-02' ? '' : '?b=' + BOARD);
+const basisUrl = () => location.origin + location.pathname + (BOARD === STANDARD ? '' : '?b=' + BOARD);
+const qrUrl = () => { const u = basisUrl(); return board?.geschuetzt && zugangscode ? u + (u.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(zugangscode) : u; };
 $('#kTeilen').addEventListener('click', async () => {
-  $('#teilLink').textContent = url();
-  try { $('#qrBild').src = await QRCode.toDataURL(url(), { width: 440, margin: 1, color: { dark: '#2E2E2E' } }); } catch {}
+  $('#teilLink').textContent = basisUrl();
+  $('#teilCode').classList.toggle('hidden', !board?.geschuetzt);
+  $('#teilCode').innerHTML = board?.geschuetzt ? `Zugangscode: <b style="font-size:1.2rem;letter-spacing:.15em;color:var(--ink)">${esc(zugangscode)}</b><br>Der QR-Code enthält den Code schon.` : '';
+  try { $('#qrBild').src = await QRCode.toDataURL(qrUrl(), { width: 480, margin: 1, color: { dark: '#1D2129' } }); } catch {}
   $('#dTeilen').showModal();
 });
-$('#kKopieren').addEventListener('click', async () => { try { await navigator.clipboard.writeText(url()); toast('Link kopiert'); } catch { toast(url()); } });
+$('#kKopieren').addEventListener('click', async () => { try { await navigator.clipboard.writeText(basisUrl()); toast('Link kopiert'); } catch { toast(basisUrl()); } });
 
 /* Export & Protokoll */
 const datumJetzt = () => new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+const stimmText = k => { const z = zaehl.get(k.id) || { ja: 0, nein: 0, enth: 0 }; return `Abstimmung: ${z.ja} dafür, ${z.nein} dagegen, ${z.enth} Enthaltung`; };
+const aufgText = k => (k.wer || k.bis) ? `Aufgabe: ${k.wer || 'offen'}${k.bis ? ', bis ' + datumDe(k.bis) : ''}${k.erledigt ? ' (erledigt)' : ''}` : '';
 function alsText(md) {
-  const h = md ? '# ' : '', h2 = md ? '## ' : '', li = md ? '- ' : '• ';
-  let s = `${h}${board.titel}\n${md ? '\n' : ''}SMV der PAGS Külsheim · Stand ${datumJetzt()}\n\n${h2}Notizblock\n\n${ytext.toString().trim()}\n\n${h2}Pinnwand\n`;
+  const h = md ? '# ' : '', h2 = md ? '## ' : '', li = md ? '- ' : '• ', ein = md ? '  - ' : '    – ';
+  let s = `${h}${board.titel}\n${md ? '\n' : ''}SMV der PAGS Külsheim, Stand ${datumJetzt()}\n\n${h2}Notizblock\n\n${ytext.toString().trim()}\n\n${h2}Pinnwand\n`;
   for (const sp of board.spalten) {
     s += `\n${md ? '### ' : ''}${sp.titel}\n`;
-    const ks = sortiert(sp.id);
+    const ks = roh(sp.id);
     if (!ks.length) s += `${li}–\n`;
     for (const k of ks) {
       const info = [k.autor, k.likes ? `♥ ${k.likes}` : ''].filter(Boolean).join(', ');
       s += `${li}${k.bild ? (md ? `![Foto](${fotoUrl(k.bild)}) ` : `[Foto: ${fotoUrl(k.bild)}] `) : ''}${k.text.replace(/\n/g, md ? '  \n  ' : '\n  ')}${info ? ` (${info})` : ''}\n`;
+      if (k.abstimmung) s += `${ein}${stimmText(k)}\n`;
+      if (aufgText(k)) s += `${ein}${aufgText(k)}\n`;
+      for (const c of kommentare.get(k.id) || []) s += `${ein}Kommentar von ${c.autor || 'ohne Namen'}: ${c.text}\n`;
     }
   }
+  const aufgaben = [...karten.values()].filter(k => sichtbar(k) && (k.wer || k.bis));
+  if (aufgaben.length) { s += `\n${h2}Aufgaben\n`; aufgaben.forEach(k => s += `${li}${k.erledigt ? '[x] ' : '[ ] '}${k.text.split('\n')[0]}: ${k.wer || 'offen'}${k.bis ? ', bis ' + datumDe(k.bis) : ''}\n`); }
   return s;
 }
 function herunterladen(name, inhalt, typ) {
@@ -930,20 +1645,23 @@ function herunterladen(name, inhalt, typ) {
 $('#kExport').addEventListener('click', () => $('#dExport').showModal());
 $('#xTxt').addEventListener('click', () => herunterladen(BOARD + '.txt', alsText(false), 'text/plain'));
 $('#xMd').addEventListener('click', () => herunterladen(BOARD + '.md', alsText(true), 'text/markdown'));
-$('#xJson').addEventListener('click', () => herunterladen(BOARD + '.json', JSON.stringify({ board, karten: [...karten.values()], notizblock: ytext.toString(), stand: new Date().toISOString() }, null, 2), 'application/json'));
+$('#xJson').addEventListener('click', () => herunterladen(BOARD + '.json', JSON.stringify({ board, karten: [...karten.values()], stimmen: Object.fromEntries(zaehl), kommentare: Object.fromEntries(kommentare), notizblock: ytext.toString(), stand: new Date().toISOString() }, null, 2), 'application/json'));
 $('#kProtokoll').addEventListener('click', () => {
+  const aufgaben = [...karten.values()].filter(k => sichtbar(k) && (k.wer || k.bis));
   $('#druck').innerHTML = `<div class="dk"><img src="../img/logo.png" alt=""><div><h1>${esc(board.titel)}</h1>
-    <div class="klein">Protokoll der SMV · Pater-Alois-Grimm-Schule Külsheim · Stand ${esc(datumJetzt())}</div></div></div>
+    <div class="klein">Protokoll der SMV der Pater-Alois-Grimm-Schule Külsheim, Stand ${esc(datumJetzt())}</div></div></div>
     <h2>Notizblock</h2><pre>${esc(ytext.toString().trim())}</pre>
-    ${board.spalten.map(sp => { const ks = sortiert(sp.id); return `<h2>${esc(sp.titel)}</h2>${ks.length ? `<ul>${ks.map(k =>
-      `<li>${k.bild ? `<img src="${fotoUrl(k.bild)}" alt="">` : ''}${esc(k.text)} <span class="klein">– ${esc(k.autor || '')}${k.likes ? ` · ♥ ${k.likes}` : ''}</span></li>`).join('')}</ul>` : '<p class="klein">keine Karten</p>'}`; }).join('')}
-    <p class="klein" style="margin-top:24px">Erstellt mit der SMV-Pinnwand der PAGS · entwickelt von Thorsten von Plotho-Kettner</p>`;
+    ${board.spalten.map(sp => { const ks = roh(sp.id); return `<h2>${esc(sp.titel)}</h2>${ks.length ? `<ul>${ks.map(k =>
+      `<li>${k.bild ? `<img src="${fotoUrl(k.bild)}" alt="">` : ''}${esc(k.text)} <span class="klein">– ${esc(k.autor || 'ohne Namen')}${k.likes ? `, ♥ ${k.likes}` : ''}</span>
+       ${k.abstimmung ? `<br><b>${esc(stimmText(k))}</b>` : ''}${aufgText(k) ? `<br>${esc(aufgText(k))}` : ''}
+       ${(kommentare.get(k.id) || []).map(c => `<br><span class="klein">Kommentar von ${esc(c.autor || 'ohne Namen')}: ${esc(c.text)}</span>`).join('')}</li>`).join('')}</ul>` : '<p class="klein">keine Karten</p>'}`; }).join('')}
+    ${aufgaben.length ? `<h2>Aufgaben</h2><ul>${aufgaben.map(k => `<li>${k.erledigt ? '☑' : '☐'} ${esc(k.text.split('\n')[0])}: <b>${esc(k.wer || 'offen')}</b>${k.bis ? `, bis ${datumDe(k.bis)}` : ''}</li>`).join('')}</ul>` : ''}
+    <p class="klein" style="margin-top:24px">Erstellt mit der SMV-Pinnwand der PAGS, entwickelt von Thorsten von Plotho-Kettner</p>`;
   const bilder = [...$('#druck').querySelectorAll('img')];
   Promise.all(bilder.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); }))).then(() => print());
 });
 
 /* Neue Version erkennen */
-const VERSION = '2026-12-01-c';
 async function versionPruefen() {
   try {
     const t = await (await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' })).text();
@@ -952,7 +1670,6 @@ async function versionPruefen() {
   } catch {}
 }
 setInterval(versionPruefen, 120000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) versionPruefen(); });
 
 addEventListener('beforeunload', e => { if (schlange.length || padWarte.length) { e.preventDefault(); e.returnValue = ''; } });
 start().catch(e => { console.error(e); fehlerBild('Fehler beim Laden: ' + (e.message || e)); });

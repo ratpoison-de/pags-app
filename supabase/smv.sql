@@ -8,3 +8,11 @@
 -- Fotos: Spalte smv_karten.bild (Pfad), öffentlicher Storage-Bucket smv-fotos (max. 5 MB, JPEG/PNG/WebP; App verkleinert auf 1600 px). Migration smv_fotos.
 -- Realtime: alle drei Tabellen in der Publikation supabase_realtime.
 -- Vollständiger Code: Supabase → Database → Migrations.
+-- Kollaboration (Migration smv_kollaboration, 01.12.2026):
+--   smv_geheim (board, mod_hash, code_hash) – RLS ohne Policies, nur über Funktionen
+--   smv_boards: geschuetzt, gesperrt, fokus, timer_ende, timer_titel (nur per smv_mod änderbar)
+--   smv_karten: geloescht (Papierkorb), abstimmung, wer, bis, erledigt
+--   smv_stimmen (karte, geraet, wahl ja/nein/enth), smv_kommentare, smv_versionen
+--   Zugang: Header x-smv-code (Zugangscode) und x-smv-mod (Moderations-PIN), geprüft in smv_zugang / smv_darf_schreiben
+--   Funktionen: smv_abstimmen, smv_code_pruefen, smv_mod_pruefen, smv_mod(board, pin, aktion, wert), smv_board_anlegen(id, titel, pin)
+--   Live-Abgleich läuft über Realtime-Broadcast (Kanal enthält Hash des Zugangscodes), nicht mehr über postgres_changes.
