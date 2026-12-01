@@ -12,7 +12,8 @@
 --   smv_geheim (board, mod_hash, code_hash) – RLS ohne Policies, nur über Funktionen
 --   smv_boards: geschuetzt, gesperrt, fokus, timer_ende, timer_titel (nur per smv_mod änderbar)
 --   smv_karten: geloescht (Papierkorb), abstimmung, wer, bis, erledigt
---   smv_stimmen (karte, geraet, wahl ja/nein/enth), smv_kommentare, smv_versionen
+--   smv_stimmen (karte, geraet, wahl ja/nein/enth), smv_kommentare, smv_versionen (mit Spalte blatt je Unternotizblock)
+--   Unternotizblöcke liegen im selben Yjs-Dokument: Y.Map "blaetter" (Titel, Reihenfolge, gelöscht), Texte "pad" und "b:<id>"
 --   Zugang: Header x-smv-code (Zugangscode) und x-smv-mod (Moderations-PIN), geprüft in smv_zugang / smv_darf_schreiben
 --   Funktionen: smv_abstimmen, smv_code_pruefen, smv_mod_pruefen, smv_mod(board, pin, aktion, wert), smv_board_anlegen(id, titel, pin)
 --   Live-Abgleich läuft über Realtime-Broadcast (Kanal enthält Hash des Zugangscodes), nicht mehr über postgres_changes.

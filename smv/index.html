@@ -283,6 +283,23 @@ main.nurPad #padSpiegel,main.nurPad #pad{padding:32px 48px 60px;font-size:16.5px
 .pk .ib{width:34px;height:34px}
 .pk .ib.an{color:var(--brand);background:var(--brand-soft)}
 
+/* Unternotizblöcke */
+.blaetter{display:flex;align-items:center;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:var(--surface)}
+.blaetter::-webkit-scrollbar{display:none}
+.blaetter .bl{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:none;background:transparent;border-radius:10px 10px 0 0;padding:7px 12px 8px;font-size:.85rem;font-weight:600;color:var(--muted);white-space:nowrap;position:relative;top:1px;max-width:200px}
+.blaetter .bl span{overflow:hidden;text-overflow:ellipsis}
+.blaetter .bl:hover{color:var(--ink);background:var(--bg)}
+.blaetter .bl[aria-selected=true]{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.blaetter .bl[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;top:-1px;height:2px;border-radius:2px;background:var(--brand)}
+.blaetter .bl i{font-style:normal;font-size:.7rem;font-weight:700;color:#fff;background:var(--brand);border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
+.blaetter .blm{width:22px;height:22px;border:none;background:transparent;border-radius:6px;display:grid;place-items:center;color:var(--soft);padding:0;margin-right:-4px}
+.blaetter .blm:hover{background:var(--bg);color:var(--ink)}
+.blaetter .blm svg.i{width:14px;height:14px}
+.blaetter .blneu{border:1px dashed var(--line2);background:transparent;border-radius:8px;padding:5px 10px;font-size:.82rem;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin:0 0 6px 4px}
+.blaetter .blneu:hover{border-color:var(--brand);color:var(--brand)}
+.blaetter .blneu svg.i{width:14px;height:14px}
+body.gesperrt .blaetter .blneu,body.gesperrt .blaetter .blm{display:none}
+
 /* Kommentare */
 .komm{border-top:1px solid var(--line);margin-top:4px;padding-top:14px}
 .komm h4{margin:0 0 10px;font-size:.88rem}
@@ -419,6 +436,7 @@ details.mehr[open]{padding-bottom:4px}
       <button class="ib an" id="kPadFarben" type="button" title="Autorenfarben ein/aus" aria-pressed="true" aria-label="Autorenfarben"><svg class="i"><use href="#i-palette"/></svg></button>
       <button class="ib" id="kVerlauf" type="button" title="Verlauf und Versionen" aria-label="Verlauf"><svg class="i"><use href="#i-history"/></svg></button>
     </div>
+    <div class="blaetter" id="blaetter" role="tablist" aria-label="Notizblöcke"></div>
     <div class="legende" id="legende"></div>
     <div class="padWrap">
       <div id="padSpiegel" aria-hidden="true"></div>
@@ -606,7 +624,7 @@ details.mehr[open]{padding-bottom:4px}
 <!-- Verlauf -->
 <dialog id="dVerlauf" style="width:min(560px,calc(100vw - 24px))">
   <form method="dialog">
-    <h3>Verlauf des Notizblocks</h3>
+    <h3 id="vTitel">Verlauf des Notizblocks</h3>
     <p class="hinweis">Alle paar Minuten wird automatisch eine Version gesichert. Tippe eine an, um sie anzusehen.</p>
     <div class="vliste" id="vListe"></div>
     <div class="vorschau hidden" id="vVorschau"></div>
@@ -628,7 +646,7 @@ import * as Y from 'https://esm.sh/yjs@13.6.27';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
 import QRCode from 'https://esm.sh/qrcode@1.5.4';
 
-const VERSION = '2026-12-01-e';
+const VERSION = '2026-12-01-f';
 const C = window.PAGS_CONFIG;
 const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: false } });
 const $ = s => document.querySelector(s);
@@ -1011,6 +1029,7 @@ function spalteDialog(id) {
   eingabeZweck = { art: 'spalte', id };
   $('#eTitel').textContent = s ? 'Spalte umbenennen' : 'Neue Spalte';
   $('#eWert').value = s ? s.titel : '';
+  $('#eLoeschen').textContent = 'Spalte löschen';
   $('#eLoeschen').classList.toggle('hidden', !s);
   dE.showModal(); setTimeout(() => $('#eWert').select(), 30);
 }
@@ -1024,6 +1043,12 @@ $('#titelKnopf').addEventListener('click', () => {
 dE.addEventListener('close', () => {
   if (dE.returnValue !== 'ok') return;
   const w = $('#eWert').value.trim(); if (!w) return;
+  if (eingabeZweck.art === 'blatt') {
+    if (gesperrt()) return;
+    if (eingabeZweck.id) { const alt = blaetter.get(eingabeZweck.id) || { pos: 0 }; doc.transact(() => blaetter.set(eingabeZweck.id, { ...alt, titel: w }), 'lokal'); tabsZeichnen(); }
+    else { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); doc.transact(() => blaetter.set(id, { titel: w, pos: Date.now() }), 'lokal'); blattWechseln(id); setTimeout(() => ta.focus(), 50); }
+    return;
+  }
   if (eingabeZweck.art === 'titel') { board.titel = w; einreihen({ t: 'board', w: { titel: w } }); }
   else {
     const sp = board.spalten.map(s => ({ ...s }));
@@ -1034,6 +1059,12 @@ dE.addEventListener('close', () => {
   zeichneBoard();
 });
 $('#eLoeschen').addEventListener('click', () => {
+  if (eingabeZweck.art === 'blatt') {
+    const id = eingabeZweck.id; if (!id || id === 'pad' || gesperrt()) return;
+    if (!confirm(`Notizblock „${blattTitel(id)}“ löschen?`)) return;
+    versionSichern(true, 'vor dem Löschen').finally(() => { doc.transact(() => blaetter.set(id, { ...blaetter.get(id), weg: true }), 'lokal'); dE.close('weg'); blattWechseln('pad'); });
+    return;
+  }
   const id = eingabeZweck.id;
   if (roh(id).length) { toast('Verschiebe oder lösche erst alle Karten aus dieser Spalte.'); return; }
   if (board.spalten.length <= 1) { toast('Die letzte Spalte bleibt stehen.'); return; }
@@ -1044,7 +1075,45 @@ $('#eLoeschen').addEventListener('click', () => {
 
 /* ---------- Notizblock (Yjs, mit Autorenfarben und Cursorn) ---------- */
 const doc = new Y.Doc();
-const ytext = doc.getText('pad');
+const blaetter = doc.getMap('blaetter');
+const textVon = id => doc.getText(id === 'pad' ? 'pad' : 'b:' + id);
+let blattId = ls.get('smv-blatt-' + BOARD, 'pad');
+let ytext = textVon(blattId);
+const blattTitel = id => blaetter.get(id)?.titel || (id === 'pad' ? 'Protokoll' : 'Notizen');
+function blattListe() {
+  const l = [{ id: 'pad', titel: blattTitel('pad'), pos: 0 }];
+  blaetter.forEach((v, id) => { if (id !== 'pad' && !v.weg) l.push({ id, titel: v.titel, pos: v.pos || 0 }); });
+  return l.sort((a, b) => a.pos - b.pos);
+}
+function blattWechseln(id) {
+  if (id !== 'pad' && (!blaetter.get(id) || blaetter.get(id).weg)) id = 'pad';
+  blattId = id; ls.set('smv-blatt-' + BOARD, id);
+  ytext = textVon(id);
+  ta.value = letzterWert = ytext.toString(); ta.scrollTop = 0;
+  zeichen(); tabsZeichnen(); spiegelPlanen();
+  meinePresence.pos = null; meinePresence.blatt = id; presenceSenden();
+}
+function tabsZeichnen() {
+  const schreiber = {};
+  fremdeAlle.filter(p => p.tippt).forEach(p => { const b = p.blatt || 'pad'; schreiber[b] = (schreiber[b] || 0) + 1; });
+  $('#blaetter').innerHTML = blattListe().map(b => `<button type="button" class="bl" role="tab" data-blatt="${esc(b.id)}" aria-selected="${b.id === blattId}" title="${esc(b.titel)}"><span>${esc(b.titel)}</span>${schreiber[b.id] && b.id !== blattId ? `<i title="Hier wird gerade geschrieben">${schreiber[b.id]}</i>` : ''}${b.id === blattId ? `<span class="blm" role="button" tabindex="0" data-blattmenue="${esc(b.id)}" aria-label="Notizblock umbenennen"><svg class="i"><use href="#i-edit"/></svg></span>` : ''}</button>`).join('')
+    + `<button type="button" class="blneu" id="blattNeu"><svg class="i"><use href="#i-plus"/></svg>Notizblock</button>`;
+}
+$('#blaetter').addEventListener('click', e => {
+  const m = e.target.closest('[data-blattmenue]');
+  if (m) { blattDialog(m.dataset.blattmenue); return; }
+  if (e.target.closest('#blattNeu')) { if (gesperrt()) { toast('Die Pinnwand ist gerade gesperrt.'); return; } blattDialog(null); return; }
+  const b = e.target.closest('[data-blatt]'); if (b && b.dataset.blatt !== blattId) blattWechseln(b.dataset.blatt);
+});
+function blattDialog(id) {
+  eingabeZweck = { art: 'blatt', id };
+  $('#eTitel').textContent = id ? 'Notizblock umbenennen' : 'Neuer Notizblock';
+  $('#eWert').value = id ? blattTitel(id) : (`Notizen ${blattListe().length}`);
+  $('#eLoeschen').textContent = 'Notizblock löschen';
+  $('#eLoeschen').classList.toggle('hidden', !id || id === 'pad');
+  dE.showModal(); setTimeout(() => $('#eWert').select(), 30);
+}
+blaetter.observe(() => { if (blattId !== 'pad' && (!blaetter.get(blattId) || blaetter.get(blattId).weg)) { blattWechseln('pad'); toast('Dieser Notizblock wurde gelöscht.'); } else tabsZeichnen(); });
 const ta = $('#pad'), spiegel = $('#padSpiegel');
 let letzterWert = '', komponiert = false, puffer = [];
 let padWarte = ls.get('smv-pad-offen-' + BOARD, []).map(b64zuU8);
@@ -1248,7 +1317,7 @@ async function versionSichern(manuell, notiz) {
   if (!text.trim()) return;
   if (!manuell && Date.now() - versionZeit < 180000) return;
   versionZeit = Date.now();
-  const { error } = await sb.from('smv_versionen').insert({ board: BOARD, text, autor: notiz || autorName() });
+  const { error } = await sb.from('smv_versionen').insert({ board: BOARD, blatt: blattId, text, autor: notiz || autorName() });
   if (error) { if (manuell) toast('Version konnte nicht gesichert werden.'); return; }
   senden({ t: 'version', z: versionZeit });
   if (manuell) toast('Version gesichert');
@@ -1256,12 +1325,12 @@ async function versionSichern(manuell, notiz) {
 }
 let versionen = [], gewaehlt = null;
 async function verlaufLaden() {
-  const { data } = await sb.from('smv_versionen').select('id,text,autor,erstellt').eq('board', BOARD).order('id', { ascending: false }).limit(60);
+  const { data } = await sb.from('smv_versionen').select('id,text,autor,erstellt').eq('board', BOARD).eq('blatt', blattId).order('id', { ascending: false }).limit(60);
   versionen = data || [];
   $('#vListe').innerHTML = versionen.length ? versionen.map(v => `<button type="button" data-v="${v.id}" class="${gewaehlt?.id === v.id ? 'an' : ''}"><span>${zeitDe(v.erstellt)} · ${esc(v.autor)}</span><small>${v.text.length.toLocaleString('de-DE')} Zeichen</small></button>`).join('')
     : '<p class="hinweis" style="margin:0">Noch keine Versionen gesichert.</p>';
 }
-$('#kVerlauf').addEventListener('click', async () => { gewaehlt = null; $('#vVorschau').classList.add('hidden'); $('#vWieder').classList.add('hidden'); await verlaufLaden(); $('#dVerlauf').showModal(); });
+$('#kVerlauf').addEventListener('click', async () => { $('#vTitel').textContent = `Verlauf: ${blattTitel(blattId)}`; gewaehlt = null; $('#vVorschau').classList.add('hidden'); $('#vWieder').classList.add('hidden'); await verlaufLaden(); $('#dVerlauf').showModal(); });
 $('#vListe').addEventListener('click', e => {
   const b = e.target.closest('[data-v]'); if (!b) return;
   gewaehlt = versionen.find(v => String(v.id) === b.dataset.v);
@@ -1279,7 +1348,8 @@ $('#vWieder').addEventListener('click', async () => {
 });
 
 /* ---------- Anwesenheit ---------- */
-const meinePresence = { name: '', tippt: false, pos: null };
+const meinePresence = { name: '', tippt: false, pos: null, blatt: blattId };
+let fremdeAlle = [];
 let presenceT = null;
 function presenceSenden(sofort) {
   if (!kanal) return;
@@ -1308,10 +1378,11 @@ function zeichneLeute() {
     `<span class="${p.tippt ? 'tippt' : ''}" style="background:${farbeVon(p.name)}" title="${esc(p.name)}${p.tippt ? ' schreibt' : ''}">${esc(kurz(p.name))}</span>`).join('')
     + `<em>${eintraege.length} online</em>`;
   const fremde = eintraege.filter(p => p.key !== ichKey);
-  const schreiben = fremde.filter(p => p.tippt).map(p => p.name.split(' ')[0]);
+  fremdeAlle = fremde;
+  const schreiben = fremde.filter(p => p.tippt && (p.blatt || 'pad') === blattId).map(p => p.name.split(' ')[0]);
   $('#tippen').textContent = schreiben.length ? schreiben.join(', ') + (schreiben.length > 1 ? ' schreiben gerade' : ' schreibt gerade') : '';
-  fremdeCursor = fremde.filter(p => p.pos).map(p => ({ name: p.name, pos: p.pos }));
-  spiegelPlanen();
+  fremdeCursor = fremde.filter(p => p.pos && (p.blatt || 'pad') === blattId).map(p => ({ name: p.name, pos: p.pos }));
+  spiegelPlanen(); tabsZeichnen();
 }
 
 /* ---------- Empfang von Änderungen anderer ---------- */
@@ -1547,10 +1618,11 @@ async function start() {
     });
 
   await padLaden();
+  blattWechseln(blattId);
   ta.disabled = false; ta.readOnly = gesperrt();
-  if (!ytext.length) {
+  if (!textVon('pad').length) {
     const { data: meins } = await sb.rpc('smv_vorlage_beanspruchen', { p_board: BOARD });
-    if (meins && !ytext.length) { doc.transact(() => ytext.insert(0, vorlage(), {}), 'lokal'); ta.value = letzterWert = ytext.toString(); zeichen(); spiegelPlanen(); }
+    if (meins && !textVon('pad').length) { doc.transact(() => textVon('pad').insert(0, vorlage(), {}), 'lokal'); ta.value = letzterWert = ytext.toString(); zeichen(); spiegelPlanen(); }
   }
   status(); abarbeiten();
   if (!ich) namensDialog();
@@ -1620,7 +1692,7 @@ const stimmText = k => { const z = zaehl.get(k.id) || { ja: 0, nein: 0, enth: 0 
 const aufgText = k => (k.wer || k.bis) ? `Aufgabe: ${k.wer || 'offen'}${k.bis ? ', bis ' + datumDe(k.bis) : ''}${k.erledigt ? ' (erledigt)' : ''}` : '';
 function alsText(md) {
   const h = md ? '# ' : '', h2 = md ? '## ' : '', li = md ? '- ' : '• ', ein = md ? '  - ' : '    – ';
-  let s = `${h}${board.titel}\n${md ? '\n' : ''}SMV der PAGS Külsheim, Stand ${datumJetzt()}\n\n${h2}Notizblock\n\n${ytext.toString().trim()}\n\n${h2}Pinnwand\n`;
+  let s = `${h}${board.titel}\n${md ? '\n' : ''}SMV der PAGS Külsheim, Stand ${datumJetzt()}\n\n${blattListe().map(b => `${h2}${b.titel}\n\n${textVon(b.id).toString().trim() || '–'}\n\n`).join('')}${h2}Pinnwand\n`;
   for (const sp of board.spalten) {
     s += `\n${md ? '### ' : ''}${sp.titel}\n`;
     const ks = roh(sp.id);
@@ -1645,12 +1717,12 @@ function herunterladen(name, inhalt, typ) {
 $('#kExport').addEventListener('click', () => $('#dExport').showModal());
 $('#xTxt').addEventListener('click', () => herunterladen(BOARD + '.txt', alsText(false), 'text/plain'));
 $('#xMd').addEventListener('click', () => herunterladen(BOARD + '.md', alsText(true), 'text/markdown'));
-$('#xJson').addEventListener('click', () => herunterladen(BOARD + '.json', JSON.stringify({ board, karten: [...karten.values()], stimmen: Object.fromEntries(zaehl), kommentare: Object.fromEntries(kommentare), notizblock: ytext.toString(), stand: new Date().toISOString() }, null, 2), 'application/json'));
+$('#xJson').addEventListener('click', () => herunterladen(BOARD + '.json', JSON.stringify({ board, karten: [...karten.values()], stimmen: Object.fromEntries(zaehl), kommentare: Object.fromEntries(kommentare), notizbloecke: blattListe().map(b => ({ titel: b.titel, text: textVon(b.id).toString() })), stand: new Date().toISOString() }, null, 2), 'application/json'));
 $('#kProtokoll').addEventListener('click', () => {
   const aufgaben = [...karten.values()].filter(k => sichtbar(k) && (k.wer || k.bis));
   $('#druck').innerHTML = `<div class="dk"><img src="../img/logo.png" alt=""><div><h1>${esc(board.titel)}</h1>
     <div class="klein">Protokoll der SMV der Pater-Alois-Grimm-Schule Külsheim, Stand ${esc(datumJetzt())}</div></div></div>
-    <h2>Notizblock</h2><pre>${esc(ytext.toString().trim())}</pre>
+    ${blattListe().filter(b => b.id === 'pad' || textVon(b.id).toString().trim()).map(b => `<h2>${esc(b.titel)}</h2><pre>${esc(textVon(b.id).toString().trim())}</pre>`).join('')}
     ${board.spalten.map(sp => { const ks = roh(sp.id); return `<h2>${esc(sp.titel)}</h2>${ks.length ? `<ul>${ks.map(k =>
       `<li>${k.bild ? `<img src="${fotoUrl(k.bild)}" alt="">` : ''}${esc(k.text)} <span class="klein">– ${esc(k.autor || 'ohne Namen')}${k.likes ? `, ♥ ${k.likes}` : ''}</span>
        ${k.abstimmung ? `<br><b>${esc(stimmText(k))}</b>` : ''}${aufgText(k) ? `<br>${esc(aufgText(k))}` : ''}
