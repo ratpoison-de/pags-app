@@ -19,14 +19,19 @@ const STUFEN = {
 };
 for (const s of Object.values(STUFEN)) if (!s.max) s.max = s.krit.reduce((a,k)=>a+k.max,0);
 
-function gesamtPunkte(stufe, werte, zusatz){
+function gesamtPunkte(stufe, werte, zusatz, max){
   const s = STUFEN[stufe];
-  return Math.min(werte.reduce((a,v)=>a+(v||0),0) + (s.zusatz ? (zusatz||0) : 0), s.max);
+  return Math.min(werte.reduce((a,v)=>a+(v||0),0) + (s.zusatz ? (zusatz||0) : 0), max || s.max);
 }
+// Zusammengefasste Wochen (z. B. KW 48+49): höhere Höchstpunktzahl in max_punkte
+function maxVon(a){ const s = STUFEN[a.stufe]; return Math.max(s.max, Number(a.max_punkte) || 0); }
+function faktor(a){ return Math.max(1, Math.round(maxVon(a) / STUFEN[a.stufe].max)); }
+function stufeVon(a){ const s = STUFEN[a.stufe], f = faktor(a);
+  return f === 1 && maxVon(a) === s.max ? s : { ...s, max: maxVon(a), krit: s.krit.map(k => ({ ...k, max: k.max * f })) }; }
 // Lehrer-Gesamt: eingetragener Wert, sonst Summe der Lehrerpunkte, sonst null
 function lehrerGesamt(a){
   if (a.lehrer_gesamt !== null && a.lehrer_gesamt !== undefined) return Number(a.lehrer_gesamt);
-  if (Array.isArray(a.lehrer_werte) && a.lehrer_werte.some(v=>v!==null)) return gesamtPunkte(a.stufe, a.lehrer_werte, a.lehrer_zusatz);
+  if (Array.isArray(a.lehrer_werte) && a.lehrer_werte.some(v=>v!==null)) return gesamtPunkte(a.stufe, a.lehrer_werte, a.lehrer_zusatz, maxVon(a));
   return null;
 }
 function zahl(v){ return v===null || v===undefined ? '' : String(Number(v)).replace('.',','); }
@@ -95,7 +100,7 @@ function _box(doc, x, y, w, titel, inhalt, minH){
 // doc optional: hängt eine neue Seite an ein vorhandenes PDF an
 // mitLehrer: Lehrerspalte zeigen (Lehrerseite), auf der Schülerseite nicht
 function bogenPDF(a, doc, mitLehrer){
-  const { jsPDF } = window.jspdf; const s = STUFEN[a.stufe];
+  const { jsPDF } = window.jspdf; const s = stufeVon(a);
   if (doc) doc.addPage(); else doc = new jsPDF({unit:'mm', format:'a4', compress:true});
   const W=210, M=16, B=W-2*M;
   doc.setFillColor(168,16,16); doc.rect(0,0,W,24,'F');
@@ -123,7 +128,7 @@ function bogenPDF(a, doc, mitLehrer){
   doc.setFillColor(...s.hex); doc.rect(M, y, B, 10, 'F');
   doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(12);
   doc.text('Gesamt', M+3, y+6.8);
-  doc.text(`${gesamtPunkte(a.stufe, a.werte, a.zusatz)} / ${s.max}`, M+c1+sp/2, y+6.8, {align:'center'});
+  doc.text(`${gesamtPunkte(a.stufe, a.werte, a.zusatz, maxVon(a))} / ${s.max}`, M+c1+sp/2, y+6.8, {align:'center'});
   const lg = lehrerGesamt(a);
   if (mitLehrer) {
     doc.setFillColor(255); doc.rect(M+c1+sp+1, y+1, sp-2, 8, 'F');
@@ -155,7 +160,7 @@ function bogenPDF(a, doc, mitLehrer){
 
 /* ---------- Kompakter Bogen: 4 pro A4-Seite (je A6) ---------- */
 function _kompakt(doc, a, X, Y){
-  const s = STUFEN[a.stufe], W = 105, H = 148.5, m = 6, x = X+m, w = W-2*m;
+  const s = stufeVon(a), W = 105, H = 148.5, m = 6, x = X+m, w = W-2*m;
   let y = Y+m;
   // Kopf
   doc.setFillColor(168,16,16); doc.rect(x, y, w, 9, 'F');
@@ -194,7 +199,7 @@ function _kompakt(doc, a, X, Y){
   doc.setFillColor(...s.hex); doc.rect(x, y, w, 6.5, 'F');
   doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(8);
   doc.text('Gesamt', x+1.5, y+4.4);
-  doc.text(`${gesamtPunkte(a.stufe, a.werte, a.zusatz)}/${s.max}`, x+c1+sp/2, y+4.4, {align:'center'});
+  doc.text(`${gesamtPunkte(a.stufe, a.werte, a.zusatz, maxVon(a))}/${s.max}`, x+c1+sp/2, y+4.4, {align:'center'});
   doc.setFillColor(255); doc.rect(x+c1+sp+0.6, y+0.6, sp-1.2, 5.3, 'F');
   const lg = lehrerGesamt(a);
   doc.setTextColor(168,16,16); doc.setFontSize(8.5); doc.text(lg===null ? '' : `${zahl(lg)}/${s.max}`, x+c1+sp*1.5, y+4.5, {align:'center'});

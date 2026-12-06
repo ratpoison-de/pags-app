@@ -17,7 +17,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="../config.js?v=20261110b"></script>
-<script src="bogen.js?v=20261110b"></script>
+<script src="bogen.js?v=20261206"></script>
 <style>
 :root{--red:#A81010;--line:#E1E1E1;--text:#333;--muted:#777;--bg:#F6F5F3}
 *{box-sizing:border-box}
@@ -338,12 +338,12 @@ let ENTWURF = null;   // {id, werte[], zusatz, gesamt:'', manuell, geaendert}
 function verwerfenOk(){ return !ENTWURF || !ENTWURF.geaendert || confirm('Deine Lehrerpunkte sind noch nicht gespeichert. Trotzdem verwerfen?'); }
 function entwurfAbgabe(){ const a = DATEN.find(x=>x.id===ENTWURF.id);
   return {...a, lehrer_werte: ENTWURF.werte, lehrer_zusatz: ENTWURF.zusatz, lehrer_gesamt: gesamtGueltig() ? gesamtZahl() : null, lehrer_bemerkung: ENTWURF.bemerkung}; }
-function summeEntwurf(){ const a = DATEN.find(x=>x.id===ENTWURF.id); return gesamtPunkte(a.stufe, ENTWURF.werte, ENTWURF.zusatz); }
+function summeEntwurf(){ const a = DATEN.find(x=>x.id===ENTWURF.id); return gesamtPunkte(a.stufe, ENTWURF.werte, ENTWURF.zusatz, maxVon(a)); }
 function gesamtZahl(){ const v = String(ENTWURF.gesamt).trim().replace(',','.'); return v==='' ? null : Number(v); }
 
 function bewerten(a){
   if (AKTIV !== a.id && !verwerfenOk()) return;
-  const s = STUFEN[a.stufe];
+  const s = stufeVon(a);
   const werte = s.krit.map((_,i)=>lw(a,i));
   const hat = werte.some(v=>v!==null);
   const lg = a.lehrer_gesamt===null || a.lehrer_gesamt===undefined ? null : Number(a.lehrer_gesamt);
@@ -355,13 +355,13 @@ function bewerten(a){
 }
 
 function formular(){
-  const a = DATEN.find(x=>x.id===ENTWURF.id), s = STUFEN[a.stufe], E = ENTWURF;
+  const a = DATEN.find(x=>x.id===ENTWURF.id), s = stufeVon(a), E = ENTWURF;
   const knoepfe = (max, wert, attr) => Array.from({length:max+1},(_,n)=>`<button type="button" ${attr}="${n}" aria-pressed="${wert===n}">${n}</button>`).join('');
   let h = `<h3>Lehrerpunkte <span class="st" style="background:${s.farbe}">${s.name}</span></h3>`;
   s.krit.forEach((k,i)=>{ h += `<div class="bz"><span class="kt">${k.k}</span>
       <span class="sw">Schüler <b>${a.werte[i]}</b>/${k.max}</span><span class="lp" data-i="${i}">${knoepfe(k.max, E.werte[i], 'data-n')}</span></div>`; });
   if (s.zusatz) h += `<div class="bz"><span class="kt">Zusatzpunkt Dienste</span>
-      <span class="sw">Schüler <b>${a.zusatz||0}</b>/1</span><span class="lp" data-z="1">${knoepfe(1, E.zusatz, 'data-n')}</span></div>`;
+      <span class="sw">Schüler <b>${a.zusatz||0}</b>/${faktor(a)}</span><span class="lp" data-z="1">${knoepfe(faktor(a), E.zusatz, 'data-n')}</span></div>`;
   h += `<div class="gesamt"><label for="gesamtFeld">Gesamtpunkte</label>
       <input id="gesamtFeld" inputmode="decimal" value="${E.gesamt}" placeholder="–"> <b>/ ${s.max}</b>
       <span class="klein" id="gHinweis">${hinweis()}</span></div>
@@ -424,10 +424,10 @@ $('bewertung').addEventListener('input', e => {
   vorschauTimer = setTimeout(()=>{ if (ENTWURF && gesamtGueltig()) renderVorschau(bogenPDF(entwurfAbgabe(), null, true)); }, 400);
 });
 function gesamtGueltig(){ const g = gesamtZahl(), a = DATEN.find(x=>x.id===ENTWURF.id);
-  return g === null || (!isNaN(g) && g >= 0 && g <= STUFEN[a.stufe].max && Math.round(g*2) === g*2); }
+  return g === null || (!isNaN(g) && g >= 0 && g <= maxVon(a) && Math.round(g*2) === g*2); }
 
 async function speichern(){
-  const E = ENTWURF, a = DATEN.find(x=>x.id===E.id), s = STUFEN[a.stufe];
+  const E = ENTWURF, a = DATEN.find(x=>x.id===E.id), s = stufeVon(a);
   if (!gesamtGueltig()) { $('bStatus').innerHTML = `<span style="color:var(--red)">Gesamtpunkte: Zahl zwischen 0 und ${s.max} (halbe Punkte erlaubt)</span>`; return false; }
   const hat = E.werte.some(v=>v!==null);
   const body = { schluessel: KEY, eintrag: E.id, werte: hat ? E.werte : null,
