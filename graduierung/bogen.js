@@ -34,6 +34,8 @@ function lehrerGesamt(a){
   if (Array.isArray(a.lehrer_werte) && a.lehrer_werte.some(v=>v!==null)) return gesamtPunkte(a.stufe, a.lehrer_werte, a.lehrer_zusatz, maxVon(a));
   return null;
 }
+// Neue Gesamtpunktzahl (Punktestand insgesamt), vom Lernbegleiter eingetragen – sonst leer
+function neueGesamt(a){ const v = (a.neue_gesamtpunktzahl ?? '').toString().trim(); return v || null; }
 function zahl(v){ return v===null || v===undefined ? '' : String(Number(v)).replace('.',','); }
 function lw(a,i){ return Array.isArray(a.lehrer_werte) && a.lehrer_werte[i]!==null && a.lehrer_werte[i]!==undefined ? a.lehrer_werte[i] : null; }
 function datumDE(v){ const [y,m,d]=String(v).slice(0,10).split('-'); return `${d}.${m}.${y}`; }
@@ -148,7 +150,7 @@ function bogenPDF(a, doc, mitLehrer){
   doc.setTextColor(168,16,16); doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
   doc.text('Neue Gesamtpunktzahl:', M+3, y+5.2);
   doc.setFontSize(13);
-  doc.text((mitLehrer && lg!==null ? zahl(lg) : '_____') + ' / ' + s.max, M+79, y+5.4, {align:'right'});
+  doc.text(mitLehrer && neueGesamt(a) ? neueGesamt(a) : (mitLehrer && lg!==null ? zahl(lg) : '_____') + ' / ' + s.max, M+79, y+5.4, {align:'right'});
   doc.setTextColor(40); doc.setDrawColor(120); doc.setFont('helvetica','normal');
   doc.line(M+100, y+6, M+B, y+6); doc.setFontSize(8); doc.text('Datum, Unterschrift Lernbegleiter', M+100, y+10);
 
@@ -233,7 +235,7 @@ function _kompakt(doc, a, X, Y){
   doc.setDrawColor(168,16,16); doc.setLineWidth(0.4); doc.rect(x, uy-7.4, 47, 7.4); doc.setLineWidth(0.2);
   doc.setTextColor(168,16,16); doc.setFont('helvetica','bold'); doc.setFontSize(6.6);
   doc.text('Neue Gesamtpunktzahl', x+1.5, uy-2.8);
-  doc.setFontSize(9); doc.text((lgk===null ? '____' : zahl(lgk)) + ' / ' + s.max, x+45.5, uy-2.6, {align:'right'});
+  doc.setFontSize(9); doc.text(neueGesamt(a) || (lgk===null ? '____' : zahl(lgk)) + ' / ' + s.max, x+45.5, uy-2.6, {align:'right'});
 }
 
 // Alle Bögen, 4 pro A4-Seite, mit Schnittlinien

@@ -337,7 +337,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !['INPUT',
 let ENTWURF = null;   // {id, werte[], zusatz, gesamt:'', manuell, geaendert}
 function verwerfenOk(){ return !ENTWURF || !ENTWURF.geaendert || confirm('Deine Lehrerpunkte sind noch nicht gespeichert. Trotzdem verwerfen?'); }
 function entwurfAbgabe(){ const a = DATEN.find(x=>x.id===ENTWURF.id);
-  return {...a, lehrer_werte: ENTWURF.werte, lehrer_zusatz: ENTWURF.zusatz, lehrer_gesamt: gesamtGueltig() ? gesamtZahl() : null, lehrer_bemerkung: ENTWURF.bemerkung}; }
+  return {...a, lehrer_werte: ENTWURF.werte, lehrer_zusatz: ENTWURF.zusatz, lehrer_gesamt: gesamtGueltig() ? gesamtZahl() : null, lehrer_bemerkung: ENTWURF.bemerkung, neue_gesamtpunktzahl: ENTWURF.neu}; }
 function summeEntwurf(){ const a = DATEN.find(x=>x.id===ENTWURF.id); return gesamtPunkte(a.stufe, ENTWURF.werte, ENTWURF.zusatz, maxVon(a)); }
 function gesamtZahl(){ const v = String(ENTWURF.gesamt).trim().replace(',','.'); return v==='' ? null : Number(v); }
 
@@ -348,7 +348,7 @@ function bewerten(a){
   const hat = werte.some(v=>v!==null);
   const lg = a.lehrer_gesamt===null || a.lehrer_gesamt===undefined ? null : Number(a.lehrer_gesamt);
   ENTWURF = { id:a.id, werte, zusatz: s.zusatz ? (a.lehrer_zusatz ?? 0) : null,
-    gesamt: lg===null ? '' : zahl(lg), bemerkung: a.lehrer_bemerkung || '', manuell: false, geaendert:false };
+    gesamt: lg===null ? '' : zahl(lg), bemerkung: a.lehrer_bemerkung || '', neu: a.neue_gesamtpunktzahl || '', manuell: false, geaendert:false };
   ENTWURF.manuell = lg!==null && (!hat || lg !== summeEntwurf());
   formular();
   zeigePDF(bogenPDF(a, null, true), dateiName(a), `${a.name} · ${s.name} · ${datumDE(a.datum)}`, a.id);
@@ -365,6 +365,9 @@ function formular(){
   h += `<div class="gesamt"><label for="gesamtFeld">Gesamtpunkte</label>
       <input id="gesamtFeld" inputmode="decimal" value="${E.gesamt}" placeholder="–"> <b>/ ${s.max}</b>
       <span class="klein" id="gHinweis">${hinweis()}</span></div>
+    <div class="gesamt"><label for="neuFeld">Neue Gesamtpunktzahl</label>
+      <input id="neuFeld" maxlength="20" value="${esc(E.neu)}" placeholder="–" style="width:120px">
+      <span class="klein">Punktestand insgesamt (z. B. aus Notion) – steht so auf dem Bogen</span></div>
     <div class="bem"><label for="bemFeld">Bemerkungen Lernbegleiter <span class="klein"><span id="bemZahl">${E.bemerkung.length}</span>/1500</span></label>
       <textarea id="bemFeld" maxlength="1500" placeholder="z. B. Abzug wegen vergessener Unterschrift, Zusatzpunkt für Hilfe beim Aufräumen …">${esc(E.bemerkung)}</textarea></div>
     <div class="bknopf">
@@ -417,6 +420,12 @@ $('bewertung').addEventListener('input', e => {
     vorschauTimer = setTimeout(()=>{ if (ENTWURF) renderVorschau(bogenPDF(entwurfAbgabe(), null, true)); }, 600);
     return;
   }
+  if (e.target.id === 'neuFeld' && ENTWURF) {
+    ENTWURF.neu = e.target.value; ENTWURF.geaendert = true; $('bStatus').textContent = '';
+    clearTimeout(vorschauTimer);
+    vorschauTimer = setTimeout(()=>{ if (ENTWURF) renderVorschau(bogenPDF(entwurfAbgabe(), null, true)); }, 400);
+    return;
+  }
   if (e.target.id !== 'gesamtFeld' || !ENTWURF) return;
   ENTWURF.gesamt = e.target.value; ENTWURF.manuell = e.target.value.trim() !== '';
   ENTWURF.geaendert = true; $('bStatus').textContent = ''; $('gHinweis').innerHTML = hinweis();
@@ -435,6 +444,9 @@ async function speichern(){
   $('bStatus').textContent = 'speichere …';
   try {
     await rpc('graduierung_bewerten', body);
+    const neu = String(E.neu||'').trim();
+    if (neu !== String(a.neue_gesamtpunktzahl||'').trim()) await rpc('graduierung_neue_gesamt', {schluessel: KEY, eintrag: E.id, wert: neu});
+    a.neue_gesamtpunktzahl = neu || null;
     Object.assign(a, { lehrer_werte: body.werte, lehrer_zusatz: body.zusatz, lehrer_gesamt: body.gesamt, lehrer_bemerkung: body.bemerkung || null,
       bewertet_am: (body.werte || body.gesamt!==null || body.bemerkung) ? new Date().toISOString() : null });
     E.geaendert = false; zeigen();
