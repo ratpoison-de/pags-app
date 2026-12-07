@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lehrerübersicht – Die verlorene Regel</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icon.png">
+<style>
+body{margin:0;font:16px/1.45 Arial,"Liberation Sans",sans-serif;background:#f4efe4;color:#2a2018}
+.wrap{max-width:1150px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 4px;color:#7a2a1a}
+.box{background:#fff;border:1px solid #d8ccb2;border-radius:10px;padding:14px 16px;margin:12px 0}
+input,select,button{font:inherit;padding:7px 10px;border-radius:7px;border:1px solid #b8a888}
+button{background:#7a2a1a;color:#fff;border-color:#7a2a1a;cursor:pointer}
+button.leise{background:#fff;color:#7a2a1a}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid #eadfca;text-align:left;vertical-align:top}
+th{background:#efe4cc;position:sticky;top:0;cursor:pointer}
+.bar{height:8px;background:#eadfca;border-radius:4px;min-width:70px}.bar i{display:block;height:100%;background:#3f8a3a;border-radius:4px}
+.ok{color:#2f7a2f;font-weight:bold}.mute{color:#8a7a5a;font-size:13px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi div{background:#fbf6ea;border:1px solid #e2d6bc;border-radius:8px;padding:8px 14px}.kpi b{display:block;font-size:22px;color:#7a2a1a}
+.fehler{color:#a4472a}
+@media print{.noprint{display:none}body{background:#fff}.box{border:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Die verlorene Regel – Lehrerübersicht</h1>
+  <div class="mute">Grafikadventure „Ein Tag im Kloster“ · Religion Klasse 9 · PAGS Külsheim · <a href="./">zum Spiel</a></div>
+
+  <div class="box noprint" id="loginBox">
+    <form id="lf"><label>Lehrer-Hauptschlüssel (derselbe wie bei Elternumfrage, Graduierung &amp; Co.)<br>
+      <input id="key" type="password" autocomplete="current-password" style="width:280px"></label>
+      <button>Anzeigen</button> <span class="fehler" id="fehler"></span></form>
+  </div>
+
+  <div id="inhalt" class="hidden" style="display:none">
+    <div class="box">
+      <div class="kpi" id="kpi"></div>
+    </div>
+    <div class="box noprint">
+      Klasse: <select id="filter"><option value="">alle</option></select>
+      <button class="leise" id="neu">↻ Aktualisieren</button>
+      <button class="leise" id="csv">⬇ CSV</button>
+      <button class="leise" onclick="print()">🖨 Drucken</button>
+    </div>
+    <div class="box" style="overflow:auto">
+      <table><thead><tr><th data-s="benutzer">Name</th><th data-s="klasse">Klasse</th><th data-s="kapitel">Kapitel</th><th data-s="seiten">Seiten</th><th data-s="pct">Punkte</th><th data-s="spielzeit">Spielzeit</th><th data-s="zuletzt">Zuletzt</th><th>Meinung (Schlussfrage)</th><th class="noprint"></th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+    <p class="mute">Kapitel: 1 Pforte · 2 Vigil & Laudes · 3 Arbeitszeit/Skriptorium · 4 Mittagessen · 5 Garten, Wirtschaftshof, Gästehaus · 6 Orden & Gelübde · 7 Vesper & Komplet (Abschlussprüfung). Punkte zählen nur beim ersten Versuch.</p>
+  </div>
+</div>
+<script src="../../config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function rpc(fn, body) {
+  const c = window.PAGS_CONFIG;
+  const r = await fetch(c.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.supabaseAnonKey, Authorization: 'Bearer ' + c.supabaseAnonKey }, body: JSON.stringify(body) });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) { } throw new Error(m || r.status); }
+  return r.json();
+}
+let KEY = sessionStorage.getItem('kloster_lehrer') || '', ROWS = [], SORT = 'klasse', DIR = 1;
+async function laden() {
+  try {
+    const data = await rpc('kloster_liste', { schluessel: KEY });
+    sessionStorage.setItem('kloster_lehrer', KEY);
+    ROWS = data.map(r => { const f = (r.data && r.data.fortschritt) || {}; return { id: r.id, benutzer: r.benutzer, klasse: r.klasse || '–', kapitel: f.kapitel || 0, seiten: f.seiten || 0, punkte: f.punkte || 0, max: f.max || 0, pct: f.max ? Math.round(f.punkte / f.max * 100) : 0, spielzeit: f.spielzeit || 0, fertig: !!f.fertig, zuletzt: f.zuletzt || r.updated_at, reflexion: (f.reflexion && f.reflexion.reflexion) || '', ort: f.ort || '' }; });
+    $('loginBox').style.display = 'none'; $('inhalt').style.display = 'block';
+    const kl = [...new Set(ROWS.map(r => r.klasse))].sort();
+    const sel = $('filter'), cur = sel.value; sel.innerHTML = '<option value="">alle</option>' + kl.map(k => `<option ${k === cur ? 'selected' : ''}>${esc(k)}</option>`).join('');
+    zeichne();
+  } catch (e) { $('fehler').textContent = 'Zugang verweigert oder keine Verbindung.'; KEY = ''; sessionStorage.removeItem('kloster_lehrer'); $('loginBox').style.display = 'block'; }
+}
+function liste() { const f = $('filter').value; return ROWS.filter(r => !f || r.klasse === f).sort((a, b) => (a[SORT] > b[SORT] ? 1 : a[SORT] < b[SORT] ? -1 : a.benutzer.localeCompare(b.benutzer)) * DIR); }
+function zeichne() {
+  const L = liste();
+  const fertig = L.filter(r => r.fertig).length, avg = L.length ? Math.round(L.reduce((s, r) => s + r.pct, 0) / L.length) : 0;
+  $('kpi').innerHTML = `<div><b>${L.length}</b>Zugänge</div><div><b>${fertig}</b>durchgespielt</div><div><b>${avg} %</b>Ø Punkte</div><div><b>${L.length ? Math.round(L.reduce((s, r) => s + r.spielzeit, 0) / L.length) : 0} Min.</b>Ø Spielzeit</div>`;
+  $('tb').innerHTML = L.map(r => `<tr><td><b>${esc(r.benutzer)}</b><div class="mute">${esc(r.ort)}</div></td><td>${esc(r.klasse)}</td><td>${r.fertig ? '<span class="ok">✔ fertig</span>' : r.kapitel + ' / 7'}</td><td>${r.seiten} / 7</td><td>${r.punkte} / ${r.max} (${r.pct} %)<div class="bar"><i style="width:${r.pct}%"></i></div></td><td>${r.spielzeit} Min.</td><td>${r.zuletzt ? new Date(r.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–'}</td><td>${esc(r.reflexion)}</td><td class="noprint"><button class="leise" data-pin="${r.id}" title="Kennwort zurücksetzen">🔑</button> <button class="leise" data-del="${r.id}" title="Zugang löschen">🗑</button></td></tr>`).join('') || '<tr><td colspan="9">Noch keine Zugänge.</td></tr>';
+  document.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const r = ROWS.find(x => x.id === b.dataset.pin); const p = prompt(`Neues Kennwort für „${r.benutzer}“ (mind. 4 Zeichen):`); if (!p) return; const ok = await rpc('kloster_pin_neu', { schluessel: KEY, eintrag: r.id, neue_pin: p }); alert(ok ? 'Kennwort geändert.' : 'Kennwort zu kurz.'); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const r = ROWS.find(x => x.id === b.dataset.del); if (!confirm(`Zugang „${r.benutzer}“ mit allen Spielständen endgültig löschen?`)) return; await rpc('kloster_loeschen', { schluessel: KEY, eintrag: r.id }); laden(); });
+}
+document.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { const s = th.dataset.s; DIR = SORT === s ? -DIR : 1; SORT = s; zeichne(); });
+$('filter').onchange = zeichne; $('neu').onclick = laden;
+$('csv').onclick = () => { const rows = [['Name', 'Klasse', 'Kapitel', 'fertig', 'Seiten', 'Punkte', 'Max', 'Prozent', 'Spielzeit (Min.)', 'Zuletzt', 'Meinung']].concat(liste().map(r => [r.benutzer, r.klasse, r.kapitel, r.fertig ? 'ja' : 'nein', r.seiten, r.punkte, r.max, r.pct, r.spielzeit, r.zuletzt, r.reflexion])); const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Kloster-Adventure_Ergebnisse.csv'; a.click(); };
+$('lf').onsubmit = e => { e.preventDefault(); KEY = $('key').value; $('fehler').textContent = ''; laden(); };
+if (KEY) laden();
+</script>
+</body>
+</html>

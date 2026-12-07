@@ -12,6 +12,7 @@ Entwickelt von **Thorsten von Plotho-Kettner** (t.von.plotho-kettner@pagskuelshe
 | `alltag.html` | Tagesbegleiter: Sekretariat offen/geschlossen, Krankmeldung, Mensa, Ferien 2026/27, Kontakte, Schulordnung, Links – plus **eigene Termine, Notizen und Links** |
 | `bildungswege/` | Klasse 9a: interaktive Übersicht „Wie geht’s weiter nach dem Realschulabschluss?“ – Schaubild, Wegfinder, Abschlüsse, Fahrplan (lokal gespeichert), Quiz, PDF zum Download; Assistent-Figur (Klementine, Bit, Olli aus der Assistent-App) in `bildungswege/buddy.js` |
 | `religion/jesus-quiz/` | Religion Klasse 4a/b: Quizshow „Das große Jesus-Quiz“ für 6 Teams (ca. 60 Min.) zur Klassenarbeit – Runden nach „1, 2 oder 3“, „Wer wird Millionär?“, „Der große Preis“, „Familien-Duell“ und Finale mit Einsatz; Punkte, Joker, Lösungen, Ranking, Siegerehrung, Urkunden; für iPad im Querformat optimiert, Splitscreen mit mitlaufendem Punkte-Logger (Knopf ◫) (als App zum Home-Bildschirm hinzufügbar); PowerPoint im iPad-Format und als 16:9-Beamerfassung zum Download; `logger.html` = Punkte-Logger zur PowerPoint (gespielte Felder werden gesperrt, Punkte automatisch summiert) |
+| `religion/kloster/` | Religion Klasse 9: Grafikadventure „Die verlorene Regel – ein Tag im Kloster“ im Stil von Zak McKracken (ca. 90 Min.), siehe unten |
 | `smv/` | SMV-Pinnwand: Pinnwand wie Taskcards (Spalten, Karten mit Fotos, Herzen, Abstimmung dafür/dagegen/Enthaltung, Aufgaben mit Wer/Bis wann/erledigt, Kommentare, anonyme Karten, Suche, Klassenfilter, Sortierung) plus Live-Notizblock wie Etherpad mit beliebig vielen Unternotizblöcken als Reiter (Yjs, Autorenfarben, Cursor der anderen, Verlauf mit Wiederherstellen). Moderation mit PIN: sperren, Timer für alle, Karte groß auf alle Bildschirme, Zugangscode, Papierkorb. Jede Änderung wird sofort gespeichert (Supabase, siehe `supabase/smv.sql`), live per Realtime-Broadcast plus Abgleich alle 20 s. Protokoll drucken/PDF, Export .txt/.md/.json, QR-Code. Weitere Treffen: `smv/?b=smv-JJJJ-MM-TT` |
 
 Veröffentlicht über GitHub Pages: `https://ratpoison-de.github.io/pags-app/`
@@ -188,3 +189,15 @@ Begleit-App für Auszubildende – aufgebaut wie die Praktikums-App, mit Ausbild
 
 Suche nach gemeinfreien Büchern mit direktem ePub-Download. Quellen: Project Gutenberg (über die Schnittstelle gutendex.com) und Internet Archive (nur gemeinfreie Bibliotheks-Scans, z. B. Sammlungen americana, toronto, europeanlibraries). Filter nach Quelle und Sprache, „Mehr laden“, Merkliste (bleibt im Browser des Geräts). Ohne Suchbegriff zeigt die Startseite die beliebtesten Gutenberg-Bücher der gewählten Sprache.
 Link: `https://ratpoison-de.github.io/pags-app/epub-finder/` · QR-Code: `epub-finder/qr-epub-finder.png`
+
+## Religion: Die verlorene Regel – ein Tag im Kloster
+
+`religion/kloster/` – Point-and-Click-Adventure für Religion Klasse 9 zur Reihe „Leben im Kloster“ (ca. 90 Min.). Die Spielerin/der Spieler verbringt als „Novize auf Zeit“ einen Tag in der erfundenen Benediktinerabtei Taubenbrunn im Taubertal und sucht bis zur Vesper die sieben verlorenen Seiten der Regel Benedikts. Verben wie bei Zak McKracken (Gehe zu, Schau an, Nimm, Benutze, Rede mit, Gib), Inventar, Dialoge, Zeitreise zu Benedikt (Subiaco, Monte Cassino), Klosterplan zum Schnellreisen, Klosterbuch mit Auftrag/Tipps/Merkwissen.
+
+- 7 Kapitel entlang des Stundengebets: Pforte (Kloster-ABC) · Vigil/Laudes (Stundengebet, Dormitorium, Noviziat) · Arbeitszeit (Skriptorium, Eisengallustinte, Benedikts Leben, Bronnbach) · Mittagessen (Schweigen, Zeichensprache, Tischlesung, Maß) · Nachmittag (Klostermedizin/Hildegard, Landwirtschaft, Gastfreundschaft, Klöster heute) · Orden & Gelübde (Benediktiner, Zisterzienser, Franziskaner, Profess) · Vesper/Komplet (Abschlussprüfung, Urkunde zum Drucken)
+- 39 Rätsel plus eine Meinungsfrage (Zuordnen, Reihenfolge, Lückentext, Auswahl), Weisheitspunkte nur beim ersten Versuch, Ehrentitel auf der Urkunde
+- **Login:** eigener Benutzername + Kennwort (bcrypt), Klasse wählbar. Automatisches Speichern (Raumwechsel, Seiten, Kapitel, alle 45 s) + 3 Speicherplätze, online in Supabase (`public.kloster_spieler`, siehe `supabase/kloster.sql`), offline im Browser zwischengespeichert. Ohne Anmeldung spielbar (nur dieses Gerät).
+- **Lehrerübersicht:** `religion/kloster/lehrer.html` mit dem Lehrer-Hauptschlüssel: Fortschritt, Punkte, Spielzeit, Schlussmeinung; Kennwort zurücksetzen, Zugang löschen, CSV.
+- Grafik komplett im Code gezeichnet (Canvas 320 × 150, Pixel-Stil), keine fremden Bilder.
+
+Link: `https://ratpoison-de.github.io/pags-app/religion/kloster/` · QR-Code: `religion/kloster/kloster-qr.png`
