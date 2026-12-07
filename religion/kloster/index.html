@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Die verlorene Regel – ein Tag im Kloster</title>
-<meta name="description" content="Grafikadventure für Religion Klasse 9 an der PAGS Külsheim: Ein Tag als Novize in der Abtei Taubenbrunn – Stundengebet, Benedikt, Gelübde, Orden und Klöster heute.">
+<meta name="description" content="Grafikadventure für die Lerngruppe 9 in Religion an der Pater-Alois-Grimm-Schule (PAGS) Külsheim, entwickelt von Thorsten von Plotho-Kettner: Ein Tag als Novize in der Abtei Taubenbrunn – Stundengebet, Benedikt, Gelübde, Orden und Klöster heute.">
+<meta name="author" content="Thorsten von Plotho-Kettner">
 <meta name="theme-color" content="#14110f">
 <link rel="icon" href="../../icon.png">
 <link rel="apple-touch-icon" href="../../icon.png">
@@ -26,6 +27,10 @@ input,select{font:inherit}
 .titel{font:16px/1.6 var(--pix);color:var(--gold);margin:6px 0 4px;text-shadow:3px 3px 0 #000}
 .titel big{display:block;font-size:26px;line-height:1.35;color:#fff}
 .unter{color:var(--mute);margin:0 0 14px}
+.widmung{background:#2c241d;border:2px solid var(--gold2);padding:8px 12px;margin:8px auto 6px;font-size:23px;line-height:1.25;color:#fff}.widmung b{color:var(--gold)}
+.widmung.klein2{font:10px/1.8 var(--pix);color:var(--gold);display:inline-block;padding:4px 10px}
+.credit{color:var(--mute);font-size:19px;margin:4px 0 12px}
+#fuss{text-align:center;color:#6f6352;font-size:17px;margin-top:10px}
 #titelBild{width:100%;image-rendering:pixelated;border:3px solid #000;display:block;margin:10px 0 14px}
 .feld{display:flex;flex-direction:column;text-align:left;margin:8px 0}
 .feld label{color:var(--mute);font-size:20px}
@@ -162,7 +167,8 @@ body.busy #verbs .verb,body.busy .item{opacity:.6}
   <div class="titelbox">
     <canvas id="titelBild" width="320" height="150"></canvas>
     <div class="titel">Ein Tag im Kloster<big>Die verlorene Regel</big></div>
-    <p class="unter">Grafikadventure · Religion Klasse 9 · PAGS Külsheim</p>
+    <div class="widmung">Ein Grafikadventure für die <b>Lerngruppe 9</b> im Fach <b>Religion</b><br>an der Pater-Alois-Grimm-Schule (PAGS) Külsheim</div>
+    <p class="credit">Entwickelt von Thorsten von Plotho-Kettner</p>
     <div class="tabs2"><button id="tabLogin" class="an">Anmelden</button><button id="tabNeu">Neuer Zugang</button></div>
     <form id="loginForm" autocomplete="on">
       <div class="feld"><label for="lUser">Benutzername (selbst ausgedacht, kein echter Nachname)</label><input id="lUser" autocomplete="username" maxlength="30" required></div>
@@ -180,6 +186,7 @@ body.busy #verbs .verb,body.busy .item{opacity:.6}
 <section id="scrMenu" class="screen hidden">
   <div class="titelbox">
     <div class="titel">Ein Tag im Kloster<big>Die verlorene Regel</big></div>
+    <div class="widmung klein2">Lerngruppe 9 · Religion · PAGS Külsheim</div>
     <p class="unter" id="menuHallo"></p>
     <div id="menuWeiter"></div>
     <button class="btn voll" id="mLaden">Spielstand laden</button>
@@ -187,6 +194,7 @@ body.busy #verbs .verb,body.busy .item{opacity:.6}
     <button class="btn voll" id="mHilfe">So wird gespielt</button>
     <button class="link" id="mAbmelden">Abmelden</button>
     <p class="hinweis" id="menuInfo">Spieldauer: etwa 90 Minuten. Das Spiel speichert automatisch – du kannst jederzeit aufhören und später weiterspielen.</p>
+    <p class="credit">Entwickelt von Thorsten von Plotho-Kettner · Pater-Alois-Grimm-Schule Külsheim</p>
   </div>
 </section>
 
@@ -235,6 +243,7 @@ body.busy #verbs .verb,body.busy .item{opacity:.6}
       <div id="inv"></div>
     </div>
     <div id="choices"></div>
+    <div id="fuss">Die verlorene Regel · Lerngruppe 9 Religion · PAGS Külsheim · Entwickler: Thorsten von Plotho-Kettner</div>
   </div>
 </section>
 
@@ -245,10 +254,10 @@ body.busy #verbs .verb,body.busy .item{opacity:.6}
 <div id="menu" class="overlay"></div>
 
 <script src="../../config.js"></script>
-<script src="js/pixel.js?v=1"></script>
-<script src="js/rooms.js?v=1"></script>
-<script src="js/engine.js?v=1"></script>
-<script src="js/story.js?v=1"></script>
+<script src="js/pixel.js?v=2"></script>
+<script src="js/rooms.js?v=2"></script>
+<script src="js/engine.js?v=2"></script>
+<script src="js/story.js?v=2"></script>
 <script>
 'use strict';
 /* ================= Bildschirme ================= */
@@ -321,7 +330,7 @@ function anleitung() {
   <li><b>📖 Klosterbuch:</b> Dein Auftrag, Tipps, alles Gelernte und die gefundenen Regel-Seiten. Steckst du fest? Schau hinein!</li>
   <li><b>🗺 Klosterplan:</b> Damit kommst du schnell in Räume, die du schon kennst.</li>
   <li><b>☰ Menü:</b> Speichern, Laden, Ton. Außerdem speichert das Spiel automatisch.</li>
-  </ul><p>Dein Ziel: Finde bis zur Vesper die sieben verlorenen Seiten der Regel Benedikts!</p></div>`, 'Verstanden');
+  </ul><p>Dein Ziel: Finde bis zur Vesper die sieben verlorenen Seiten der Regel Benedikts!</p><p class="klein">Ein Spiel für die Lerngruppe 9 in Religion an der PAGS Külsheim · Entwickler: Thorsten von Plotho-Kettner</p></div>`, 'Verstanden');
 }
 
 /* ================= Laden / Speichern ================= */
@@ -349,6 +358,7 @@ function spielMenue() {
    <button class="btn voll" id="smTon">${E.muted ? '🔇 Ton ist aus – einschalten' : '🔊 Ton ist an – ausschalten'}</button>
    <button class="btn voll" id="smHilfe">❓ So wird gespielt</button>
    <button class="btn voll" id="smTitel">🏠 Zum Titelbildschirm</button>
+   <p class="klein">„Die verlorene Regel“ – ein Spiel für die Lerngruppe 9 in Religion an der PAGS Külsheim. Entwickelt von Thorsten von Plotho-Kettner.</p>
    <p class="klein">Angemeldet als <b>${esc(NET.S.benutzer)}</b> · Spielzeit ${Math.round(E.G.playtime / 60)} Min. · ${NET.S.gast ? 'Speichern nur auf diesem Gerät' : 'Speichern online'}</p>
    <div class="knoepfe"><button class="btn gross" id="smZu">Weiterspielen</button></div></div>`;
   o.classList.add('show');
