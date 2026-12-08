@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompt-Werkstatt</title>
-<meta name="claude:search" content="Interaktiver 45-Minuten-Workshop für Lehrkräfte zum guten Prompting mit Claude, passend zum Leitfaden „Claude im Schulalltag“, mit eigenem Zugang, automatischem Speichern und Weiterarbeiten an jedem Gerät. Sechs Stationen: Warm-up, die sieben Prompt-Bausteine, Prompt-Doktor, ein Prompt-Baukasten mit Qualitätsanzeige, eine Datenschutz-Ampel und ein Transfer-Plan. Mit Lernpfaden für Einsteiger und Erfahrene, Moderationsplan und Stationstimer. Warmes Design in Creme, Koralle, Petrol und Flieder.">
+<meta name="claude:search" content="Interaktiver 45-Minuten-Workshop für Lehrkräfte zum guten Prompting mit Claude, passend zum Leitfaden „Claude im Schulalltag“, mit eigenem Zugang, automatischem Speichern und Weiterarbeiten an jedem Gerät. Sechs Stationen: Warm-up, die sieben Prompt-Bausteine, Prompt-Doktor, ein Prompt-Baukasten mit Qualitätsanzeige, eine Datenschutz-Ampel und ein Transfer-Plan. Mit Lernpfaden für Einsteiger und Erfahrene, Moderationsplan und Stationstimer. Leichtes, motivierendes Design in Creme, Koralle, Petrol und Flieder mit Rückmeldungen nach jeder Station und Abschlussfeier.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Lora:ital@1&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
   <div class="gcard">
     <div id="gLogin">
       <div class="aside">Workshop zum Leitfaden „Claude im Schulalltag“</div>
-      <h1>Prompt-Werkstatt</h1>
+      <h1>Prompt-<span class="hl">Werkstatt</span></h1>
       <p>Mit eigenem Zugang speichert die Werkstatt deinen Stand automatisch. Du kannst jederzeit aufhören und später – auch an einem anderen Gerät – genau dort weitermachen.</p>
       <div class="tabs" role="tablist"><button id="tabLogin" class="an" type="button">Anmelden</button><button id="tabNeu" type="button">Neuer Zugang</button></div>
       <form id="gForm" autocomplete="on">
@@ -101,11 +101,15 @@ h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
 @media(max-width:760px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <header class="top wrap">
+  <svg class="deco" viewBox="0 0 420 260" aria-hidden="true"><circle cx="350" cy="40" r="120" fill="#ffc94a"/><circle cx="350" cy="40" r="146" fill="none" stroke="#ffc94a" stroke-width="2.5" stroke-dasharray="7 9"/>
+<g transform="translate(205,70) rotate(-8)"><path d="M0 0h120a16 16 0 0 1 16 16v48a16 16 0 0 1-16 16H44l-28 24V80H16A16 16 0 0 1 0 64V16A16 16 0 0 1 16 0z" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/><circle cx="44" cy="40" r="8" fill="#ff7a59"/><circle cx="70" cy="40" r="8" fill="#1c9a8f"/><circle cx="96" cy="40" r="8" fill="#8e7cf0"/></g>
+<g fill="#1c9a8f" opacity=".5"><circle cx="100" cy="150" r="3.2"/><circle cx="100" cy="167" r="3.2"/><circle cx="100" cy="184" r="3.2"/><circle cx="100" cy="201" r="3.2"/><circle cx="117" cy="150" r="3.2"/><circle cx="117" cy="167" r="3.2"/><circle cx="117" cy="184" r="3.2"/><circle cx="117" cy="201" r="3.2"/><circle cx="134" cy="150" r="3.2"/><circle cx="134" cy="167" r="3.2"/><circle cx="134" cy="184" r="3.2"/><circle cx="134" cy="201" r="3.2"/><circle cx="151" cy="150" r="3.2"/><circle cx="151" cy="167" r="3.2"/><circle cx="151" cy="184" r="3.2"/><circle cx="151" cy="201" r="3.2"/><circle cx="168" cy="150" r="3.2"/><circle cx="168" cy="167" r="3.2"/><circle cx="168" cy="184" r="3.2"/><circle cx="168" cy="201" r="3.2"/></g></svg>
   <div class="row">
     <div>
-      <div class="aside">Workshop zum Leitfaden „Claude im Schulalltag“ · 45 Minuten</div>
-      <h1>Prompt-Werkstatt</h1>
-      <p>In sechs Stationen vom knappen Satz zum Prompt, der beim ersten Mal sitzt. Wähle deinen Lernpfad – die Aufgaben passen sich an.</p>
+      <span class="pill">Workshop · 45 Minuten · 6 Stationen</span>
+      <h1>Prompt-<span class="hl">Werkstatt</span></h1>
+      <p class="hand">Vom knappen Satz zum Prompt, der beim ersten Mal sitzt.</p>
+      <p>Zum Leitfaden „Claude im Schulalltag“. Wähle deinen Lernpfad – die Aufgaben passen sich an.</p>
     </div>
     <div class="ctrl">
       <div class="seg" role="group" aria-label="Lernpfad">
@@ -116,7 +120,7 @@ h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
   </div>
   <div class="who" id="who"><span>Angemeldet als <b id="whoName">–</b></span><span id="sv">Noch nichts gespeichert</span><button type="button" id="logout">Abmelden</button></div>
   <nav class="rail" id="rail" aria-label="Stationen"></nav>
-  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="mot"><div class="bar" aria-hidden="true"><i id="prog"></i></div><b id="motN">0 von 6 geschafft</b><span id="motT">Los geht’s – Station 1 dauert nur fünf Minuten.</span></div>
 </header>
 
 <style>
@@ -143,14 +147,14 @@ main{padding:18px 0 40px}
 
 <!-- S1 -->
 <section class="stn" id="s1">
-  <div class="head"><span class="tag">Station 1 · 5 Min.</span><h2>Welcher Prompt gewinnt?</h2></div>
+  <div class="head"><div class="kick">Station 1 · 5 Minuten · Aufwärmen</div><h2><span class="n" style="--c:var(--sc1)">1</span>Welcher Prompt gewinnt?</h2></div>
   <p class="lead">Drei Paare, jeweils zwei Prompts für dieselbe Aufgabe. Tippe auf den, der beim ersten Versuch das bessere Material liefert.</p>
   <div id="pairs"></div>
 </section>
 
 <!-- S2 -->
 <section class="stn" id="s2">
-  <div class="head"><span class="tag">Station 2 · 10 Min.</span><h2>Die sieben Bausteine</h2></div>
+  <div class="head"><div class="kick">Station 2 · 10 Minuten · Das Herzstück</div><h2><span class="n" style="--c:var(--sc2)">2</span>Die sieben Bausteine</h2></div>
   <p class="lead">Dieser Prompt aus dem Herbst 2026 lieferte auf Anhieb 9 Seiten Arbeitsblatt plus Lösung. Ordne jedem Satz seinen Baustein zu.</p>
   <div class="grid2">
     <div class="card"><div id="anat"></div><button class="btn" id="chkAnat" style="margin-top:14px">Prüfen</button><div class="fb" id="fbAnat"></div></div>
@@ -165,7 +169,7 @@ main{padding:18px 0 40px}
 
 <!-- S3 -->
 <section class="stn" id="s3">
-  <div class="head"><span class="tag">Station 3 · 8 Min.</span><h2>Prompt-Doktor</h2></div>
+  <div class="head"><div class="kick">Station 3 · 8 Minuten · Diagnose stellen</div><h2><span class="n" style="--c:var(--sc3)">3</span>Prompt-Doktor</h2></div>
   <p class="lead">Diese Prompts sind schwach. Kreuze an, welche Bausteine fehlen, und vergleiche dann mit der verbesserten Fassung. Am besten zu zweit.</p>
   <div class="grid2" id="doc"></div>
 </section>
@@ -190,7 +194,7 @@ main{padding:18px 0 40px}
 </style>
 <!-- S4 -->
 <section class="stn" id="s4">
-  <div class="head"><span class="tag">Station 4 · 12 Min.</span><h2>Prompt-Baukasten</h2></div>
+  <div class="head"><div class="kick">Station 4 · 12 Minuten · Selber bauen</div><h2><span class="n" style="--c:var(--sc4)">4</span>Prompt-Baukasten</h2></div>
   <p class="lead">Baue einen Prompt für deine nächste Stunde. Die Anzeige rechts zeigt, welche Bausteine schon drin sind. Starte mit einer Vorlage oder von vorn – und kopiere das Ergebnis direkt in Claude.</p>
   <div class="presets" id="presets"></div>
   <div class="wb">
@@ -223,7 +227,7 @@ main{padding:18px 0 40px}
 
 <!-- S5 -->
 <section class="stn" id="s5">
-  <div class="head"><span class="tag">Station 5 · 5 Min.</span><h2>Darf das rein? Die Datenschutz-Ampel</h2></div>
+  <div class="head"><div class="kick">Station 5 · 5 Minuten · Sicher unterwegs</div><h2><span class="n" style="--c:var(--sc5)">5</span>Darf das rein? Die Datenschutz-Ampel</h2></div>
   <p class="lead">Für ein privates KI-Konto gilt: Grün ist unbedenklich, Gelb nur anonymisiert, Rot gehört nicht hinein. Ordne jede Karte zu.</p>
   <div class="grid3" id="amp"></div>
   <div class="card" style="margin-top:18px"><div id="ampRes">Noch keine Karte zugeordnet.</div></div>
@@ -231,7 +235,7 @@ main{padding:18px 0 40px}
 
 <!-- S6 -->
 <section class="stn" id="s6">
-  <div class="head"><span class="tag">Station 6 · 5 Min.</span><h2>Mein nächster Prompt</h2></div>
+  <div class="head"><div class="kick">Station 6 · 5 Minuten · Zum Mitnehmen</div><h2><span class="n" style="--c:var(--sc6)">6</span>Mein nächster Prompt</h2></div>
   <p class="lead">Plane, was du in der kommenden Woche ausprobierst. Unten steht dein persönlicher Spickzettel zum Kopieren.</p>
   <div class="grid2">
     <div class="card">
@@ -283,6 +287,86 @@ td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:
   <p class="small" style="margin-top:16px">Workshop zum Leitfaden „Claude im Schulalltag“ · Pater-Alois-Grimm-Schule Külsheim · Erstellung: Thorsten von Plotho-Kettner · Dezember 2026</p>
 </footer>
 
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="party" hidden>
+  <div class="pcard">
+    <div class="conf" aria-hidden="true"></div>
+    <div class="kick">Alle sechs Stationen</div>
+    <h2>Geschafft!</h2>
+    <p>Du kennst jetzt die sieben Bausteine, erkennst schwache Prompts, baust eigene und weißt, was ins Konto darf. Probier deinen Prompt gleich diese Woche aus.</p>
+    <div class="badges"></div>
+    <p class="hand">Mehr Zeit für das, was zählt: deine Klasse.</p>
+    <button class="btn" id="partyOk">Schließen</button>
+  </div>
+</div>
+<style>
+/* Leichtes Design nach dem Leitfaden „Claude im Schulalltag“ */
+:root{--sc1:#ff7a59;--sc2:#1c9a8f;--sc3:#8e7cf0;--sc4:#f2b01e;--sc5:#4a9fe0;--sc6:#ff7a59}
+body{background:var(--bg)}
+.top{position:relative;padding-top:34px;overflow:hidden}
+.top .deco{position:absolute;right:-10px;top:-6px;width:360px;height:auto;z-index:0;pointer-events:none}
+.top .row,.rail,.mot,.who{position:relative;z-index:1}
+.top .row{align-items:center}
+.top .row > div:first-child{max-width:640px}
+.pill{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;letter-spacing:.06em;border-radius:30px;padding:6px 14px}
+.top h1{font-size:clamp(40px,6vw,64px);margin:14px 0 6px;letter-spacing:-.03em}
+.hl{background:linear-gradient(transparent 60%,#ffc94a 60%,#ffc94a 92%,transparent 92%);padding:0 4px}
+.hand{font-family:Lora,Georgia,serif;font-style:italic;color:var(--co);font-size:19px;margin:0 0 6px}
+.top p{margin:4px 0 0}
+.ctrl{align-self:flex-end}
+.timer,.seg{box-shadow:0 6px 16px rgb(43 58 85/.06);border-color:transparent}
+.rail{gap:12px;margin:22px 0 12px}
+.st{display:flex;align-items:center;gap:12px;border:2px solid transparent;border-top:0;border-radius:20px;padding:14px;min-height:76px;background:var(--card);box-shadow:0 6px 18px rgb(43 58 85/.07);transition:transform .15s}
+.st:hover{transform:translateY(-2px)}
+.st .num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c);font-weight:800;font-size:16px}
+.st .tx{display:block;min-width:0}
+.st small{font-size:12.5px}
+.st[aria-current=true]{background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--ink);border-color:var(--c)}
+.st[aria-current=true] small{color:var(--mut)}
+.st[aria-current=true] .num{background:var(--c);color:#fff}
+.st.done .num{background:var(--te);color:#fff}
+.st .ok{display:none!important}
+.mot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 6px 16px rgb(43 58 85/.06)}
+.mot .bar{flex:1 1 100%;order:3;height:10px}
+.mot .bar i{background:linear-gradient(90deg,#ff7a59,#ffc94a)}
+.mot b{font-size:15px}
+.mot span{color:var(--mut);font-size:15px}
+.head{display:block;margin:16px 0 18px}
+.head .kick{font-family:Lora,Georgia,serif;font-style:italic;color:var(--co);font-size:17px;margin-bottom:4px}
+.head h2{display:inline-block;padding-bottom:12px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='10' viewBox='0 0 60 10'><path d='M0 5 Q7.5 0 15 5 T30 5 T45 5 T60 5' fill='none' stroke='%23ffc94a' stroke-width='3'/></svg>") repeat-x left bottom/42px 8px}
+.head h2 .n{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;background:var(--c);color:#fff;font-size:.8em;margin-right:12px;vertical-align:.08em}
+.card{border-radius:24px;box-shadow:0 10px 26px rgb(43 58 85/.07)}
+.grid2 > .card:nth-child(3n+1),.grid3 > .card{border-top:6px solid var(--line)}
+.pick{border-radius:20px;transition:transform .15s,border-color .15s}
+.pick:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--co) 50%,var(--line))}
+.fb{border-radius:18px;padding:14px 18px}
+.fb.good{background:#e8f6f4;color:#1f3b3a}.fb.bad{background:#fff3dc;color:#4a3a14}
+:root[data-theme=dark] .fb.good{background:#203a3b;color:#dff3f0}:root[data-theme=dark] .fb.bad{background:#3a3424;color:#f6ead0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fb.good{background:#203a3b;color:#dff3f0}:root:not([data-theme=light]) .fb.bad{background:#3a3424;color:#f6ead0}}
+.btn{box-shadow:0 6px 14px rgb(255 122 89/.25)}
+.btn.ghost,.btn.te{box-shadow:none}
+.chip{transition:background .15s,transform .1s}.chip:active{transform:scale(.96)}
+.score{background:linear-gradient(transparent 62%,#ffc94a 62%,#ffc94a 90%,transparent 90%);display:inline-block;padding:0 4px}
+.meter i{height:16px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:60;display:flex;gap:12px;align-items:center;background:var(--card);color:var(--ink);border-radius:20px;padding:12px 18px 12px 12px;box-shadow:0 14px 34px rgb(43 58 85/.22);border-left:8px solid var(--c,#1c9a8f);max-width:min(560px,calc(100% - 32px));transition:transform .35s cubic-bezier(.2,.9,.3,1.2);font-size:15px}
+#toast.show{transform:translate(-50%,0)}
+#toast .tn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c,#1c9a8f);color:#fff;display:grid;place-items:center;font-weight:800}
+#party{position:fixed;inset:0;z-index:70;background:rgb(28 34 51/.45);display:grid;place-items:center;padding:16px}
+#party[hidden]{display:none}
+.pcard{position:relative;overflow:hidden;width:min(560px,100%);background:var(--bg);border-radius:28px;padding:30px 28px 24px;text-align:center;box-shadow:0 20px 50px rgb(0 0 0/.25)}
+.pcard .kick{font-family:Lora,Georgia,serif;font-style:italic;color:var(--co);font-size:18px}
+.pcard h2{font-size:clamp(40px,7vw,56px);font-weight:800;margin:4px 0 10px}
+.pcard p{color:var(--mut);margin:0 0 16px}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 16px}
+.badges span{background:var(--card);border-radius:16px;padding:10px 6px;font-size:13px;font-weight:700;box-shadow:0 6px 14px rgb(43 58 85/.07)}
+.badges i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:800}
+.conf{position:absolute;inset:0;pointer-events:none}
+.conf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards;opacity:.9}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+@media(max-width:760px){.top .deco{width:170px;right:0;top:-10px;opacity:.7}.st{padding:10px;gap:8px}.st .num{width:30px;height:30px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}}
+</style>
 <script src="../config.js"></script>
 <script>
 {
@@ -321,11 +405,27 @@ async function sync(keep) {
 setInterval(() => sync(), 30000);
 addEventListener('pagehide', () => sync(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) sync(true); });
-const markDone = i => { if (!S.done.includes(i)) { S.done.push(i); save(); rail(); } };
+const MOT = ['Los geht’s – Station 1 dauert nur fünf Minuten.', 'Guter Start! Jetzt kommt das Herzstück.', 'Zwei geschafft – die sieben Bausteine sitzen.', 'Halbzeit! Jetzt wird selbst gebaut.', 'Stark – dein eigener Prompt steht.', 'Fast fertig – nur noch der Transfer.', 'Geschafft! Mehr Zeit für das, was zählt: deine Klasse.'];
+const LOB = ['Aufgewärmt!', 'Bausteine erkannt!', 'Diagnose gestellt!', 'Prompt gebaut!', 'Ampel gemeistert!', 'Plan steht!'];
+let toastT = null;
+function toast(i) {
+  const el = document.getElementById('toast'); if (!el) return;
+  el.style.setProperty('--c', ST[i][2]);
+  el.innerHTML = `<span class="tn">✓</span><span><b>${LOB[i]}</b> ${MOT[S.done.length]}</span>`;
+  el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3600);
+}
+function feiern() {
+  const el = document.getElementById('party'); if (!el) return;
+  el.querySelector('.badges').innerHTML = ST.map((x, i) => `<span style="--c:${x[2]}"><i>✓</i>${x[0]}</span>`).join('');
+  el.querySelector('.conf').innerHTML = Array.from({length: 36}, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${['#ff7a59','#1c9a8f','#8e7cf0','#ffc94a','#4a9fe0'][k % 5]};animation-delay:${(k % 9) * .12}s;animation-duration:${2.2 + (k % 5) * .3}s"></i>`).join('');
+  el.hidden = false;
+}
+const markDone = i => { if (!S.done.includes(i)) { S.done.push(i); save(); rail(); toast(i); if (S.done.length === ST.length) setTimeout(feiern, 700); } };
 
 /* ---------- Rail & navigation ---------- */
 function rail() {
-  $('#rail').innerHTML = ST.map((s, i) => `<button class="st${S.done.includes(i) ? ' done' : ''}" style="--c:${s[2]}" data-i="${i}" ${S.cur === i ? 'aria-current="true"' : ''}><span class="ok">✓</span><small>Station ${i+1} · ${s[1]} Min.</small><strong>${s[0]}</strong></button>`).join('');
+  $('#rail').innerHTML = ST.map((s, i) => `<button class="st${S.done.includes(i) ? ' done' : ''}" style="--c:${s[2]}" data-i="${i}" ${S.cur === i ? 'aria-current="true"' : ''}><span class="num">${S.done.includes(i) ? '✓' : i+1}</span><span class="tx"><small>${s[1]} Minuten</small><strong>${s[0]}</strong></span></button>`).join('');
+  const n = S.done.length; $('#motN').textContent = n + ' von 6 geschafft'; $('#motT').textContent = MOT[n];
   $('#prog').style.width = (S.done.length / ST.length * 100) + '%';
 }
 function go(i) {
@@ -482,6 +582,7 @@ function spick() {
 }
 ['#tVor','#tWann','#tZiel'].forEach(s => $(s).addEventListener('input', spick));
 $('#cWeek').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); spick(); } });
+document.getElementById('partyOk').addEventListener('click', () => { document.getElementById('party').hidden = true; });
 $('#copy2').addEventListener('click', e => { markDone(5); copy($('#spick').textContent, e.currentTarget); });
 
 /* ---------- Anmeldung & Start ---------- */
