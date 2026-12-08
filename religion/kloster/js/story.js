@@ -487,9 +487,9 @@ const ROOMS = {
     name: 'Höhle bei Subiaco, um 500', zeit: true, walk: { x1: 20, x2: 300, y1: 126, y2: 146 }, start: [60, 138], t: () => 'day',
     async enter(first) { if (first) { await erz('Alles dreht sich … Als du die Augen öffnest, stehst du in einer Felsenhöhle. Draußen liegt ein grünes Tal in Italien. Es ist das Jahr 500.'); } },
     spots: [
+      { id: 'tal', name: 'Tal', x: 140, y: 50, w: 120, h: 50, noWalk: true, desc: 'Das Tal des Flusses Aniene bei Subiaco, östlich von Rom. Kein Haus, kein Mensch – nur Stille.' },
       { id: 'seil', name: 'Seil mit Glöckchen', x: 186, y: 24, w: 16, h: 56, noWalk: false, walk: [194, 136], desc: 'Von oben hängt ein Seil mit einem Glöckchen. Daran ein Körbchen.',
         benutze: async () => { tone(1400, .3, 'sine', .1); tone(1700, .3, 'sine', .08, .15); await say('romanus', '(von oben) Benedikt! Hier ist dein Brot für heute. Gott segne dich!'); await say('bjung', 'Das ist Bruder Romanus aus dem Kloster oben auf dem Berg. Er lässt mir jeden Tag etwas Brot herunter – sonst wüsste niemand, dass ich hier lebe.'); } },
-      { id: 'tal', name: 'Tal', x: 140, y: 50, w: 120, h: 50, noWalk: true, desc: 'Das Tal des Flusses Aniene bei Subiaco, östlich von Rom. Kein Haus, kein Mensch – nur Stille.' },
       { id: 'lager', name: 'Schlafplatz', x: 28, y: 98, w: 44, h: 16, desc: 'Ein Lager aus Stroh und einer Decke. Sehr gemütlich sieht das nicht aus.' },
       { id: 'kreuz', name: 'Holzkreuz', x: 40, y: 66, w: 20, h: 22, noWalk: true, desc: 'Ein einfaches Kreuz aus zwei Ästen.' }
     ],
@@ -586,9 +586,9 @@ const ROOMS = {
       { id: 'tafel', name: 'Zeichentafel', x: 104, y: 36, w: 52, h: 36, noWalk: true, desc: 'Eine Tafel mit gezeichneten Händen: die Zeichensprache für die Mahlzeiten.',
         schau: async () => { if (!E.G.answered.zeichen) { await ich('Gezeichnete Hände mit Erklärungen. Das ist die Zeichensprache für das Essen!'); await quiz('zeichen'); give('zeichen'); await ich('Ich mache mir eine Spickkarte. Sicher ist sicher.'); } else { if (!has('zeichen')) give('zeichen'); await ich('Brot = Kreis, Wasser = Wellen, Salz = streuen, Fisch = Flosse.'); } },
         benutze: async () => ROOMS.kueche.spots[1].schau(), nimm: async () => ROOMS.kueche.spots[1].schau() },
+      { id: 'herd', name: 'Herd', x: 190, y: 26, w: 90, h: 80, desc: 'Ein riesiger offener Herd. Hier wird für die ganze Gemeinschaft gekocht.' },
       { id: 'kessel', name: 'Kessel', x: 216, y: 66, w: 34, h: 22, desc: 'Ein großer Kessel über dem Feuer. Das Wasser darin kocht.',
         use: { kamille: async () => { take('kamille'); give('tee'); SFX.blip(); await ich('Kamillenblüten ins heiße Wasser, kurz ziehen lassen … fertig ist der Kamillentee!'); } }, benutze: 'Ich sollte nicht mit dem Kochlöffel spielen. Vielleicht kann ich etwas darin aufbrühen?' },
-      { id: 'herd', name: 'Herd', x: 190, y: 26, w: 90, h: 80, desc: 'Ein riesiger offener Herd. Hier wird für die ganze Gemeinschaft gekocht.' },
       { id: 'brot', name: 'Brot', x: 58, y: 94, w: 24, h: 10, when: G => !G.flags.brotGenommen, desc: 'Ein frisch gebackenes Brot.', nimm: async () => { if (!F.gegessen) return say('ambrosius', 'Finger weg! Erst wird gemeinsam gegessen – drüben im Refektorium.'); F.brotGenommen = 1; give('brot'); await say('ambrosius', 'Nimm ruhig, für unterwegs. Nichts soll verschwendet werden.'); } },
       { id: 'kraeuterbund', name: 'Kräuterbündel', x: 100, y: 0, w: 60, h: 28, noWalk: true, desc: 'Getrocknete Kräuter aus dem Klostergarten: Salbei, Thymian, Lavendel, Minze.' },
       { id: 'regal', name: 'Regal', x: 18, y: 16, w: 76, h: 44, desc: 'Töpfe, Krüge und Vorräte. Alles ordentlich beschriftet.' }
@@ -652,9 +652,9 @@ const ROOMS = {
     locked: arbeitszeit,
     spots: [
       { id: 'aus', name: 'Zum Klosterhof', x: 296, y: 110, w: 24, h: 40, walk: [304, 136], exit: ['hof', 296, 136, -1], desc: 'Zurück in den Klosterhof.' },
-      { id: 'nagel', name: 'Rostiger Nagel', x: 22, y: 92, w: 10, h: 8, walk: [30, 126], when: G => !G.flags.nagel, desc: 'Ein rostiger Eisennagel auf der Werkbank.', nimm: async () => { F.nagel = 1; give('nagel'); await say('bernhard', 'Den kannst du haben. Wofür brauchst du ihn? … Für Tinte? Ah, Bruder Notker!'); } },
-      { id: 'kescher', name: 'Kescher', x: 42, y: 66, w: 22, h: 32, walk: [50, 126], when: G => !G.flags.kescher, desc: 'Ein Kescher zum Fischen.', nimm: async () => { if (E.G.chapter < 5) return say('bernhard', 'Den Kescher? Geangelt wird erst am Nachmittag – heute Abend gibt es Fisch!'); F.kescher = 1; give('kescher'); } },
       { id: 'werkbank', name: 'Werkbank', x: 8, y: 68, w: 34, h: 56, desc: 'Eine Werkbank mit Hammer, Säge und allerlei Kram.' },
+      { id: 'nagel', name: 'Rostiger Nagel (Eisen)', x: 12, y: 88, w: 26, h: 14, walk: [30, 126], when: G => !G.flags.nagel, desc: 'Ein großer, rostiger Eisennagel liegt auf der Werkbank. Eisen!', nimm: async () => { F.nagel = 1; give('nagel'); await say('bernhard', 'Den kannst du haben. Wofür brauchst du ihn? … Für Tinte? Ah, Bruder Notker!'); } },
+      { id: 'kescher', name: 'Kescher', x: 42, y: 66, w: 22, h: 32, walk: [50, 126], when: G => !G.flags.kescher, desc: 'Ein Kescher zum Fischen.', nimm: async () => { if (E.G.chapter < 5) return say('bernhard', 'Den Kescher? Geangelt wird erst am Nachmittag – heute Abend gibt es Fisch!'); F.kescher = 1; give('kescher'); } },
       { id: 'teich', name: 'Fischteich', x: 64, y: 124, w: 92, h: 24, walk: [110, 124], desc: 'Der Klosterteich. Darin schwimmen Karpfen.',
         use: { kescher: async () => { if (has('fisch')) return ich('Ein Fisch reicht.'); take('kescher'); give('fisch'); SFX.blip(); await ich('Hab ihn! Ein dicker Karpfen. Den Kescher lege ich zurück.'); } }, nimm: 'Mit bloßen Händen? Die Karpfen lachen mich aus.' },
       { id: 'kessel', name: 'Braukessel', x: 184, y: 84, w: 30, h: 30, desc: 'Ein kupferner Braukessel. Hier braut Bruder Bernhard das Klosterbier.' },

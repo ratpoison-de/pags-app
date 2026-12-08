@@ -261,7 +261,10 @@ ART.wirtschaftshof = (p, g, t, F) => {
   p.r(10, 98, 60, 6, PAL.wd4); p.r(12, 104, 4, 20, PAL.wd2); p.r(64, 104, 4, 20, PAL.wd2);
   p.r(10, 70, 60, 3, PAL.wd2); p.r(20, 73, 2, 12, PAL.st2); p.r(18, 73, 6, 3, PAL.st3); p.r(34, 73, 1, 14, PAL.wd3); p.r(32, 86, 5, 2, PAL.st3);
   if (!F.kescher) { p.line(44, 96, 56, 74, PAL.wd3); p.circ(58, 72, 4, PAL.st4); p.dith(55, 69, 6, 6, PAL.st5, PAL.st3); }
-  if (!F.nagel) { p.r(24, 96, 6, 2, '#8a4a2a'); }
+  if (!F.nagel) { // rostiger Eisennagel auf der Werkbank
+    p.r(18, 95, 16, 4, PAL.ink); p.r(19, 96, 12, 2, '#9a5a32'); p.r(19, 96, 12, 1, '#c07a48'); p.r(31, 96, 2, 2, '#6a3a22');
+    p.r(16, 93, 4, 7, PAL.ink); p.r(17, 94, 2, 5, '#7a4428'); p.px(17, 94, '#b06a3a');
+    p.px(24, 97, '#d08a50'); p.px(27, 96, '#6a3a22'); }
   // Fischteich
   p.ell(110, 136, 46, 12, PAL.wd3); p.ell(110, 136, 43, 10, PAL.water); p.ell(104, 133, 20, 4, PAL.water2);
   p.r(92, 136, 5, 2, '#c0d0d8'); p.r(122, 139, 5, 2, '#c0d0d8'); p.r(70, 128, 3, 6, PAL.gr3); p.r(146, 130, 2, 6, PAL.gr3);
