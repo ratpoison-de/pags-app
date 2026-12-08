@@ -96,6 +96,8 @@ ART.kreuzgang = (p, g, t, F) => {
   p.r(0, 96, W, 14, PAL.st3); p.r(0, 96, W, 2, PAL.st5);
   // Lavabo (Brunnen)
   p.r(144, 98, 32, 14, PAL.st5); p.ell(160, 98, 18, 4, PAL.st4); p.ell(160, 97, 15, 3, PAL.water2); p.r(158, 84, 4, 14, PAL.st4); p.circ(160, 82, 4, PAL.st5); p.px(156, 90, PAL.blue3); p.px(164, 92, PAL.blue3);
+  // Krug neben dem Lavabo
+  if (!F.krug) { p.ell(184, 113, 7, 2, 'rgba(0,0,0,.3)'); p.r(180, 104, 9, 9, '#b8784a'); p.r(181, 102, 7, 2, '#a0643a'); p.r(179, 101, 11, 2, '#c8885a'); p.r(189, 105, 2, 1, '#a0643a'); p.r(190, 106, 1, 4, '#a0643a'); p.r(189, 109, 2, 1, '#a0643a'); p.r(181, 105, 2, 5, '#d8a070'); p.r(180, 112, 9, 1, '#8a5430'); }
   // Türen
   p.door(6, 66, 22, 44); // Kapitelsaal
   p.r(4, 52, 26, 8, PAL.wd3); p.r(5, 53, 24, 6, PAL.cream);

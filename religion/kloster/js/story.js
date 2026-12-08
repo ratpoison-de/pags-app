@@ -364,7 +364,7 @@ const ROOMS = {
       { id: 'lavabo', name: 'Lavabo (Brunnen)', x: 140, y: 78, w: 40, h: 34, walk: [148, 126], desc: 'Das Lavabo: ein Brunnen, an dem sich die Mönche vor dem Essen die Hände waschen.',
         benutze: async () => { await ich('Brrr, ist das kalt! Jetzt bin ich auf jeden Fall wach.'); },
         use: { krug: async () => { take('krug'); give('wasserkrug'); SFX.blip(); await ich('Eiskaltes Brunnenwasser. Perfekt zum … Wecken.'); } } },
-      { id: 'krug', name: 'Krug', x: 176, y: 106, w: 10, h: 10, walk: [182, 128], when: G => !G.flags.krug, desc: 'Ein leerer Tonkrug neben dem Brunnen.', nimm: async () => { F.krug = 1; give('krug'); } },
+      { id: 'krug', name: 'Krug', x: 176, y: 98, w: 18, h: 18, walk: [184, 128], when: G => !G.flags.krug, desc: 'Ein leerer Tonkrug aus braunem Ton, rechts neben dem Brunnen.', nimm: async () => { F.krug = 1; give('krug'); } },
       { id: 'garten_innen', name: 'Innenhof', x: 0, y: 40, w: 320, h: 26, noWalk: true, desc: 'Der Innenhof des Kreuzgangs. In der Mitte steht ein alter Baum.' },
       { id: 'kater_seite', name: 'Seite unter dem Kater', x: 196, y: 124, w: 22, h: 10, when: G => G.chapter >= 5 && !G.seiten.includes(7), desc: 'Unter dem Kater liegt eindeutig ein Blatt Pergament!',
         nimm: async () => { SFX.bad(); await say('cassius', 'FFFFHHHH!'); await ich('Okay, okay! Der rückt die Seite nicht freiwillig raus. Vielleicht mit einem Leckerbissen?'); } }
