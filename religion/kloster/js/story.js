@@ -366,11 +366,11 @@ const ROOMS = {
         use: { krug: async () => { take('krug'); give('wasserkrug'); SFX.blip(); await ich('Eiskaltes Brunnenwasser. Perfekt zum … Wecken.'); } } },
       { id: 'krug', name: 'Krug', x: 176, y: 98, w: 18, h: 18, walk: [184, 128], when: G => !G.flags.krug, desc: 'Ein leerer Tonkrug aus braunem Ton, rechts neben dem Brunnen.', nimm: async () => { F.krug = 1; give('krug'); } },
       { id: 'garten_innen', name: 'Innenhof', x: 0, y: 40, w: 320, h: 26, noWalk: true, desc: 'Der Innenhof des Kreuzgangs. In der Mitte steht ein alter Baum.' },
-      { id: 'kater_seite', name: 'Seite unter dem Kater', x: 196, y: 124, w: 22, h: 10, when: G => G.chapter >= 5 && !G.seiten.includes(7), desc: 'Unter dem Kater liegt eindeutig ein Blatt Pergament!',
+      { id: 'kater_seite', name: 'Seite unter dem Kater', x: 194, y: 124, w: 24, h: 10, when: G => G.chapter >= 5 && !G.seiten.includes(7), desc: 'Unter dem Kater liegt eindeutig ein Blatt Pergament!',
         nimm: async () => { SFX.bad(); await say('cassius', 'FFFFHHHH!'); await ich('Okay, okay! Der rückt die Seite nicht freiwillig raus. Vielleicht mit einem Leckerbissen?'); } }
     ],
     npcs: [
-      { id: 'cassius', name: 'Kater Cassius', x: 206, y: 132, box: [194, 118, 26, 16], when: G => G.chapter >= 5 && !G.seiten.includes(7), draw: (g) => { const p = painter(g); p.r(198, 128, 16, 4, PAL.cream); drawCat(g, 206, 131, true); },
+      { id: 'cassius', name: 'Kater Cassius', x: 206, y: 132, box: [194, 118, 26, 16], when: G => G.chapter >= 5 && !G.seiten.includes(7), draw: (g) => { const p = painter(g); p.r(194, 125, 24, 9, PAL.ink); p.r(195, 126, 22, 7, PAL.cream); p.r(196, 127, 3, 3, PAL.red); for (let y = 128; y < 132; y += 2) p.r(200, y, 15, 1, PAL.ink2); drawCat(g, 207, 130, true); },
         schau: 'Kater Cassius. Er schläft auf einer Seite Pergament. Ein ziemlich dicker Kater.',
         rede: async () => { await ich('Miez, miez? Darf ich mal deine Seite haben?'); await say('cassius', 'Mrrrrz.'); await ich('Das heißt wohl „Nein“.'); },
         nimm: async () => { SFX.bad(); await say('cassius', 'FFFFHHHH!'); await ich('Er hat mich angefaucht. Vielleicht mag er etwas zu fressen?'); },
@@ -513,7 +513,12 @@ const ROOMS = {
 
   /* ---------- Zeitreise: Monte Cassino 529 ---------- */
   montecassino: {
-    name: 'Monte Cassino, um 529', zeit: true, walk: { x1: 20, x2: 300, y1: 124, y2: 146 }, start: [60, 136], t: () => 'day',
+    name: 'Monte Cassino, um 529', zeit: true,
+    front: (g, G, fr) => { if (!G.seiten.includes(1)) return; const p = painter(g); const k = (fr >> 3) % 4;
+      p.ell(295, 118, 16 + (k % 2), 22 + (k % 2), 'rgba(255,220,120,.35)'); p.ell(295, 118, 12, 18, 'rgba(255,230,150,.55)');
+      p.r(288, 104, 4, 28, PAL.red); p.r(292, 104, 8, 4, PAL.red); p.r(292, 116, 8, 4, PAL.red); p.r(292, 128, 8, 4, PAL.red); p.r(299, 107, 4, 10, PAL.red); p.r(299, 119, 4, 10, PAL.red);
+      p.r(289, 105, 2, 26, PAL.gold); p.r(293, 105, 6, 2, PAL.gold); p.r(293, 117, 6, 2, PAL.gold); p.r(293, 129, 6, 2, PAL.gold);
+      [[280, 100], [310, 108], [284, 136], [306, 132], [295, 94]].forEach(([x, y], i) => { if ((k + i) % 2) p.r(x, y, 2, 2, '#fff6c8'); }); }, walk: { x1: 20, x2: 300, y1: 124, y2: 146 }, start: [60, 136], t: () => 'day',
     async enter(first) { if (first) { await erz('Ein Berg in Mittelitalien, um das Jahr 529. Überall wird gebaut. Neben alten Tempelsäulen wachsen neue Klostermauern.'); } },
     spots: [
       { id: 'saeulen', name: 'Tempelsäulen', x: 34, y: 60, w: 60, h: 50, desc: 'Reste eines Tempels für den römischen Gott Apollon. Benedikt baut sein Kloster genau hier.' },
@@ -536,7 +541,7 @@ const ROOMS = {
           await seite(1);
           await say('balt', 'Siehst du das goldene Tor dort drüben? Es bringt dich zurück. Geh in Frieden!');
         } },
-      { id: 'bau1', name: 'Mönch', x: 130, y: 140, dir: 1, o: { robe: '#4a4038', style: 'kurz', hair: '#2a2018' }, rede: () => say('moench', 'Steine schleppen ist auch Gebet, sagt der Vater Benedikt. Mein Rücken betet heute sehr viel.') }
+      { id: 'bau1', name: 'Mönch', x: 96, y: 140, dir: 1, o: { robe: '#4a4038', style: 'kurz', hair: '#2a2018' }, rede: () => say('moench', 'Steine schleppen ist auch Gebet, sagt der Vater Benedikt. Mein Rücken betet heute sehr viel.') }
     ]
   },
 

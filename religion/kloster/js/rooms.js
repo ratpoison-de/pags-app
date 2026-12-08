@@ -260,7 +260,9 @@ ART.wirtschaftshof = (p, g, t, F) => {
   // Werkbank
   p.r(10, 98, 60, 6, PAL.wd4); p.r(12, 104, 4, 20, PAL.wd2); p.r(64, 104, 4, 20, PAL.wd2);
   p.r(10, 70, 60, 3, PAL.wd2); p.r(20, 73, 2, 12, PAL.st2); p.r(18, 73, 6, 3, PAL.st3); p.r(34, 73, 1, 14, PAL.wd3); p.r(32, 86, 5, 2, PAL.st3);
-  if (!F.kescher) { p.line(44, 96, 56, 74, PAL.wd3); p.circ(58, 72, 4, PAL.st4); p.dith(55, 69, 6, 6, PAL.st5, PAL.st3); }
+  if (!F.kescher) { // Kescher an die Werkbank gelehnt
+    p.line(43, 122, 55, 84, PAL.ink); p.line(44, 122, 56, 84, PAL.wd3); p.line(45, 122, 57, 84, PAL.wd4);
+    p.circ(58, 76, 8, PAL.ink); p.circ(58, 76, 7, '#c8c0a8'); p.dith(53, 71, 11, 11, '#e8e0c8', '#9a9078'); p.circ(58, 76, 4, '#d8d0b8'); p.dith(55, 73, 7, 7, '#f1ece0', '#a8a088'); }
   if (!F.nagel) { // rostiger Eisennagel auf der Werkbank
     p.r(18, 95, 16, 4, PAL.ink); p.r(19, 96, 12, 2, '#9a5a32'); p.r(19, 96, 12, 1, '#c07a48'); p.r(31, 96, 2, 2, '#6a3a22');
     p.r(16, 93, 4, 7, PAL.ink); p.r(17, 94, 2, 5, '#7a4428'); p.px(17, 94, '#b06a3a');
