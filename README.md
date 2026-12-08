@@ -13,6 +13,7 @@ Entwickelt von **Thorsten von Plotho-Kettner** (t.von.plotho-kettner@pagskuelshe
 | `bildungswege/` | Klasse 9a: interaktive Übersicht „Wie geht’s weiter nach dem Realschulabschluss?“ – Schaubild, Wegfinder, Abschlüsse, Fahrplan (lokal gespeichert), Quiz, PDF zum Download; Assistent-Figur (Klementine, Bit, Olli aus der Assistent-App) in `bildungswege/buddy.js` |
 | `religion/jesus-quiz/` | Religion Klasse 4a/b: Quizshow „Das große Jesus-Quiz“ für 6 Teams (ca. 60 Min.) zur Klassenarbeit – Runden nach „1, 2 oder 3“, „Wer wird Millionär?“, „Der große Preis“, „Familien-Duell“ und Finale mit Einsatz; Punkte, Joker, Lösungen, Ranking, Siegerehrung, Urkunden; für iPad im Querformat optimiert, Splitscreen mit mitlaufendem Punkte-Logger (Knopf ◫) (als App zum Home-Bildschirm hinzufügbar); PowerPoint im iPad-Format und als 16:9-Beamerfassung zum Download; `logger.html` = Punkte-Logger zur PowerPoint (gespielte Felder werden gesperrt, Punkte automatisch summiert) |
 | `religion/kloster/` | Religion Klasse 9: Grafikadventure „Die verlorene Regel – ein Tag im Kloster“ im Stil von Zak McKracken (ca. 90 Min.), siehe unten |
+| `werkstatt/` | Lehrkräfte: Prompt-Werkstatt – 45-Minuten-Workshop zum Leitfaden „Claude im Schulalltag“ mit Login und Speicherständen, siehe unten |
 | `smv/` | SMV-Pinnwand: Pinnwand wie Taskcards (Spalten, Karten mit Fotos, Herzen, Abstimmung dafür/dagegen/Enthaltung, Aufgaben mit Wer/Bis wann/erledigt, Kommentare, anonyme Karten, Suche, Klassenfilter, Sortierung) plus Live-Notizblock wie Etherpad mit beliebig vielen Unternotizblöcken als Reiter (Yjs, Autorenfarben, Cursor der anderen, Verlauf mit Wiederherstellen). Moderation mit PIN: sperren, Timer für alle, Karte groß auf alle Bildschirme, Zugangscode, Papierkorb. Jede Änderung wird sofort gespeichert (Supabase, siehe `supabase/smv.sql`), live per Realtime-Broadcast plus Abgleich alle 20 s. Protokoll drucken/PDF, Export .txt/.md/.json, QR-Code. Weitere Treffen: `smv/?b=smv-JJJJ-MM-TT` |
 
 Veröffentlicht über GitHub Pages: `https://ratpoison-de.github.io/pags-app/`
@@ -201,3 +202,12 @@ Link: `https://ratpoison-de.github.io/pags-app/epub-finder/` · QR-Code: `epub-f
 - Grafik komplett im Code gezeichnet (Canvas 320 × 150, Pixel-Stil), keine fremden Bilder.
 
 Link: `https://ratpoison-de.github.io/pags-app/religion/kloster/` · QR-Code: `religion/kloster/kloster-qr.png`
+
+## Prompt-Werkstatt (Workshop für das Kollegium)
+
+`werkstatt/` – interaktiver 45-Minuten-Workshop zum guten Prompting, passend zum Leitfaden „Claude im Schulalltag“, entwickelt von Thorsten von Plotho-Kettner. Sechs Stationen: Welcher Prompt gewinnt?, die sieben Bausteine (Prompt-Anatomie), Prompt-Doktor, Prompt-Baukasten mit Qualitätsanzeige und Kopieren, Datenschutz-Ampel, Transfer mit persönlichem Spickzettel. Lernpfade Einsteiger/Erfahren, Stationstimer, Ablaufplan für Moderierende.
+
+- **Login:** frei gewählter Benutzername + Kennwort (bcrypt), kein Klarname nötig. Automatisches Speichern (1,5 s nach jeder Änderung, alle 30 s, beim Verlassen der Seite) in Supabase (`public.werkstatt_teilnehmer`, siehe `supabase/werkstatt.sql`), offline im Browser zwischengespeichert. Beim nächsten Anmelden – auch an einem anderen Gerät – „Willkommen zurück“ mit Station und Fortschritt, dann weiterarbeiten. Ohne Anmeldung nutzbar (Stand nur auf diesem Gerät).
+- **Moderation:** `werkstatt/moderation.html` mit dem Lehrer-Hauptschlüssel: Zugänge, Lernpfad, aktuelle Station, erledigte Stationen, zuletzt aktiv; Kennwort zurücksetzen, Zugang löschen. Eingaben der Teilnehmenden sind dort nicht sichtbar.
+
+Link: `https://ratpoison-de.github.io/pags-app/werkstatt/` · QR-Code: `werkstatt/werkstatt-qr.png`

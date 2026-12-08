@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt-Werkstatt · Moderation</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700;9..40,800&family=Lora:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1c2233);--card:light-dark(#fff,#262e44);--ink:light-dark(#2b3a55,#f2ede4);--mut:light-dark(#5f6b84,#b6bdcc);--line:light-dark(#efe3cf,#36405a);--co:#ff7a59;--te:#1c9a8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px) 48px}
+h1{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-.02em;margin:4px 0 6px}
+.aside{font-family:Lora,Georgia,serif;font-style:italic;color:var(--co)}
+p{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:0 8px 22px rgb(43 58 85/.07);margin-bottom:18px}
+input{font:inherit;font-size:16px;color:inherit;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px;width:min(380px,100%)}
+.btn{border:0;border-radius:24px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px;background:var(--co);color:#fff;font:inherit;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi div{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 6px 16px rgb(43 58 85/.06)}
+.kpi b{display:block;font-size:30px;font-weight:800}
+.kpi span{color:var(--mut);font-size:14px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:700;white-space:nowrap}
+.pb{display:flex;gap:3px}.pb i{width:16px;height:10px;border-radius:5px;background:var(--line)}.pb i.on{background:var(--te)}
+#err{color:var(--co);font-weight:700;min-height:22px;margin-top:8px}
+.small{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="aside">Prompt-Werkstatt · Workshop zum Leitfaden „Claude im Schulalltag“</div>
+  <h1>Moderation</h1>
+  <p>Wer hat einen Zugang, wie weit ist jede Person, wann war sie zuletzt aktiv? Inhalte der Eingaben sind hier bewusst nicht sichtbar.</p>
+  <form class="card" id="loginBox">
+    <label for="key" style="display:block;font-weight:700;margin-bottom:6px">Hauptschlüssel</label>
+    <input id="key" type="password" autocomplete="current-password"> <button class="btn">Öffnen</button>
+    <div id="err"></div>
+  </form>
+  <div id="view" hidden>
+    <div class="kpi" id="kpi"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px"><b>Zugänge</b><button class="btn ghost sm" id="reload">Aktualisieren</button></div>
+      <div class="tw"><table><thead><tr><th>Benutzername</th><th>Lernpfad</th><th>Station</th><th>Fortschritt</th><th>Zuletzt aktiv</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="small" style="margin-top:12px">Kennwort zurücksetzen: Die Person meldet sich danach mit dem neuen Kennwort an. Löschen entfernt den Zugang mit allem Gespeicherten endgültig.</p>
+    </div>
+  </div>
+  <p class="small"><a href="./">Zur Werkstatt</a> · PAGS Külsheim · Erstellung: Thorsten von Plotho-Kettner</p>
+</div>
+<script src="../config.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG = window.PAGS_CONFIG || {};
+async function rpc(fn, body) {
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, {method:'POST', headers:{'Content-Type':'application/json', apikey:CFG.supabaseAnonKey, Authorization:'Bearer ' + CFG.supabaseAnonKey}, body:JSON.stringify(body || {})});
+  if (!r.ok) throw new Error('Fehler ' + r.status);
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+let KEY = ''; try { KEY = sessionStorage.getItem('werkstatt_mod') || ''; } catch (e) {}
+const when = iso => { const d = new Date(iso); return d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit'}) + ', ' + d.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}); };
+async function laden() {
+  try {
+    const rows = await rpc('werkstatt_liste', {schluessel:KEY});
+    try { sessionStorage.setItem('werkstatt_mod', KEY); } catch (e) {}
+    $('#loginBox').hidden = true; $('#view').hidden = false;
+    const fertig = rows.filter(r => (r.fortschritt.erledigt || 0) >= 6).length;
+    const heute = rows.filter(r => new Date(r.updated_at).toDateString() === new Date().toDateString()).length;
+    const avg = rows.length ? (rows.reduce((a, r) => a + (r.fortschritt.erledigt || 0), 0) / rows.length).toFixed(1).replace('.', ',') : '0';
+    $('#kpi').innerHTML = [['Zugänge', rows.length], ['heute aktiv', heute], ['alle 6 Stationen', fertig], ['Ø erledigt', avg]].map(k => `<div><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+    $('#rows').innerHTML = rows.length ? rows.map(r => { const f = r.fortschritt || {}, n = f.erledigt || 0;
+      return `<tr><td><b>${esc(r.benutzer)}</b></td><td>${esc(f.pfad || '–')}</td><td>${esc(f.aktuell || 1)}</td><td><div class="pb" title="${n} von 6">${Array.from({length:6}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></td><td style="white-space:nowrap">${when(r.updated_at)}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-pin="${esc(r.id)}">Kennwort</button> <button class="btn ghost sm" data-del="${esc(r.id)}">Löschen</button></td></tr>`; }).join('')
+      : '<tr><td colspan="6">Noch keine Zugänge angelegt.</td></tr>';
+    document.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const r = rows.find(x => x.id === b.dataset.pin); const p = prompt(`Neues Kennwort für „${r.benutzer}“ (mind. 4 Zeichen):`); if (!p) return; try { await rpc('werkstatt_pin_neu', {schluessel:KEY, eintrag:r.id, neue_pin:p}); alert('Kennwort geändert.'); } catch (e) { alert('Kennwort zu kurz oder keine Verbindung.'); } });
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const r = rows.find(x => x.id === b.dataset.del); if (!confirm(`Zugang „${r.benutzer}“ mit allem Gespeicherten endgültig löschen?`)) return; await rpc('werkstatt_loeschen', {schluessel:KEY, eintrag:r.id}); laden(); });
+  } catch (e) {
+    $('#err').textContent = 'Zugang verweigert oder keine Verbindung.'; KEY = ''; try { sessionStorage.removeItem('werkstatt_mod'); } catch (x) {}
+    $('#loginBox').hidden = false; $('#view').hidden = true;
+  }
+}
+$('#loginBox').addEventListener('submit', e => { e.preventDefault(); KEY = $('#key').value.trim(); if (KEY) laden(); });
+$('#reload').addEventListener('click', laden);
+if (KEY) laden();
+}
+</script>
+</body>
+</html>

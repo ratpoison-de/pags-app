@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt-Werkstatt</title>
+<meta name="claude:search" content="Interaktiver 45-Minuten-Workshop für Lehrkräfte zum guten Prompting mit Claude, passend zum Leitfaden „Claude im Schulalltag“, mit eigenem Zugang, automatischem Speichern und Weiterarbeiten an jedem Gerät. Sechs Stationen: Warm-up, die sieben Prompt-Bausteine, Prompt-Doktor, ein Prompt-Baukasten mit Qualitätsanzeige, eine Datenschutz-Ampel und ein Transfer-Plan. Mit Lernpfaden für Einsteiger und Erfahrene, Moderationsplan und Stationstimer. Warmes Design in Creme, Koralle, Petrol und Flieder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Lora:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly hands-on workshop for colleagues
+   IDEA a workbench with stations – like a printed workshop card set
+   PICTURE the live prompt builder with a seven-segment quality meter
+   COLOUR cream ground, coral lead, petrol support, lilac and sun accents (from the Leitfaden)
+   TYPE DM Sans throughout, Lora italic for small asides
+   LAYOUT station rail on top, one station at a time; builder inputs left, live prompt right; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1c2233);--card:light-dark(#ffffff,#262e44);--ink:light-dark(#2b3a55,#f2ede4);--mut:light-dark(#5f6b84,#b6bdcc);--line:light-dark(#efe3cf,#36405a);--co:#ff7a59;--te:#1c9a8f;--li:#8e7cf0;--su:#f2b01e;--sky:#4a9fe0;--soft:light-dark(#fff0ea,#3a2e33);--tsoft:light-dark(#e8f6f4,#203a3b);--lsoft:light-dark(#eef0ff,#2c2d4a);--ssoft:light-dark(#fff3dc,#3a3424);--note:light-dark(#fffbe8,#2f2f2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.aside{font-family:Lora,Georgia,serif;font-style:italic;color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px 16px}
+#gate.off{display:none}
+.gcard{width:min(520px,100%);background:var(--card);border-radius:26px;padding:28px 28px 24px;box-shadow:0 14px 40px rgb(43 58 85/.12);border-top:12px solid var(--co)}
+.gcard h1{font-size:clamp(32px,6vw,44px);font-weight:800;margin:4px 0 8px}
+.gcard p{margin:0 0 14px;color:var(--mut)}
+.tabs{display:flex;gap:6px;background:var(--bg);border-radius:30px;padding:4px;margin:14px 0 16px}
+.tabs button{flex:1;border:0;background:none;border-radius:24px;padding:10px;font-weight:700;cursor:pointer;min-height:44px}
+.tabs button.an{background:var(--ink);color:var(--bg)}
+#gErr{min-height:22px;color:var(--co);font-weight:700;margin:4px 0 10px}
+.gfine{font-size:14px;color:var(--mut);margin-top:16px;line-height:1.45}
+.linkbtn{background:none;border:0;color:var(--te);font-weight:700;cursor:pointer;padding:10px 0;text-decoration:underline;min-height:44px}
+#gBack h2{font-size:28px;font-weight:800;margin:6px 0 10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.facts div{background:var(--bg);border-radius:16px;padding:12px;text-align:center}
+.facts b{display:block;font-size:26px}
+.facts span{font-size:13px;color:var(--mut)}
+.who{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mut);margin-top:10px}
+.who b{color:var(--ink)}
+.who button{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;cursor:pointer;font-weight:700;min-height:36px}
+</style>
+<div id="gate">
+  <div class="gcard">
+    <div id="gLogin">
+      <div class="aside">Workshop zum Leitfaden „Claude im Schulalltag“</div>
+      <h1>Prompt-Werkstatt</h1>
+      <p>Mit eigenem Zugang speichert die Werkstatt deinen Stand automatisch. Du kannst jederzeit aufhören und später – auch an einem anderen Gerät – genau dort weitermachen.</p>
+      <div class="tabs" role="tablist"><button id="tabLogin" class="an" type="button">Anmelden</button><button id="tabNeu" type="button">Neuer Zugang</button></div>
+      <form id="gForm" autocomplete="on">
+        <div class="fld"><label for="gUser">Benutzername <span>(3–30 Zeichen, frei wählbar)</span></label><input id="gUser" autocomplete="username" maxlength="30" required></div>
+        <div class="fld"><label for="gPin">Kennwort <span>(mindestens 4 Zeichen)</span></label><input id="gPin" type="password" autocomplete="current-password" maxlength="40" required></div>
+        <div id="gErr" aria-live="polite"></div>
+        <button class="btn" id="gGo" style="width:100%">Anmelden</button>
+      </form>
+      <button class="linkbtn" id="gGast" type="button">Ohne Anmeldung weiter (Stand nur auf diesem Gerät)</button>
+      <div class="gfine">Kein Klarname nötig. Das Kennwort wird nur verschlüsselt gespeichert, der Server steht in Frankfurt. Gespeichert werden dein Fortschritt und deine Eingaben in der Werkstatt; die Moderation sieht nur Benutzername und Fortschritt. Kennwort vergessen? Die Moderation kann es zurücksetzen.</div>
+    </div>
+    <div id="gBack" hidden>
+      <div class="aside">Schön, dass du wieder da bist</div>
+      <h2 id="gHello">Willkommen zurück</h2>
+      <div class="facts"><div><b id="fSt">1</b><span>zuletzt bei Station</span></div><div><b id="fDone">0/6</b><span>Stationen erledigt</span></div><div><b id="fWhen">–</b><span>zuletzt aktiv</span></div></div>
+      <button class="btn" id="gWeiter" style="width:100%">Weiterarbeiten</button>
+      <button class="linkbtn" id="gNeu" type="button">Von vorn beginnen</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.top{padding:28px 0 18px}
+.top .row{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.top p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:4px}
+.seg button{border:0;background:none;padding:9px 16px;border-radius:24px;cursor:pointer;font-weight:700;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.timer{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:5px 6px 5px 16px}
+.timer b{font-variant-numeric:tabular-nums;font-size:20px;min-width:3.3em}
+.btn{border:0;border-radius:24px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px;background:var(--co);color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.te{background:var(--te)}
+.btn:focus-visible,.seg button:focus-visible,.st:focus-visible,.chip:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.st{position:relative;text-align:left;border:0;cursor:pointer;background:var(--card);border-radius:18px;padding:12px 14px 12px;border-top:8px solid var(--c);box-shadow:0 6px 16px rgb(43 58 85/.07);min-height:84px}
+.st small{display:block;color:var(--mut);font-size:13px}
+.st strong{display:block;font-size:15px;line-height:1.2;margin-top:2px}
+.st[aria-current=true]{background:var(--c);color:#fff}.st[aria-current=true] small{color:#fff}
+.st .ok{position:absolute;right:10px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--te);color:#fff;font-size:13px;display:none;place-items:center;font-weight:800}
+.st.done .ok{display:grid}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--co);width:0;transition:width .4s}
+@media(max-width:760px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<header class="top wrap">
+  <div class="row">
+    <div>
+      <div class="aside">Workshop zum Leitfaden „Claude im Schulalltag“ · 45 Minuten</div>
+      <h1>Prompt-Werkstatt</h1>
+      <p>In sechs Stationen vom knappen Satz zum Prompt, der beim ersten Mal sitzt. Wähle deinen Lernpfad – die Aufgaben passen sich an.</p>
+    </div>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="Lernpfad">
+        <button id="pE" aria-pressed="true">Einsteiger</button><button id="pF" aria-pressed="false">Erfahren</button>
+      </div>
+      <div class="timer" aria-live="polite"><span id="tLbl">Station 1</span><b id="tVal">5:00</b><button class="btn te" id="tBtn">Start</button></div>
+    </div>
+  </div>
+  <div class="who" id="who"><span>Angemeldet als <b id="whoName">–</b></span><span id="sv">Noch nichts gespeichert</span><button type="button" id="logout">Abmelden</button></div>
+  <nav class="rail" id="rail" aria-label="Stationen"></nav>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+</header>
+
+<style>
+main{padding:18px 0 40px}
+.stn{display:none}.stn.on{display:block}
+.head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:10px 0 18px}
+.head h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+.head .tag{background:var(--soft);color:var(--co);font-weight:800;border-radius:20px;padding:3px 12px;font-size:14px}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 18px}
+.card{background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:0 8px 22px rgb(43 58 85/.07)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--note);border-left:6px solid var(--su);border-radius:14px;padding:14px 16px;font-family:'DejaVu Sans Mono',ui-monospace,monospace;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb{margin-top:12px;border-radius:14px;padding:12px 16px;display:none}
+.fb.show{display:block}.fb.good{background:var(--tsoft)}.fb.bad{background:var(--soft)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.pick{display:block;width:100%;text-align:left;cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;margin:0}
+.pick[aria-pressed=true]{border-color:var(--co)}
+.pick.right{border-color:var(--te);background:var(--tsoft)}.pick.wrong{border-color:var(--co);background:var(--soft)}
+.pair{margin-bottom:22px}.pair h3{font-size:18px;margin:0 0 10px}
+</style>
+<main class="wrap" id="main">
+
+<!-- S1 -->
+<section class="stn" id="s1">
+  <div class="head"><span class="tag">Station 1 · 5 Min.</span><h2>Welcher Prompt gewinnt?</h2></div>
+  <p class="lead">Drei Paare, jeweils zwei Prompts für dieselbe Aufgabe. Tippe auf den, der beim ersten Versuch das bessere Material liefert.</p>
+  <div id="pairs"></div>
+</section>
+
+<!-- S2 -->
+<section class="stn" id="s2">
+  <div class="head"><span class="tag">Station 2 · 10 Min.</span><h2>Die sieben Bausteine</h2></div>
+  <p class="lead">Dieser Prompt aus dem Herbst 2026 lieferte auf Anhieb 9 Seiten Arbeitsblatt plus Lösung. Ordne jedem Satz seinen Baustein zu.</p>
+  <div class="grid2">
+    <div class="card"><div id="anat"></div><button class="btn" id="chkAnat" style="margin-top:14px">Prüfen</button><div class="fb" id="fbAnat"></div></div>
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:10px">Die Bausteine</h3>
+      <ol id="bsList" style="margin:0;padding-left:22px;line-height:1.7"></ol>
+      <p class="aside" style="margin:14px 0 0">Merksatz: Fast jede Nachbesserung geht auf einen fehlenden Baustein im ersten Prompt zurück.</p>
+      <div id="s2extra"></div>
+    </div>
+  </div>
+</section>
+
+<!-- S3 -->
+<section class="stn" id="s3">
+  <div class="head"><span class="tag">Station 3 · 8 Min.</span><h2>Prompt-Doktor</h2></div>
+  <p class="lead">Diese Prompts sind schwach. Kreuze an, welche Bausteine fehlen, und vergleiche dann mit der verbesserten Fassung. Am besten zu zweit.</p>
+  <div class="grid2" id="doc"></div>
+</section>
+
+<style>
+.wb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:860px){.wb{grid-template-columns:minmax(0,1fr)}}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-weight:700;margin-bottom:5px}
+.fld label span{color:var(--mut);font-weight:500}
+.fld input,.fld select,.fld textarea{width:100%;font-size:16px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:7px 13px;cursor:pointer;min-height:38px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--te);border-color:var(--te);color:#fff}
+.out{position:sticky;top:12px}
+.meter{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0 6px}
+.meter i{height:14px;border-radius:7px;background:var(--line);transition:background .25s}
+.meter i.on{background:var(--c)}
+.mlbl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;font-size:12px;color:var(--mut);text-align:center;line-height:1.2}
+.score{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+</style>
+<!-- S4 -->
+<section class="stn" id="s4">
+  <div class="head"><span class="tag">Station 4 · 12 Min.</span><h2>Prompt-Baukasten</h2></div>
+  <p class="lead">Baue einen Prompt für deine nächste Stunde. Die Anzeige rechts zeigt, welche Bausteine schon drin sind. Starte mit einer Vorlage oder von vorn – und kopiere das Ergebnis direkt in Claude.</p>
+  <div class="presets" id="presets"></div>
+  <div class="wb">
+    <form class="card" id="form" autocomplete="off">
+      <div class="grid2" style="gap:12px">
+        <div class="fld"><label for="fFach">Fach</label><input id="fFach"></div>
+        <div class="fld"><label for="fKl">Klasse</label><input id="fKl"></div>
+      </div>
+      <div class="fld"><label for="fNiv">Niveau</label><select id="fNiv"><option value="">– bitte wählen –</option><option>M-Niveau (einheitlich)</option><option>G-, M- und E-Niveau differenziert</option><option>Grundschule, altersgerecht</option><option>Realschulniveau, Prüfungsklasse</option></select></div>
+      <div class="fld"><label for="fThema">Thema</label><input id="fThema"></div>
+      <div class="fld"><label>Produkt <span>(mehrere möglich)</span></label><div class="chips" id="cProd"></div></div>
+      <div class="fld"><label for="fGrund">Grundlage <span>(was du anhängst)</span></label><input id="fGrund"></div>
+      <div class="fld"><label for="fUmf">Umfang und Zeit</label><input id="fUmf"></div>
+      <div class="fld"><label>Aufgabenformate</label><div class="chips" id="cForm"></div></div>
+      <div class="fld"><label for="fAus">Format und Design</label><input id="fAus"></div>
+      <div class="fld"><label>Prüfauftrag</label><div class="chips" id="cPruef"></div></div>
+      <button type="button" class="btn ghost" id="reset">Alles leeren</button>
+    </form>
+    <div class="card out">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><div class="score" id="score">0 / 7</div><div style="color:var(--mut)">Bausteine erfüllt</div></div>
+        <button class="btn" id="copy">Prompt kopieren</button>
+      </div>
+      <div class="meter" id="meter"></div><div class="mlbl" id="mlbl"></div>
+      <div class="fb good" id="tip" style="display:block;margin:12px 0"></div>
+      <div class="note" id="prompt" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- S5 -->
+<section class="stn" id="s5">
+  <div class="head"><span class="tag">Station 5 · 5 Min.</span><h2>Darf das rein? Die Datenschutz-Ampel</h2></div>
+  <p class="lead">Für ein privates KI-Konto gilt: Grün ist unbedenklich, Gelb nur anonymisiert, Rot gehört nicht hinein. Ordne jede Karte zu.</p>
+  <div class="grid3" id="amp"></div>
+  <div class="card" style="margin-top:18px"><div id="ampRes">Noch keine Karte zugeordnet.</div></div>
+</section>
+
+<!-- S6 -->
+<section class="stn" id="s6">
+  <div class="head"><span class="tag">Station 6 · 5 Min.</span><h2>Mein nächster Prompt</h2></div>
+  <p class="lead">Plane, was du in der kommenden Woche ausprobierst. Unten steht dein persönlicher Spickzettel zum Kopieren.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="fld"><label for="tVor">Welche Vorlage aus Kapitel 8 probierst du aus?</label><select id="tVor"></select></div>
+      <div class="fld"><label for="tWann">Wann und für welche Klasse?</label><input id="tWann"></div>
+      <div class="fld"><label for="tZiel">Was soll am Ende herauskommen?</label><textarea id="tZiel" rows="3"></textarea></div>
+      <div class="fld"><label>Einstieg in drei Wochen</label>
+        <div class="chips" id="cWeek"></div></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:20px;margin-bottom:10px">Dein Spickzettel</h3>
+      <div class="note" id="spick"></div>
+      <button class="btn" id="copy2" style="margin-top:12px">Spickzettel kopieren</button>
+      <p class="aside" style="margin:12px 0 0">Mehr Zeit für das, was zählt: deine Klasse.</p>
+    </div>
+  </div>
+</section>
+
+<div class="nav"><button class="btn ghost" id="prev">← Zurück</button><button class="btn" id="next">Weiter →</button></div>
+</main>
+
+<style>
+footer{padding:10px 0 40px}
+details.mod{background:var(--card);border-radius:22px;padding:16px 22px;box-shadow:0 8px 22px rgb(43 58 85/.07)}
+details.mod summary{cursor:pointer;font-weight:800;font-size:18px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:700}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.small{color:var(--mut);font-size:14px}
+</style>
+<footer class="wrap">
+  <details class="mod">
+    <summary>Für Moderierende: Ablaufplan und Material</summary>
+    <div class="tw"><table>
+      <thead><tr><th>Zeit</th><th>Station</th><th>Was passiert</th><th>Sozialform</th></tr></thead>
+      <tbody>
+        <tr><td>0–5</td><td>1 Warm-up</td><td>Paare am Beamer gemeinsam abstimmen, kurz begründen lassen</td><td>Plenum</td></tr>
+        <tr><td>5–15</td><td>2 Bausteine</td><td>Zuordnung allein, dann Vergleich; Erfahrene lösen die Zusatzaufgabe</td><td>Einzel, dann Partner</td></tr>
+        <tr><td>15–23</td><td>3 Prompt-Doktor</td><td>Diagnose zu zweit, Einsteiger zwei Fälle, Erfahrene alle vier</td><td>Partner</td></tr>
+        <tr><td>23–35</td><td>4 Baukasten</td><td>Eigenen Prompt für die nächste Stunde bauen, Ergebnis kopieren und in Claude testen</td><td>Einzel</td></tr>
+        <tr><td>35–40</td><td>5 Ampel</td><td>Karten zuordnen, strittige Fälle im Plenum klären</td><td>Partner, Plenum</td></tr>
+        <tr><td>40–45</td><td>6 Transfer</td><td>Plan für die nächste Woche, Spickzettel kopieren, Blitzlicht</td><td>Einzel, Plenum</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">Material: Beamer mit dieser Seite, Dienstgeräte oder iPads mit Zugang zu Claude für Station 4, der Leitfaden „Claude im Schulalltag“ (Kapitel 3, 8, 9 und 11). Mit eigenem Zugang werden Fortschritt und Eingaben automatisch gespeichert (Supabase, Frankfurt) und lassen sich an jedem Gerät fortsetzen. Die Übersicht über alle Zugänge steht unter <a href="moderation.html">moderation.html</a> (Hauptschlüssel). Der Prompt aus Station 2 und die Vorlagen stammen aus dem Leitfaden, die übrigen Beispiele sind Übungsfälle.</p>
+  </details>
+  <p class="small" style="margin-top:16px">Workshop zum Leitfaden „Claude im Schulalltag“ · Pater-Alois-Grimm-Schule Külsheim · Erstellung: Thorsten von Plotho-Kettner · Dezember 2026</p>
+</footer>
+
+<script src="../config.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BS = [['Kontext','#4a9fe0'],['Produkt','#1c9a8f'],['Grundlage','#8e7cf0'],['Umfang','#16a085'],['Formate & Niveau','#ff7a59'],['Ausgabe','#f2b01e'],['Prüfauftrag','#2b3a55']];
+const ST = [['Warm-up',5,'#ff7a59'],['Bausteine',10,'#1c9a8f'],['Prompt-Doktor',8,'#8e7cf0'],['Baukasten',12,'#f2b01e'],['Ampel',5,'#4a9fe0'],['Transfer',5,'#ff7a59']];
+const CFG = window.PAGS_CONFIG || {};
+const fresh = () => ({cur:0, path:'E', done:[], w:{}, t:{amp:{}}});
+let S = fresh();
+const NET = {s:null, dirty:false, timer:null, booted:false};
+const lsKey = () => 'werkstatt_' + (NET.s && !NET.s.gast ? NET.s.benutzer.toLowerCase() : 'gast');
+async function rpc(fn, body, keepalive) {
+  const r = await fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, {method:'POST', keepalive:!!keepalive, headers:{'Content-Type':'application/json', apikey:CFG.supabaseAnonKey, Authorization:'Bearer ' + CFG.supabaseAnonKey}, body:JSON.stringify(body || {})});
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) {} throw new Error(m || ('Fehler ' + r.status)); }
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+const uhr = () => new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+const status = t => { const el = document.getElementById('sv'); if (el) el.textContent = t; };
+function payload() { return {state:S, ts:S.ts || Date.now(), fortschritt:{erledigt:S.done.length, stationen:6, aktuell:S.cur + 1, pfad:S.path === 'F' ? 'Erfahren' : 'Einsteiger', zuletzt:new Date().toISOString()}}; }
+const save = () => {
+  if (!NET.booted) return;
+  S.ts = Date.now();
+  try { localStorage.setItem(lsKey(), JSON.stringify(payload())); } catch (e) {}
+  if (NET.s && !NET.s.gast) { NET.dirty = true; clearTimeout(NET.timer); NET.timer = setTimeout(() => sync(), 1500); status('Wird gespeichert …'); }
+  else status('Nur auf diesem Gerät gespeichert');
+};
+async function sync(keep) {
+  if (!NET.dirty || !NET.s || NET.s.gast) return;
+  NET.dirty = false;
+  try {
+    const r = await rpc('werkstatt_speichern', {p_id:NET.s.id, p_pin:NET.s.pin, p_data:payload()}, keep);
+    if (r && r.ok) status('Gespeichert ✓ ' + uhr()); else { NET.dirty = true; status(r && r.grund === 'gesperrt' ? 'Zugang kurz gesperrt' : 'Nicht gespeichert – bitte neu anmelden'); }
+  } catch (e) { NET.dirty = true; status('Offline – wird nachgeholt'); }
+}
+setInterval(() => sync(), 30000);
+addEventListener('pagehide', () => sync(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) sync(true); });
+const markDone = i => { if (!S.done.includes(i)) { S.done.push(i); save(); rail(); } };
+
+/* ---------- Rail & navigation ---------- */
+function rail() {
+  $('#rail').innerHTML = ST.map((s, i) => `<button class="st${S.done.includes(i) ? ' done' : ''}" style="--c:${s[2]}" data-i="${i}" ${S.cur === i ? 'aria-current="true"' : ''}><span class="ok">✓</span><small>Station ${i+1} · ${s[1]} Min.</small><strong>${s[0]}</strong></button>`).join('');
+  $('#prog').style.width = (S.done.length / ST.length * 100) + '%';
+}
+function go(i) {
+  S.cur = Math.max(0, Math.min(ST.length - 1, i)); save();
+  document.querySelectorAll('.stn').forEach((el, k) => el.classList.toggle('on', k === S.cur));
+  $('#prev').style.visibility = S.cur ? 'visible' : 'hidden';
+  $('#next').textContent = S.cur === ST.length - 1 ? 'Workshop abschließen ✓' : 'Weiter →';
+  resetTimer(); rail();
+}
+$('#rail').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) go(+b.dataset.i); });
+$('#prev').addEventListener('click', () => go(S.cur - 1));
+$('#next').addEventListener('click', () => { markDone(S.cur); if (S.cur < ST.length - 1) { go(S.cur + 1); window.scrollTo({top: 0, behavior: 'smooth'}); } });
+
+/* ---------- Path ---------- */
+function setPath(p) { S.path = p; save(); $('#pE').setAttribute('aria-pressed', p === 'E'); $('#pF').setAttribute('aria-pressed', p === 'F'); renderDoc(); renderS2extra(); }
+$('#pE').addEventListener('click', () => setPath('E'));
+$('#pF').addEventListener('click', () => setPath('F'));
+
+/* ---------- Timer ---------- */
+let left = 300, tick = null;
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function resetTimer() { clearInterval(tick); tick = null; left = ST[S.cur][1] * 60; $('#tVal').textContent = fmt(left); $('#tLbl').textContent = 'Station ' + (S.cur + 1); $('#tBtn').textContent = 'Start'; }
+$('#tBtn').addEventListener('click', () => {
+  if (tick) { clearInterval(tick); tick = null; $('#tBtn').textContent = 'Weiter'; return; }
+  $('#tBtn').textContent = 'Pause';
+  tick = setInterval(() => { left = Math.max(0, left - 1); $('#tVal').textContent = left ? fmt(left) : 'Zeit!'; if (!left) { clearInterval(tick); tick = null; $('#tBtn').textContent = 'Start'; } }, 1000);
+});
+
+/* ---------- S1 Warm-up ---------- */
+const PAIRS = [
+  {q:'Arbeitsblatt für WBS', a:'Mach mir ein Arbeitsblatt zu Versicherungen für die 9.', b:'WBS, Klasse 9a, RS-Niveau. Erstelle zur angehängten Präsentation ein Arbeitsblatt als PDF mit Ankreuzaufgaben, Lückentext und Schreibauftrag, Schwierigkeit steigend, mindestens 30 Minuten. Dazu ein separates Lösungs-PDF.', ok:'b', why:'B nennt Kontext, Grundlage, Formate, Niveau, Umfang und Ausgabe. A lässt Claude raten – das kostet drei, vier Korrekturrunden.'},
+  {q:'Präsentation zum Arbeitsblatt', a:'Mache aus dem angehängten Arbeitsblatt eine PPTX. Pro Aufgabe eine Folie, Lösungen Schritt für Schritt per Klick auf derselben Folie, Lückennummern wie im Arbeitsblatt, Notizen mit Klickzahl.', b:'Mach daraus eine Präsentation mit den Lösungen.', ok:'a', why:'Die Klick-Lösung an Ort und Stelle war die häufigste Nachforderung des Jahres. Wer sie gleich verlangt, spart eine Runde.'},
+  {q:'Klassenarbeit', a:'Erstelle eine Klassenarbeit, 45 Minuten, Realschulniveau, ohne Aufgaben aus der Probearbeit. Schüler-PDF ohne Notenschlüssel, separater Erwartungshorizont mit Teilpunkten.', b:'Erstelle eine schwierige Klassenarbeit mit Lösung.', ok:'a', why:'A trennt Schüler- und Lehrerversion und verhindert Überschneidungen. „Schwierig“ allein sagt Claude nichts über das Niveau.'}];
+function renderPairs() {
+  $('#pairs').innerHTML = PAIRS.map((p, i) => `<div class="pair"><h3>${i+1}. ${esc(p.q)}</h3><div class="grid2">${['a','b'].map(k => `<button class="pick" data-p="${i}" data-k="${k}"><b>Prompt ${k.toUpperCase()}</b><br>${esc(p[k])}</button>`).join('')}</div><div class="fb" id="fb1_${i}"></div></div>`).join('');
+}
+$('#pairs').addEventListener('click', e => {
+  const b = e.target.closest('.pick'); if (!b) return;
+  const p = PAIRS[+b.dataset.p], right = b.dataset.k === p.ok;
+  b.parentElement.querySelectorAll('.pick').forEach(x => { x.classList.remove('right','wrong'); if (x.dataset.k === p.ok) x.classList.add('right'); });
+  if (!right) b.classList.add('wrong');
+  const fb = $('#fb1_' + b.dataset.p); fb.className = 'fb show ' + (right ? 'good' : 'bad');
+  fb.innerHTML = (right ? '<b>Genau.</b> ' : '<b>Knapp daneben.</b> ') + esc(p.why);
+  if (document.querySelectorAll('#pairs .pick.right').length === PAIRS.length) markDone(0);
+});
+
+/* ---------- S2 Anatomie ---------- */
+const ANAT = [['Du bist Lehrer im Fach WBS der 9a an der PAGS Külsheim, einer GMS; die Klasse wird auf RS-Niveau unterrichtet.',0],['Erstelle ein Arbeitsblatt im Format PDF …',1],['… zur Präsentation, die ich dir hochlade.',2],['Sowohl Ankreuzaufgaben wie auch Lückentexte, freie Schreibaufträge – sei kreativ. Die Schwierigkeit steigt an.',4],['Aufgaben für mindestens 30 Minuten Arbeitsphase.',3],['Dazu ein separates PDF mit Lösungen.',5],['Markiere, was du angenommen oder ergänzt hast.',6]];
+$('#bsList').innerHTML = BS.map(b => `<li><b style="color:${b[1]}">${b[0]}</b></li>`).join('');
+$('#anat').innerHTML = ANAT.map((a, i) => `<div class="fld"><label for="an${i}" style="font-weight:500">„${esc(a[0])}“</label><select id="an${i}"><option value="">Baustein wählen …</option>${BS.map((b, k) => `<option value="${k}">${b[0]}</option>`).join('')}</select></div>`).join('');
+$('#chkAnat').addEventListener('click', () => {
+  let n = 0;
+  ANAT.forEach((a, i) => { const s = $('#an' + i); const ok = +s.value === a[1] && s.value !== ''; n += ok; s.style.borderColor = s.value === '' ? '' : ok ? 'var(--te)' : 'var(--co)'; });
+  const fb = $('#fbAnat'); fb.className = 'fb show ' + (n === 7 ? 'good' : 'bad');
+  fb.innerHTML = n === 7 ? '<b>7 von 7 – perfekt.</b> Genau diese Struktur steckt in Vorlage 1 des Leitfadens.' : `<b>${n} von 7 richtig.</b> Rot markierte Sätze noch einmal ansehen. Tipp: „30 Minuten“ ist Umfang, „steigt an“ gehört zu Formaten und Niveau.`;
+  if (n === 7) markDone(1);
+});
+function renderS2extra() {
+  $('#s2extra').innerHTML = S.path === 'F' ? `<div style="margin-top:18px"><h3 style="font-size:18px;margin-bottom:8px">Zusatz für Erfahrene</h3><div class="note">Erstelle eine Klassenarbeit zu Bevölkerungsdiagrammen für die 9a, 45 Minuten, mit Erwartungshorizont.</div><p style="margin:10px 0 6px">Welche zwei Bausteine würden hier am meisten Nachbesserung sparen?</p><details><summary style="cursor:pointer;font-weight:700">Auflösung</summary><p style="margin:8px 0 0">Grundlage (z. B. „zum angehängten Lernheft, ohne Aufgaben aus der Probearbeit“) und Prüfauftrag/Ausgabe („Schüler-PDF ohne Notenschlüssel, Notenschlüssel als Vorschlag markieren“). Niveau fehlt ebenfalls.</p></details></div>` : '';
+}
+
+/* ---------- S3 Doktor ---------- */
+const DOC = [
+  {p:'Erstelle mir ein Arbeitsblatt zum Gewissen.', miss:[0,2,3,4,5], fix:'Religion, Klasse 9 (RS-Niveau). Erstelle zum Thema „Das Gewissen – Kompass des Lebens“ ein Arbeitsblatt als PDF für 40 Minuten, auf Grundlage der angehängten Buchseite. Formate: Zuordnung, Fallbeispiel, Schreibauftrag, Schwierigkeit steigend. Lösung separat. Markiere Annahmen.'},
+  {p:'Schreib einen Elternbrief wegen dem Wandertag.', miss:[0,3,5,6], fix:'Elternbrief als PDF, eine Seite, Klasse 9a: Wandertag am [DATUM], Treffpunkt, Kosten, Mitbringen, Rückmeldung bis [DATUM]. Freundlich, einfache Sprache. Absender mit Schul-E-Mail. Abschnitt zum Abtrennen. Keine Emojis.'},
+  {p:'Baue ein Lernspiel für Deutsch.', miss:[0,1,2,3,4,6], fix:'Baue ein Browser-Lernspiel als HTML-Datei für Deutsch, Klasse 9, zu Stilmitteln auf Grundlage des angehängten Arbeitsblatts. Stil: Retro-Adventure, mind. 45 Minuten, Speichern plus Speicher-Code, Urkunde am Ende. Spiele es als Schüler komplett durch, bevor du es mir gibst.'},
+  {p:'Aktualisiere den Stoffverteilungsplan.', miss:[0,2,3,5], fix:'Aktualisiere den angehängten Stoffverteilungsplan für Geographie, Klasse 9a, Schuljahr 2027/28, 1 Wochenstunde. Reihenfolge: … Ferien in BW recherchieren, alle Daten neu berechnen, bewegliche Ferientage als offen markieren. Layout wie im Original, als Word und PDF.'}];
+function renderDoc() {
+  const list = S.path === 'F' ? DOC : DOC.slice(0, 2);
+  $('#doc').innerHTML = list.map((d, i) => `<div class="card"><div class="note">${esc(d.p)}</div><p style="margin:12px 0 8px;font-weight:700">Was fehlt?</p><div class="chips">${BS.map((b, k) => `<button class="chip" data-d="${i}" data-k="${k}" aria-pressed="false">${b[0]}</button>`).join('')}</div><button class="btn" data-chk="${i}" style="margin-top:12px">Diagnose prüfen</button><div class="fb" id="fbD${i}"></div></div>`).join('');
+}
+$('#doc').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (c) { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); return; }
+  const b = e.target.closest('[data-chk]'); if (!b) return;
+  const i = +b.dataset.chk, d = DOC[i];
+  const sel = [...document.querySelectorAll(`.chip[data-d="${i}"][aria-pressed=true]`)].map(x => +x.dataset.k);
+  const hit = d.miss.filter(k => sel.includes(k)).length, extra = sel.filter(k => !d.miss.includes(k)).length;
+  const fb = $('#fbD' + i); fb.className = 'fb show ' + (hit === d.miss.length && !extra ? 'good' : 'bad');
+  fb.innerHTML = `<b>${hit} von ${d.miss.length} fehlenden Bausteinen erkannt${extra ? ', ' + extra + ' zu viel' : ''}.</b> Es fehlen: ${d.miss.map(k => BS[k][0]).join(', ')}.<div class="note" style="margin-top:10px">${esc(d.fix)}</div>`;
+  if (document.querySelectorAll('#doc .fb.show').length >= (S.path === 'F' ? 4 : 2)) markDone(2);
+});
+
+/* ---------- S4 Baukasten ---------- */
+const PROD = ['Arbeitsblatt (PDF)', 'Lösung als separates PDF', 'Präsentation mit Klick-Lösungen', 'Lernheft', 'Klassenarbeit + Erwartungshorizont', 'Elternbrief', 'Lernspiel (HTML)', 'Stoffverteilungsplan'];
+const FORM = ['Multiple Choice', 'Lückentext mit Wortspeicher', 'Zuordnung', 'Richtig/Falsch mit Korrektur', 'kreatives Format (Rätsel, Chat)', 'Schreibauftrag', 'Schwierigkeit steigend', 'Kern- und ★-Aufgaben'];
+const PRUEF = ['Markiere Annahmen und Ergänzungen.', 'Nenne Quellen mit Datum.', 'Keine Überschneidung mit der Probearbeit.', 'Schülerversion ohne Notenschlüssel.', 'Teste es komplett durch.', 'Frag nach, wenn etwas unklar ist.'];
+const PRE = {
+  'Stunden-Paket': {fFach:'Geographie', fKl:'9a', fNiv:'M-Niveau (einheitlich)', fThema:'Bevölkerungsdiagramme', fGrund:'TERRA 9/10, S. 12–15 (Fotos anbei)', fUmf:'45-Minuten-Stunde, Arbeitszeit mind. 30 Min.', fAus:'im Design der angehängten Vorlage, Fußzeile mit Klasse und Fach', cProd:[0,1,2], cForm:[0,1,2,4,5,6,7], cPruef:[0]},
+  'Klassenarbeit': {fFach:'WBS', fKl:'9a', fNiv:'Realschulniveau, Prüfungsklasse', fThema:'Versicherungen', fGrund:'das angehängte Lernheft', fUmf:'45 Minuten, 40 Punkte, Taschenrechner erlaubt', fAus:'PDF, korrekturfreundlicher Kopf mit Punktefeld', cProd:[4], cForm:[0,1,5,6], cPruef:[2,3]},
+  'Elternbrief': {fFach:'Klassenleitung', fKl:'9a', fNiv:'', fThema:'Wandertag', fGrund:'Termin, Treffpunkt und Kosten aus meiner Notiz unten', fUmf:'eine Seite, Rückmeldung bis Freitag', fAus:'PDF, einfache Sprache, Abschnitt zum Abtrennen, keine Emojis', cProd:[5], cForm:[], cPruef:[0]},
+  'Lernspiel': {fFach:'Religion', fKl:'9', fNiv:'M-Niveau (einheitlich)', fThema:'Leben im Kloster', fGrund:'die angehängten Arbeitsblätter der Reihe', fUmf:'Spieldauer 45 Minuten', fAus:'eine HTML-Datei, läuft auf dem iPad, Speicher-Code, Urkunde am Ende', cProd:[6], cForm:[4,6], cPruef:[4]}};
+const chips = (id, arr) => { $(id).innerHTML = arr.map((t, k) => `<button type="button" class="chip" data-k="${k}" aria-pressed="false">${esc(t)}</button>`).join(''); };
+chips('#cProd', PROD); chips('#cForm', FORM); chips('#cPruef', PRUEF);
+$('#presets').innerHTML = '<span style="align-self:center;font-weight:700">Vorlage laden:</span>' + Object.keys(PRE).map(k => `<button class="btn ghost" data-pre="${k}">${k}</button>`).join('');
+$('#meter').innerHTML = BS.map(b => `<i style="--c:${b[1]}"></i>`).join('');
+$('#mlbl').innerHTML = BS.map(b => `<span>${b[0]}</span>`).join('');
+const F = ['fFach','fKl','fNiv','fThema','fGrund','fUmf','fAus'], C = ['cProd','cForm','cPruef'];
+function readW() { const w = {}; F.forEach(f => w[f] = $('#' + f).value.trim().replace(/[.\s]+$/, '')); C.forEach(c => w[c] = [...document.querySelectorAll(`#${c} .chip[aria-pressed=true]`)].map(x => +x.dataset.k)); return w; }
+function writeW(w) { F.forEach(f => $('#' + f).value = w[f] || ''); C.forEach(c => document.querySelectorAll(`#${c} .chip`).forEach(x => x.setAttribute('aria-pressed', (w[c] || []).includes(+x.dataset.k)))); build(); }
+function build() {
+  const w = readW(); S.w = w; save();
+  const has = [!!(w.fFach && w.fKl && (w.fNiv || w.fFach === 'Klassenleitung')), w.cProd.length > 0, !!w.fGrund, !!w.fUmf, w.cForm.length > 0 || (w.cProd.length && !w.cProd.some(k => [0,3,4,6].includes(k))), !!w.fAus, w.cPruef.length > 0];
+  const n = has.filter(Boolean).length;
+  document.querySelectorAll('#meter i').forEach((el, k) => el.classList.toggle('on', has[k]));
+  $('#score').textContent = n + ' / 7';
+  const miss = BS.filter((b, k) => !has[k]).map(b => b[0]);
+  $('#tip').innerHTML = n === 7 ? '<b>Alle sieben Bausteine sind drin.</b> Kopieren, in Claude einfügen, Ergebnis mit der Zwei-Minuten-Kontrolle prüfen.' : `<b>Noch offen:</b> ${miss.join(', ')}.`;
+  const L = [];
+  if (w.fFach || w.fKl) L.push(`Kontext: ${w.fFach || '[FACH]'}, Klasse ${w.fKl || '[KLASSE]'}${w.fNiv ? ', ' + w.fNiv : ''}, Pater-Alois-Grimm-Schule Külsheim (Gemeinschaftsschule, Bildungsplan BW 2016).`);
+  L.push(`Erstelle zum Thema „${w.fThema || '[THEMA]'}“: ${w.cProd.length ? w.cProd.map(k => PROD[k]).join(', ') : '[PRODUKT]'}.`);
+  if (w.fGrund) L.push(`Grundlage: ${w.fGrund}.`);
+  if (w.fUmf) L.push(`Umfang und Zeit: ${w.fUmf}.`);
+  if (w.cForm.length) L.push(`Aufgabenformate: ${w.cForm.map(k => FORM[k]).join(', ')}.`);
+  if (w.fAus) L.push(`Format und Design: ${w.fAus}.`);
+  if (w.cPruef.length) L.push(w.cPruef.map(k => PRUEF[k]).join(' '));
+  $('#prompt').textContent = L.join('\n');
+  if (n >= 6 && userEdit) markDone(3);
+}
+let userEdit = false;
+$('#form').addEventListener('input', () => { userEdit = true; build(); });
+$('#form').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { userEdit = true; c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); build(); } });
+$('#presets').addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (b) writeW(PRE[b.dataset.pre]); });
+$('#reset').addEventListener('click', () => writeW({}));
+const copy = (txt, btn) => { const old = btn.textContent; navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'Kopiert ✓'; }, () => { btn.textContent = 'Bitte markieren und kopieren'; }).finally(() => setTimeout(() => btn.textContent = old, 1800)); };
+$('#copy').addEventListener('click', e => copy($('#prompt').textContent, e.currentTarget));
+
+/* ---------- S5 Ampel ---------- */
+const AMP = [['Foto einer Schulbuchseite zur Unterrichtsvorbereitung','g'],['Eigene PowerPoint-Präsentation ohne Namen','g'],['Klassenliste mit Namen und Halbjahresnoten','r'],['Eltern-E-Mail, in der der Name durch „Schüler A“ ersetzt ist','y'],['Fall für ein Elterngespräch, ohne Namen und erkennbare Details','y'],['Foto einer korrigierten Klassenarbeit mit Namen','r'],['Stoffverteilungsplan des Fachs','g'],['Entwurf von Zeugnisbemerkungen zu echten Schülern','r'],['Gutachten mit Diagnose eines Kindes','r']];
+const AL = {g:['Grün','#3aa76d'], y:['Gelb','#e0a800'], r:['Rot','#e5533d']};
+function renderAmp() {
+  S.t.amp = S.t.amp || {};
+  $('#amp').innerHTML = AMP.map((a, i) => { const v = S.t.amp[i]; const ok = v && v === a[1];
+    return `<div class="card" style="border-top:8px solid ${v ? AL[v][1] : 'var(--line)'}"><p style="margin:0 0 12px;font-weight:700">${esc(a[0])}</p><div class="chips">${Object.entries(AL).map(([k, l]) => `<button class="chip" data-a="${i}" data-v="${k}" aria-pressed="${v === k}" style="${v === k ? 'background:' + l[1] + ';border-color:' + l[1] + ';color:#fff' : ''}">${l[0]}</button>`).join('')}</div>${v ? `<p style="margin:10px 0 0;font-size:14px">${ok ? '✓ Richtig.' : '✗ Eher ' + AL[a[1]][0] + '.'}</p>` : ''}</div>`; }).join('');
+  const n = Object.keys(S.t.amp).length, r = AMP.filter((a, i) => S.t.amp[i] === a[1]).length;
+  $('#ampRes').innerHTML = n ? `<b>${r} von ${AMP.length} richtig</b> (${n} zugeordnet). Faustregel: Im Zweifel rot behandeln und bei Schulleitung oder Datenschutzbeauftragten nachfragen.` : 'Noch keine Karte zugeordnet.';
+  if (n === AMP.length) markDone(4);
+}
+$('#amp').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; S.t.amp[c.dataset.a] = c.dataset.v; save(); renderAmp(); });
+
+/* ---------- S6 Transfer ---------- */
+const VOR = ['Stunden-Paket','Präsentation aus Arbeitsblatt','Lernheft','Klassenarbeit','Lernzettel und Lernkarten','Unterrichtseinheit','Stoffverteilungsplan','Textarbeit Deutsch','GK / WBS / Geo mit aktuellen Zahlen','Musterlösung','Lernspiel als Web-App','Dilemma-Diskussion','BK-Praxisaufgabe','Elternbrief','Elterngespräch','Antwort auf E-Mail'];
+$('#tVor').innerHTML = VOR.map((v, i) => `<option value="${i}">Vorlage ${i+1}: ${v}</option>`).join('');
+const WEEK = ['Woche 1: E-Mails und Elternbriefe', 'Woche 2: Stunden-Paket mit Vorlage 1', 'Woche 3: Lernheft oder Quiz'];
+chips('#cWeek', WEEK);
+function spick() {
+  const t = S.t; t.vor = $('#tVor').value; t.wann = $('#tWann').value; t.ziel = $('#tZiel').value;
+  t.week = [...document.querySelectorAll('#cWeek .chip[aria-pressed=true]')].map(x => +x.dataset.k); save();
+  $('#spick').textContent = [
+    'MEIN NÄCHSTER PROMPT', `Vorlage ${+t.vor + 1}: ${VOR[+t.vor]}`, t.wann ? 'Wann/Klasse: ' + t.wann : '', t.ziel ? 'Ziel: ' + t.ziel : '', '',
+    'DIE 7 BAUSTEINE', 'Kontext · Produkt · Grundlage · Umfang · Formate & Niveau · Ausgabe · Prüfauftrag', '',
+    'ZAUBERFORMELN', '„Sei kreativ.“ „Markiere Annahmen.“ „Lösungen per Klick auf derselben Folie.“', '„Schülerversion ohne Notenschlüssel.“ „Teste es komplett durch.“', '',
+    'NIEMALS', 'Schülernamen, Noten, Gutachten ins private Konto · ungeprüft kopieren · Apps ohne Test vor die Klasse',
+    t.week && t.week.length ? '\nMEIN EINSTIEG\n' + t.week.map(k => WEEK[k]).join('\n') : ''].filter((x, i, a) => x !== '' || a[i-1] !== '').join('\n');
+}
+['#tVor','#tWann','#tZiel'].forEach(s => $(s).addEventListener('input', spick));
+$('#cWeek').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); spick(); } });
+$('#copy2').addEventListener('click', e => { markDone(5); copy($('#spick').textContent, e.currentTarget); });
+
+/* ---------- Anmeldung & Start ---------- */
+function boot(state) {
+  S = Object.assign(fresh(), state || {}); S.t = Object.assign({amp:{}}, S.t || {});
+  NET.booted = false;
+  renderPairs(); renderAmp();
+  writeW(S.w && Object.keys(S.w).length ? S.w : PRE['Stunden-Paket']);
+  $('#tVor').value = S.t.vor || 0; $('#tWann').value = S.t.wann || ''; $('#tZiel').value = S.t.ziel || '';
+  document.querySelectorAll('#cWeek .chip').forEach(x => x.setAttribute('aria-pressed', (S.t.week || []).includes(+x.dataset.k)));
+  NET.booted = true;
+  spick(); setPath(S.path); go(S.cur);
+  $('#whoName').textContent = NET.s.gast ? 'Gast (nur dieses Gerät)' : NET.s.benutzer;
+  $('#gate').classList.add('off');
+}
+const GRUND = {eingabe:'Benutzername 3–30 Zeichen, Kennwort mindestens 4 Zeichen.', vergeben:'Dieser Benutzername ist schon vergeben. Wähle einen anderen.', unbekannt:'Diesen Benutzernamen gibt es nicht. Neu hier? Dann „Neuer Zugang“ wählen.', pin:'Das Kennwort stimmt nicht.', gesperrt:'Zu viele Fehlversuche. Bitte 10 Minuten warten.', voll:'Es sind keine weiteren Zugänge möglich.'};
+let NEU = false, PENDING = null;
+function setTab(neu) { NEU = neu; $('#tabLogin').classList.toggle('an', !neu); $('#tabNeu').classList.toggle('an', neu); $('#gGo').textContent = neu ? 'Zugang anlegen' : 'Anmelden'; $('#gPin').autocomplete = neu ? 'new-password' : 'current-password'; $('#gErr').textContent = ''; }
+$('#tabLogin').addEventListener('click', () => setTab(false));
+$('#tabNeu').addEventListener('click', () => setTab(true));
+const localFor = () => { try { return JSON.parse(localStorage.getItem(lsKey()) || 'null'); } catch (e) { return null; } };
+const newer = (a, b) => ((a && a.ts) || 0) >= ((b && b.ts) || 0) ? a : b;
+function welcome(d) {
+  const st = d && d.state;
+  if (!st || (!st.done?.length && !st.cur && !Object.keys(st.w || {}).length)) { boot(st); return; }
+  PENDING = st;
+  $('#gLogin').hidden = true; $('#gBack').hidden = false;
+  $('#gHello').textContent = 'Willkommen zurück' + (NET.s.gast ? '' : ', ' + NET.s.benutzer);
+  $('#fSt').textContent = (st.cur || 0) + 1; $('#fDone').textContent = (st.done || []).length + '/6';
+  const t = d.ts ? new Date(d.ts) : null;
+  $('#fWhen').textContent = t ? (t.toDateString() === new Date().toDateString() ? t.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) : t.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit'})) : '–';
+}
+$('#gWeiter').addEventListener('click', () => boot(PENDING));
+$('#gNeu').addEventListener('click', () => { boot(null); save(); });
+async function anmelden(user, pin, neu, still) {
+  const r = await rpc('werkstatt_anmelden', {p_benutzer:user, p_pin:pin, p_neu:neu});
+  if (!r || !r.ok) return r || {ok:false};
+  NET.s = {id:r.id, benutzer:r.benutzer, pin};
+  try { sessionStorage.setItem('werkstatt_session', JSON.stringify(NET.s)); } catch (e) {}
+  const server = r.data && r.data.state ? r.data : null, local = localFor();
+  const best = newer(server, local);
+  if (best && best === local && local && (!server || local.ts > server.ts)) NET.dirty = true;
+  if (still) boot(best && best.state); else welcome(best);
+  if (NET.dirty) sync();
+  return r;
+}
+$('#gForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const user = $('#gUser').value.trim(), pin = $('#gPin').value;
+  $('#gErr').textContent = 'Einen Moment …'; $('#gGo').disabled = true;
+  try { const r = await anmelden(user, pin, NEU); $('#gErr').textContent = r.ok ? '' : (GRUND[r.grund] || 'Anmeldung fehlgeschlagen.'); }
+  catch (e) { $('#gErr').textContent = 'Keine Verbindung zum Server. Prüfe das Internet – oder arbeite ohne Anmeldung weiter.'; }
+  finally { $('#gGo').disabled = false; }
+});
+$('#gGast').addEventListener('click', () => { NET.s = {gast:true, benutzer:'Gast'}; welcome(localFor()); });
+$('#logout').addEventListener('click', async () => { await sync(); try { sessionStorage.removeItem('werkstatt_session'); } catch (e) {} location.reload(); });
+renderDoc(); renderS2extra();
+(async () => {
+  let ss = null; try { ss = JSON.parse(sessionStorage.getItem('werkstatt_session') || 'null'); } catch (e) {}
+  if (ss && ss.benutzer && ss.pin) { try { const r = await anmelden(ss.benutzer, ss.pin, false, true); if (r.ok) return; } catch (e) {} }
+  $('#gUser').focus();
+})();
+}
+</script>
+</body>
+</html>
