@@ -1,6 +1,7 @@
 -- Kloster-Adventure „Die verlorene Regel“ (religion/kloster/) – Projekt pags-lernplaner, eingerichtet am 07.12.2026
 -- Schüler: frei gewählter Benutzername + Kennwort (nur als bcrypt-Hash), Klasse optional.
--- "data" = { auto:{ts,label,state}, slots:{1..3:{ts,label,state}}, fortschritt:{kapitel,seiten,punkte,max,spielzeit,uhr,fertig,ort,reflexion,zuletzt} }
+-- "data" = { auto:{ts,label,state}, slots:{1..3:{ts,label,state}}, fortschritt:{kapitel,seiten,punkte,max,spielzeit,uhr,fertig,ort,reflexion,werte,zuletzt},
+--            teil2: { gleiche Struktur für Teil 2 „Der Abt“ (religion/kloster/abt/), seit 10.12.2026 } }
 -- Tabelle per RLS komplett gesperrt; Zugriff nur über die Funktionen (Migration „kloster_adventure“).
 create table public.kloster_spieler (
   id uuid primary key default gen_random_uuid(),

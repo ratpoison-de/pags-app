@@ -100,6 +100,7 @@ function drawPerson(g, x, y, o, frame = 0, dir = 1, talking = false) {
     p.r(x - 8, y - 15, 3, 2, skin); p.r(x + 6, y - 15, 3, 2, skin);
     if (o.hood) p.r(x - 5, y - 28, 10, 3, robe2);
     if (o.kreuz) { p.r(x - 1, y - 25, 2, 6, PAL.gold); p.r(x - 2, y - 23, 4, 1, PAL.gold); }
+    if (o.stab) { p.r(x + 10, y - 44, 2, 44, PAL.gold2); p.r(x + 10, y - 46, 6, 2, PAL.gold); p.r(x + 15, y - 45, 2, 5, PAL.gold); p.r(x + 13, y - 41, 3, 2, PAL.gold); }
   }
   // Kopf
   const hx = x - 4, hy = y - 37;

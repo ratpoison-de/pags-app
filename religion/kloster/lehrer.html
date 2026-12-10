@@ -26,8 +26,8 @@ th{background:#efe4cc;position:sticky;top:0;cursor:pointer}
 </head>
 <body>
 <div class="wrap">
-  <h1>Die verlorene Regel – Lehrerübersicht</h1>
-  <div class="mute">Grafikadventure für die Lerngruppe 9 Religion · Pater-Alois-Grimm-Schule Külsheim · Entwickler: Thorsten von Plotho-Kettner · <a href="./">zum Spiel</a></div>
+  <h1>Kloster-Adventure – Lehrerübersicht (Teil 1 &amp; Teil 2)</h1>
+  <div class="mute">Grafikadventure für die Lerngruppe 9 Religion · Pater-Alois-Grimm-Schule Külsheim · Entwickler: Thorsten von Plotho-Kettner · <a href="./">Teil 1</a> · <a href="abt/">Teil 2</a></div>
 
   <div class="box noprint" id="loginBox">
     <form id="lf"><label>Lehrer-Hauptschlüssel (derselbe wie bei Elternumfrage, Graduierung &amp; Co.)<br>
@@ -46,9 +46,10 @@ th{background:#efe4cc;position:sticky;top:0;cursor:pointer}
       <button class="leise" onclick="print()">🖨 Drucken</button>
     </div>
     <div class="box" style="overflow:auto">
-      <table><thead><tr><th data-s="benutzer">Name</th><th data-s="klasse">Klasse</th><th data-s="kapitel">Kapitel</th><th data-s="seiten">Seiten</th><th data-s="pct">Punkte</th><th data-s="spielzeit">Spielzeit</th><th data-s="zuletzt">Zuletzt</th><th>Meinung (Schlussfrage)</th><th class="noprint"></th></tr></thead><tbody id="tb"></tbody></table>
+      <table><thead><tr><th data-s="benutzer">Name</th><th data-s="klasse">Klasse</th><th data-s="kapitel">Kapitel</th><th data-s="seiten">Seiten</th><th data-s="pct">Punkte</th><th data-s="spielzeit">Spielzeit</th><th data-s="zuletzt">Zuletzt</th><th>Meinung (Schlussfrage)</th><th data-s="t2pct">Teil 2 „Der Abt“</th><th class="noprint"></th></tr></thead><tbody id="tb"></tbody></table>
     </div>
-    <p class="mute">Kapitel: 1 Pforte · 2 Vigil & Laudes · 3 Arbeitszeit/Skriptorium · 4 Mittagessen · 5 Garten, Wirtschaftshof, Gästehaus · 6 Orden & Gelübde · 7 Vesper & Komplet (Abschlussprüfung). Punkte zählen nur beim ersten Versuch.</p>
+    <p class="mute">Teil 2 „Der Abt“: 1 Neuer Abt · 2 Rat der Brüder · 3 Lesen &amp; Arbeiten · 4 Der weise Arzt · 5 Gäste · 6 Kranke &amp; Novize · 7 Rechenschaft. Werte: 👥 Gemeinschaft, 🙏 Gebet, 💰 Kasse, 🏠 Gäste &amp; Ruf (0–100).</p>
+    <p class="mute">Teil 1, Kapitel: 1 Pforte · 2 Vigil & Laudes · 3 Arbeitszeit/Skriptorium · 4 Mittagessen · 5 Garten, Wirtschaftshof, Gästehaus · 6 Orden & Gelübde · 7 Vesper & Komplet (Abschlussprüfung). Punkte zählen nur beim ersten Versuch.</p>
   </div>
 </div>
 <script src="../../config.js"></script>
@@ -61,12 +62,14 @@ async function rpc(fn, body) {
   if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) { } throw new Error(m || r.status); }
   return r.json();
 }
+function teil2(d) { const f = (d && d.teil2 && d.teil2.fortschritt) || null; if (!f) return { t2: false, t2kapitel: 0, t2pct: -1 }; return { t2: true, t2kapitel: f.kapitel || 0, t2seiten: f.seiten || 0, t2punkte: f.punkte || 0, t2max: f.max || 0, t2pct: f.max ? Math.round(f.punkte / f.max * 100) : 0, t2fertig: !!f.fertig, t2zeit: f.spielzeit || 0, t2werte: f.werte || null, t2meinung: (f.reflexion && f.reflexion.reflexion) || '' }; }
+const WN = { gem: '👥', gebet: '🙏', kasse: '💰', gaeste: '🏠' };
 let KEY = sessionStorage.getItem('kloster_lehrer') || '', ROWS = [], SORT = 'klasse', DIR = 1;
 async function laden() {
   try {
     const data = await rpc('kloster_liste', { schluessel: KEY });
     sessionStorage.setItem('kloster_lehrer', KEY);
-    ROWS = data.map(r => { const f = (r.data && r.data.fortschritt) || {}; return { id: r.id, benutzer: r.benutzer, klasse: r.klasse || '–', kapitel: f.kapitel || 0, seiten: f.seiten || 0, punkte: f.punkte || 0, max: f.max || 0, pct: f.max ? Math.round(f.punkte / f.max * 100) : 0, spielzeit: f.spielzeit || 0, fertig: !!f.fertig, zuletzt: f.zuletzt || r.updated_at, reflexion: (f.reflexion && f.reflexion.reflexion) || '', ort: f.ort || '' }; });
+    ROWS = data.map(r => { const f = (r.data && r.data.fortschritt) || {}; return { id: r.id, benutzer: r.benutzer, klasse: r.klasse || '–', kapitel: f.kapitel || 0, seiten: f.seiten || 0, punkte: f.punkte || 0, max: f.max || 0, pct: f.max ? Math.round(f.punkte / f.max * 100) : 0, spielzeit: f.spielzeit || 0, fertig: !!f.fertig, zuletzt: f.zuletzt || r.updated_at, reflexion: (f.reflexion && f.reflexion.reflexion) || '', ort: f.ort || '', ...teil2(r.data) }; });
     $('loginBox').style.display = 'none'; $('inhalt').style.display = 'block';
     const kl = [...new Set(ROWS.map(r => r.klasse))].sort();
     const sel = $('filter'), cur = sel.value; sel.innerHTML = '<option value="">alle</option>' + kl.map(k => `<option ${k === cur ? 'selected' : ''}>${esc(k)}</option>`).join('');
@@ -77,14 +80,14 @@ function liste() { const f = $('filter').value; return ROWS.filter(r => !f || r.
 function zeichne() {
   const L = liste();
   const fertig = L.filter(r => r.fertig).length, avg = L.length ? Math.round(L.reduce((s, r) => s + r.pct, 0) / L.length) : 0;
-  $('kpi').innerHTML = `<div><b>${L.length}</b>Zugänge</div><div><b>${fertig}</b>durchgespielt</div><div><b>${avg} %</b>Ø Punkte</div><div><b>${L.length ? Math.round(L.reduce((s, r) => s + r.spielzeit, 0) / L.length) : 0} Min.</b>Ø Spielzeit</div>`;
-  $('tb').innerHTML = L.map(r => `<tr><td><b>${esc(r.benutzer)}</b><div class="mute">${esc(r.ort)}</div></td><td>${esc(r.klasse)}</td><td>${r.fertig ? '<span class="ok">✔ fertig</span>' : r.kapitel + ' / 7'}</td><td>${r.seiten} / 7</td><td>${r.punkte} / ${r.max} (${r.pct} %)<div class="bar"><i style="width:${r.pct}%"></i></div></td><td>${r.spielzeit} Min.</td><td>${r.zuletzt ? new Date(r.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–'}</td><td>${esc(r.reflexion)}</td><td class="noprint"><button class="leise" data-pin="${r.id}" title="Kennwort zurücksetzen">🔑</button> <button class="leise" data-del="${r.id}" title="Zugang löschen">🗑</button></td></tr>`).join('') || '<tr><td colspan="9">Noch keine Zugänge.</td></tr>';
+  $('kpi').innerHTML = `<div><b>${L.length}</b>Zugänge</div><div><b>${fertig}</b>Teil 1 durchgespielt</div><div><b>${L.filter(r => r.t2fertig).length}</b>Teil 2 durchgespielt</div><div><b>${avg} %</b>Ø Punkte</div><div><b>${L.length ? Math.round(L.reduce((s, r) => s + r.spielzeit, 0) / L.length) : 0} Min.</b>Ø Spielzeit</div>`;
+  $('tb').innerHTML = L.map(r => `<tr><td><b>${esc(r.benutzer)}</b><div class="mute">${esc(r.ort)}</div></td><td>${esc(r.klasse)}</td><td>${r.fertig ? '<span class="ok">✔ fertig</span>' : r.kapitel + ' / 7'}</td><td>${r.seiten} / 7</td><td>${r.punkte} / ${r.max} (${r.pct} %)<div class="bar"><i style="width:${r.pct}%"></i></div></td><td>${r.spielzeit} Min.</td><td>${r.zuletzt ? new Date(r.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–'}</td><td>${esc(r.reflexion)}</td><td>${r.t2 ? `${r.t2fertig ? '<span class="ok">✔ fertig</span>' : 'Kap. ' + r.t2kapitel + ' / 7'} · ${r.t2seiten}/7 Siegel<br>${r.t2punkte} / ${r.t2max} (${r.t2pct} %) · ${r.t2zeit} Min.<div class="bar"><i style="width:${r.t2pct}%"></i></div>${r.t2werte ? '<span class="mute">' + Object.entries(r.t2werte).map(([k, v]) => WN[k] + ' ' + v).join(' · ') + '</span>' : ''}${r.t2meinung ? '<div class="mute">„' + esc(r.t2meinung) + '“</div>' : ''}` : '<span class="mute">noch nicht begonnen</span>'}</td><td class="noprint"><button class="leise" data-pin="${r.id}" title="Kennwort zurücksetzen">🔑</button> <button class="leise" data-del="${r.id}" title="Zugang löschen">🗑</button></td></tr>`).join('') || '<tr><td colspan="10">Noch keine Zugänge.</td></tr>';
   document.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const r = ROWS.find(x => x.id === b.dataset.pin); const p = prompt(`Neues Kennwort für „${r.benutzer}“ (mind. 4 Zeichen):`); if (!p) return; const ok = await rpc('kloster_pin_neu', { schluessel: KEY, eintrag: r.id, neue_pin: p }); alert(ok ? 'Kennwort geändert.' : 'Kennwort zu kurz.'); });
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const r = ROWS.find(x => x.id === b.dataset.del); if (!confirm(`Zugang „${r.benutzer}“ mit allen Spielständen endgültig löschen?`)) return; await rpc('kloster_loeschen', { schluessel: KEY, eintrag: r.id }); laden(); });
 }
 document.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { const s = th.dataset.s; DIR = SORT === s ? -DIR : 1; SORT = s; zeichne(); });
 $('filter').onchange = zeichne; $('neu').onclick = laden;
-$('csv').onclick = () => { const rows = [['Name', 'Klasse', 'Kapitel', 'fertig', 'Seiten', 'Punkte', 'Max', 'Prozent', 'Spielzeit (Min.)', 'Zuletzt', 'Meinung']].concat(liste().map(r => [r.benutzer, r.klasse, r.kapitel, r.fertig ? 'ja' : 'nein', r.seiten, r.punkte, r.max, r.pct, r.spielzeit, r.zuletzt, r.reflexion])); const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Kloster-Adventure_Ergebnisse.csv'; a.click(); };
+$('csv').onclick = () => { const rows = [['Name', 'Klasse', 'Kapitel', 'fertig', 'Seiten', 'Punkte', 'Max', 'Prozent', 'Spielzeit (Min.)', 'Zuletzt', 'Meinung', 'T2 Kapitel', 'T2 fertig', 'T2 Siegel', 'T2 Punkte', 'T2 Max', 'T2 Prozent', 'T2 Spielzeit', 'T2 Werte', 'T2 Meinung']].concat(liste().map(r => [r.benutzer, r.klasse, r.kapitel, r.fertig ? 'ja' : 'nein', r.seiten, r.punkte, r.max, r.pct, r.spielzeit, r.zuletzt, r.reflexion, r.t2kapitel || '', r.t2 ? (r.t2fertig ? 'ja' : 'nein') : '', r.t2seiten ?? '', r.t2punkte ?? '', r.t2max ?? '', r.t2 ? r.t2pct : '', r.t2zeit ?? '', r.t2werte ? Object.entries(r.t2werte).map(([k, v]) => k + ' ' + v).join(', ') : '', r.t2meinung || ''])); const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Kloster-Adventure_Ergebnisse.csv'; a.click(); };
 $('lf').onsubmit = e => { e.preventDefault(); KEY = $('key').value; $('fehler').textContent = ''; laden(); };
 if (KEY) laden();
 </script>

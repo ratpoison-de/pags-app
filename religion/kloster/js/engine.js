@@ -73,6 +73,7 @@ function render() {
 }
 function playerLook() {
   const L = E.G.look || {};
+  if (STORY.playerLook) return STORY.playerLook(E.G, L);
   if (E.G.flags.kutteAn) return { kind: 'robe', robe: '#2b2725', style: L.style, hair: L.hair, skin: L.skin, trim: PAL.ink };
   return { kind: 'modern', shirt: L.shirt || '#2f6d55', hoodie: true, pants: '#34466a', style: L.style, hair: L.hair, skin: L.skin };
 }
@@ -142,7 +143,7 @@ async function seite(n) {
   if (E.G.seiten.includes(n)) return;
   E.G.seiten.push(n); SFX.page(); give('seite' + n, true);
   const s = SEITEN[n];
-  await showCard(`<div class="karte seite"><div class="kopf">Regel-Seite gefunden! (${E.G.seiten.length} von 7)</div><div class="initiale">${s.ini}</div><h3>${s.titel}</h3><p class="zitat">„${s.text}“</p><p class="quelle">${s.quelle}</p></div>`, 'Weiter');
+  await showCard(`<div class="karte seite"><div class="kopf">${STORY.seiteKopf || 'Regel-Seite gefunden!'} (${E.G.seiten.length} von 7)</div><div class="initiale">${s.ini}</div><h3>${s.titel}</h3><p class="zitat">„${s.text}“</p><p class="quelle">${s.quelle}</p></div>`, 'Weiter');
   hud(); autosave('Seite ' + n);
 }
 function flash(t) { const f = $('flash'); f.textContent = t; f.classList.remove('an'); void f.offsetWidth; f.classList.add('an'); }
@@ -178,6 +179,7 @@ function quizMax(q) {
   if (q.type === 'match') return q.pairs.length;
   if (q.type === 'gap') return q.gaps.length;
   if (q.type === 'multi') return q.opts.filter(o => o[1]).length;
+  if (q.type === 'decide') return Math.max(...q.opts.map(o => o.pts));
   return 0;
 }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -192,7 +194,11 @@ function quiz(id) {
       if (!already && q.type !== 'reflect') { E.G.answered[id] = { p: pts, m: max }; hud(); }
       if (q.type === 'reflect') E.G.reflexion[id] = extra;
       const why = q.why ? `<div class="why">💡 ${q.why}</div>` : '';
-      const head = q.type === 'reflect' ? 'Danke für deine ehrliche Antwort!' : (pts === max ? '✨ Alles richtig!' : pts > 0 ? `Gut gemacht – ${pts} von ${max} Punkten.` : 'Das war noch nicht ganz richtig.');
+      let head = q.type === 'reflect' ? 'Danke für deine ehrliche Antwort!' : (pts === max ? '✨ Alles richtig!' : pts > 0 ? `Gut gemacht – ${pts} von ${max} Punkten.` : 'Das war noch nicht ganz richtig.');
+      if (q.type === 'decide') {
+        head = (pts === max ? '✨ Eine weise Entscheidung im Sinne der Regel!' : pts > 0 ? 'Vertretbar – aber Benedikt hätte es anders gemacht.' : '✗ Das widerspricht dem Geist der Regel.') + (extra && extra.r ? `</div><div class="reaktion">${extra.r}` : '');
+        if (extra && extra.fx) head += '</div><div class="fx">' + fxText(extra.fx, already);
+      }
       const ptsInfo = already && q.type !== 'reflect' ? '<div class="klein">(Wiederholung – Punkte zählen nur beim ersten Mal.)</div>' : (q.type !== 'reflect' ? `<div class="klein">+${pts} Weisheitspunkte</div>` : '');
       o.querySelector('.qfoot').innerHTML = `<div class="ergebnis">${head}</div>${ptsInfo}${why}<button class="btn gross" id="qWeiter">Weiter</button>`;
       if (pts === max) SFX.ok();
@@ -200,7 +206,13 @@ function quiz(id) {
     };
     o.innerHTML = `<div class="perg"><div class="qkopf">${esc(q.kopf || 'Rätsel')}</div><div class="qtext">${q.q}</div><div class="qbody"></div><div class="qfoot"></div></div>`;
     const body = o.querySelector('.qbody'), foot = o.querySelector('.qfoot');
-    if (q.type === 'mc' || q.type === 'reflect') {
+    if (q.type === 'decide') {
+      q.opts.forEach((op, i) => {
+        const b = document.createElement('button'); b.className = 'qopt'; b.innerHTML = esc(op.t);
+        b.onclick = () => { [...body.children].forEach(c => c.disabled = true); b.classList.add(op.pts === max ? 'ok' : op.pts > 0 ? 'sel' : 'falsch'); if (!already) applyFx(op.fx); else if (E.G.answered[id] == null) applyFx(op.fx); finish(op.pts, op); };
+        body.appendChild(b);
+      });
+    } else if (q.type === 'mc' || q.type === 'reflect') {
       let tries = 0; const idx = shuffle(q.opts.map((t, i) => i));
       idx.forEach(i => {
         const b = document.createElement('button'); b.className = 'qopt'; b.innerHTML = esc(q.opts[i]);
@@ -362,7 +374,8 @@ function maxPunkte() { let m = 0; for (const k in QUIZ) m += quizMax(QUIZ[k]); r
 function hud() {
   if (!E.G) return;
   $('hudUhr').textContent = E.G.clock;
-  $('hudSeiten').textContent = E.G.seiten.length + '/7';
+  $('hudSeiten').textContent = STORY.fortschrittText ? STORY.fortschrittText(E.G) : E.G.seiten.length + '/7';
+  if (STORY.hudExtra) STORY.hudExtra(E.G);
   $('hudPunkte').textContent = punkte();
   $('hudOrt').textContent = ROOMS[E.G.room] ? ROOMS[E.G.room].name : '';
   $('btnPlan').disabled = !has('plan');
@@ -371,7 +384,7 @@ function hud() {
 /* ---------- Klosterbuch & Plan ---------- */
 function openBuch(tab = 'auftrag') {
   const o = $('buch'); o.classList.add('show');
-  const tabs = [['auftrag', 'Auftrag'], ['wissen', 'Merkwissen'], ['seiten', 'Regel-Seiten']];
+  const tabs = [['auftrag', 'Auftrag'], ['wissen', 'Merkwissen'], ['seiten', STORY.seitenTab || 'Regel-Seiten']];
   let html = `<div class="perg breit"><div class="qkopf">📖 Mein Klosterbuch</div><div class="tabs">${tabs.map(([k, n]) => `<button class="tab${k === tab ? ' an' : ''}" data-t="${k}">${n}</button>`).join('')}</div><div class="buchinhalt">`;
   if (tab === 'auftrag') {
     html += `<p class="klein">Kapitel ${E.G.chapter}: <b>${STORY.kapitel[E.G.chapter].titel}</b> · ${E.G.clock} Uhr</p><ul class="ziele">` + STORY.ziele(E.G).map(z => `<li class="${z.ok ? 'ok' : ''}">${z.ok ? '✔' : '◻'} ${esc(z.t)}</li>`).join('') + '</ul>';
@@ -379,7 +392,7 @@ function openBuch(tab = 'auftrag') {
   } else if (tab === 'wissen') {
     html += E.G.notes.length ? E.G.notes.map(n => `<div class="notiz"><b>${esc(NOTES[n].t)}</b><p>${NOTES[n].x}</p></div>`).join('') : '<p>Noch leer. Rede mit den Leuten im Kloster und löse Rätsel – dann füllt sich dein Klosterbuch.</p>';
   } else {
-    html += [1, 2, 3, 4, 5, 6, 7].map(n => E.G.seiten.includes(n) ? `<div class="notiz"><b>${SEITEN[n].ini} ${esc(SEITEN[n].titel)}</b><p><i>„${SEITEN[n].text}“</i> – ${SEITEN[n].quelle}</p></div>` : `<div class="notiz leer">Seite ${n}: noch nicht gefunden</div>`).join('');
+    html += [1, 2, 3, 4, 5, 6, 7].map(n => E.G.seiten.includes(n) ? `<div class="notiz"><b>${SEITEN[n].ini} ${esc(SEITEN[n].titel)}</b><p><i>„${SEITEN[n].text}“</i> – ${SEITEN[n].quelle}</p></div>` : `<div class="notiz leer">${STORY.seiteLeer ? STORY.seiteLeer(n) : 'Seite ' + n + ': noch nicht gefunden'}</div>`).join('');
   }
   html += '</div><button class="btn gross" id="buchZu">Schließen</button></div>';
   o.innerHTML = html;
@@ -412,9 +425,23 @@ async function rpc(fn, body, keepalive) {
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
 function lsKey() { return 'kloster_' + (NET.S.gast ? 'gast' : NET.S.benutzer.toLowerCase()); }
-function cacheLocal() { try { localStorage.setItem(lsKey(), JSON.stringify(NET.D)); } catch (e) { } }
+function cacheLocal() { try { localStorage.setItem(lsKey(), JSON.stringify(NET.root || NET.D)); } catch (e) { } }
+/* Spielstände beider Teile zusammenführen: pro Teil gewinnt der neuere automatische Spielstand */
+function tsAuto(d) { return d && d.auto ? d.auto.ts || 0 : 0; }
+function mergeDaten(server, local) {
+  server = server || {}; local = local || {};
+  const out = Object.assign({}, tsAuto(server) >= tsAuto(local) ? server : local);
+  out.slots = (tsAuto(server) >= tsAuto(local) ? server.slots : local.slots) || server.slots || local.slots || {};
+  const s2 = server.teil2, l2 = local.teil2;
+  if (s2 || l2) out.teil2 = tsAuto(s2) >= tsAuto(l2) ? (s2 || l2) : l2;
+  out.lokalNeuer = tsAuto(local) > tsAuto(server) || tsAuto(l2) > tsAuto(s2);
+  return out;
+}
+const FXNAME = { gem: '👥 Gemeinschaft', gebet: '🙏 Gebet', kasse: '💰 Kasse', gaeste: '🏠 Gäste & Ruf' };
+function fxText(fx, wdh) { if (wdh) return '<span class="klein">(Wiederholung – die Werte ändern sich nicht noch einmal.)</span>'; return Object.entries(fx || {}).filter(([k, v]) => v).map(([k, v]) => `<span class="chip ${v > 0 ? 'plus' : 'minus'}">${FXNAME[k] || k} ${v > 0 ? '+' + v : '−' + Math.abs(v)}</span>`).join(' '); }
+function applyFx(fx) { if (!fx || !E.G.werte) return; for (const k in fx) E.G.werte[k] = Math.max(0, Math.min(100, (E.G.werte[k] || 0) + fx[k])); hud(); }
 function fortschritt() {
-  const G = E.G; return { kapitel: G.chapter, seiten: G.seiten.length, punkte: punkte(), max: maxPunkte(), spielzeit: Math.round(G.playtime / 60), uhr: G.clock, fertig: !!G.done, ort: ROOMS[G.room] ? ROOMS[G.room].name : '', reflexion: G.reflexion, zuletzt: new Date().toISOString() };
+  const G = E.G; return { kapitel: G.chapter, seiten: G.seiten.length, punkte: punkte(), max: maxPunkte(), spielzeit: Math.round(G.playtime / 60), uhr: G.clock, fertig: !!G.done, ort: ROOMS[G.room] ? ROOMS[G.room].name : '', reflexion: G.reflexion, werte: G.werte || null, zuletzt: new Date().toISOString() };
 }
 function snapshot() { return JSON.parse(JSON.stringify(E.G)); }
 function syncStatus(t, cls) { const e = $('sync'); if (e) { e.textContent = t; e.className = cls || ''; } }
@@ -428,7 +455,8 @@ async function sync(keepalive) {
   if (NET.running) { setTimeout(sync, 1000); return false; }
   NET.running = true; NET.dirty = false;
   try {
-    const r = await rpc('kloster_speichern', { p_id: NET.S.id, p_pin: NET.S.pin, p_data: NET.D }, keepalive);
+    const daten = Object.assign({}, NET.root || NET.D); delete daten.lokalNeuer;
+    const r = await rpc('kloster_speichern', { p_id: NET.S.id, p_pin: NET.S.pin, p_data: daten }, keepalive);
     if (!r || !r.ok) throw new Error(r && r.grund || 'Fehler');
     syncStatus('Online gespeichert ✓', 'ok'); NET.running = false; return true;
   } catch (e) { NET.dirty = true; NET.running = false; syncStatus('Offline – wird nachgeholt', 'warn'); clearTimeout(NET.timer); NET.timer = setTimeout(sync, 15000); return false; }
@@ -442,6 +470,6 @@ function autosave(label) {
 function maybeAutosave() { if (Date.now() - lastAuto > 45000) autosave(); }
 function saveSlot(n) {
   NET.D.slots = NET.D.slots || {};
-  NET.D.slots[n] = { ts: Date.now(), label: `Kap. ${E.G.chapter} · ${E.G.clock} Uhr · ${ROOMS[E.G.room].name} · ${E.G.seiten.length}/7 Seiten`, state: snapshot() };
+  NET.D.slots[n] = { ts: Date.now(), label: `Kap. ${E.G.chapter} · ${E.G.clock} Uhr · ${ROOMS[E.G.room].name} · ${E.G.seiten.length}/7 ${STORY.seitenTab || 'Seiten'}`, state: snapshot() };
   markDirty();
 }

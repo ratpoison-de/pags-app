@@ -211,3 +211,14 @@ Link: `https://ratpoison-de.github.io/pags-app/religion/kloster/` · QR-Code: `r
 - **Moderation:** `werkstatt/moderation.html` mit dem Lehrer-Hauptschlüssel: Zugänge, Lernpfad, aktuelle Station, erledigte Stationen, zuletzt aktiv; Kennwort zurücksetzen, Zugang löschen. Eingaben der Teilnehmenden sind dort nicht sichtbar.
 
 Link: `https://ratpoison-de.github.io/pags-app/werkstatt/` · QR-Code: `werkstatt/werkstatt-qr.png`
+
+### Teil 2: Der Abt
+
+`religion/kloster/abt/` – Fortsetzung für die Lerngruppe 9 in Religion an der PAGS Külsheim (ca. 90 Min.), entwickelt von Thorsten von Plotho-Kettner. Zwanzig Jahre später leitet die Spielerin/der Spieler als Abt die Abtei Taubenbrunn. Schwerpunkt ist **neues, vertieftes Wissen**: Abtswahl und Insignien (RB 64, RB 2), das Zeichen zum Gebet (RB 47), Ämter im Kloster und Dekane (RB 21, 31, 65), Rat der Brüder (RB 3), Säkularisation 1803 und Konversen in Bronnbach, Lectio divina (RB 48), Arbeit nach Kräften, Wirtschaftsethik und UIOGD (RB 57), der Abt als weiser Arzt (RB 23, 27), Versöhnung (RB 4), Maß mit Herz (RB 39), Demut und Jakobsleiter (RB 7), Gästeempfang (RB 53, 56), Oblaten, Finanzierung und Wandel der Klöster heute, Kranke und Alte (RB 36, 37), Novizenprüfung und Suscipe (RB 58), Dienen statt herrschen (RB 64, 72).
+
+- Neue Räume: Abtszimmer, Glockenturm, Krankenstube (`abt/js/rooms2.js`); Story in `abt/js/story2.js`; Engine, Grafik und Räume aus Teil 1 werden mitbenutzt (`../js/`).
+- Neuer Rätseltyp **Entscheidung** (`type: 'decide'`): Auswahl mit Reaktion, Punkten nach dem Geist der Regel und Auswirkung auf vier Werte (👥 Gemeinschaft, 🙏 Gebet, 💰 Kasse, 🏠 Gäste & Ruf), sichtbar oben im Spiel und auf der Urkunde.
+- 7 Abtssiegel, 39 Rätsel und Entscheidungen plus zwei Mitmach-Fragen, Abschluss „Rechenschaft“ beim Altabt, Urkunde mit Führungsstil.
+- Gleicher Login wie Teil 1; die Spielstände liegen getrennt unter `data.teil2` (Supabase `kloster_spieler`). Beide Teile führen beim Anmelden lokale und Online-Spielstände pro Teil zusammen. Die Lehrerübersicht zeigt beide Teile.
+
+Link: `https://ratpoison-de.github.io/pags-app/religion/kloster/abt/` · QR-Code: `religion/kloster/abt/abt-qr.png`

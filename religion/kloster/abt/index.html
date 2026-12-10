@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Abt – Teil 2 des Kloster-Adventures</title>
+<meta name="description" content="Grafikadventure für die Lerngruppe 9 in Religion an der Pater-Alois-Grimm-Schule (PAGS) Külsheim, entwickelt von Thorsten von Plotho-Kettner: Teil 2: Als Abt leitest du die Abtei Taubenbrunn – Abtswahl, Ämter, Rat der Brüder, Lectio divina, Demut, Umgang mit Fehlern, Gastfreundschaft, Oblaten, Kranke, Novizen.">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" href="../../../icon.png">
+<link rel="apple-touch-icon" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14110f;--bg2:#1f1a16;--line:#4a3f33;--gold:#e0b04a;--gold2:#b8862e;--ink:#f1ece0;--mute:#a89a82;--red:#c0573a;--green:#6fbf73;--perg:#efe2c2;--perg2:#d9c79c;--perginkt:#2a2018;
+  --pix:"Press Start 2P",monospace;--vt:"VT323",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.25 var(--vt);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+input,select{font:inherit}
+.hidden{display:none!important}
+/* ---------- Screens ---------- */
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.titelbox{width:min(720px,100%);background:var(--bg2);border:4px solid var(--line);box-shadow:0 0 0 4px #000,0 20px 60px #000a;padding:22px 24px;text-align:center}
+.titel{font:16px/1.6 var(--pix);color:var(--gold);margin:6px 0 4px;text-shadow:3px 3px 0 #000}
+.titel big{display:block;font-size:26px;line-height:1.35;color:#fff}
+.unter{color:var(--mute);margin:0 0 14px}
+.widmung{background:#2c241d;border:2px solid var(--gold2);padding:8px 12px;margin:8px auto 6px;font-size:23px;line-height:1.25;color:#fff}.widmung b{color:var(--gold)}
+.widmung.klein2{font:10px/1.8 var(--pix);color:var(--gold);display:inline-block;padding:4px 10px}
+.credit{color:var(--mute);font-size:19px;margin:4px 0 12px}
+.werteHud{display:flex;gap:4px}.werteHud>span{display:flex;align-items:center;gap:2px;background:#0c0a09;border:2px solid var(--line);padding:1px 4px}.werteHud i{font-style:normal;font-size:16px}.werteHud b{display:block;width:34px;height:8px;background:#2a241e}.werteHud em{display:block;height:100%;background:var(--green);transition:width .6s}
+.reaktion{background:#f3ead2;border-left:5px solid #7a2a1a;padding:6px 10px;margin:6px 0;font-family:var(--vt);font-size:22px;color:var(--perginkt)}
+.fx{margin:4px 0}.chip.plus,.chip.minus{display:inline-block;font:20px var(--vt);padding:1px 8px;margin:2px;border:2px solid}.chip.plus{background:#d8f0cc;border-color:#3f8a3a;color:#1f5a1f}.chip.minus{background:#f6d0c4;border-color:#a4472a;color:#7a2a1a}
+.werteliste{text-align:left;margin:8px auto;max-width:420px}.wz{display:flex;align-items:center;gap:8px;font-size:20px}.wz span{width:150px}.wz i{flex:1;height:10px;background:#e2d6bc;border:1px solid #b8a070}.wz i b{display:block;height:100%;background:#3f8a3a}.wz em{width:30px;text-align:right;font-style:normal}
+@media (max-width:640px){.werteHud b{width:20px}}
+a.btn{display:block;text-decoration:none;text-align:center}.btn.teil2{background:#3a2a4a;border-color:#a080c0}
+#fuss{text-align:center;color:#6f6352;font-size:17px;margin-top:10px}
+#titelBild{width:100%;image-rendering:pixelated;border:3px solid #000;display:block;margin:10px 0 14px}
+.feld{display:flex;flex-direction:column;text-align:left;margin:8px 0}
+.feld label{color:var(--mute);font-size:20px}
+.feld input,.feld select{background:#0c0a09;color:#fff;border:3px solid var(--line);padding:8px 10px;font-size:24px;border-radius:0}
+.feld input:focus,.feld select:focus{outline:none;border-color:var(--gold)}
+.btn{background:#2c241d;border:3px solid var(--gold2);padding:8px 14px;font:12px/1.5 var(--pix);color:#fff;box-shadow:3px 3px 0 #000;margin:4px}
+.btn:hover:not(:disabled){background:#3a2f25;border-color:var(--gold)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.btn.gross{font-size:13px;padding:11px 18px;background:#5a3c1a}
+.btn.voll{display:block;width:100%;margin:8px 0}
+.link{background:none;border:none;color:var(--gold);text-decoration:underline;font-size:20px;padding:6px}
+.fehler{color:#ff8a7a;min-height:26px}
+.tabs2{display:flex;gap:6px;margin-bottom:8px}.tabs2 button{flex:1;background:#0c0a09;border:3px solid var(--line);padding:8px;font:11px var(--pix)}.tabs2 button.an{border-color:var(--gold);color:var(--gold)}
+.hinweis{font-size:18px;color:var(--mute);text-align:left;margin-top:10px;line-height:1.2}
+.slot{display:flex;align-items:center;gap:10px;background:#0c0a09;border:3px solid var(--line);padding:8px 10px;margin:6px 0;text-align:left}
+.slot div{flex:1}.slot small{display:block;color:var(--mute);font-size:18px}
+/* ---------- Avatar ---------- */
+.ava{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;text-align:left}
+#avaCv{width:150px;height:225px;image-rendering:pixelated;background:#2b241d;border:3px solid #000}
+.wahl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.wahl button{min-width:44px;height:40px;border:3px solid var(--line);background:#0c0a09;font-size:20px;padding:0 8px}
+.wahl button.an{border-color:var(--gold)}
+/* ---------- Spiel ---------- */
+#game{max-width:1000px;margin:0 auto;padding:6px 8px 10px;user-select:none;-webkit-user-select:none}
+#hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 2px 6px;font-size:22px}
+#hud .chip{background:#0c0a09;border:2px solid var(--line);padding:1px 8px;white-space:nowrap}
+#hud .ort{flex:1;color:var(--gold);font:11px var(--pix);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:60px}
+#hud button{background:#2c241d;border:2px solid var(--gold2);padding:2px 8px;font-size:22px;line-height:1.1}
+#sync{font-size:16px;color:var(--mute)}#sync.ok{color:var(--green)}#sync.warn{color:#ffb35a}
+#stage{position:relative;border:4px solid #000;box-shadow:0 0 0 3px var(--line);background:#000;line-height:0}
+#scene{width:100%;aspect-ratio:320/150;image-rendering:pixelated;image-rendering:crisp-edges;display:block;cursor:crosshair;touch-action:manipulation}
+#speech{position:absolute;left:3%;right:3%;top:3%;display:none;background:rgba(10,8,6,.86);border:3px solid #000;outline:2px solid var(--line);padding:8px 12px 10px;font:24px/1.2 var(--vt);cursor:pointer;line-height:1.2;text-shadow:2px 2px 0 #000}
+#speech.show{display:block}
+#speech.erz{background:rgba(40,30,18,.94);font-style:italic}
+#speech b{display:block;font:10px/1.8 var(--pix);margin-bottom:2px}
+#speech .weiter{float:right;font-style:normal;color:var(--gold);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#fade.an{opacity:1}
+#flash{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#000c;border:2px solid var(--gold);padding:4px 12px;font-size:22px;line-height:1.2;opacity:0;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#flash.an{animation:flash 2.6s}
+@keyframes flash{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+#sentence{text-align:center;color:#8fd8ff;font-size:24px;height:30px;padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel{display:grid;grid-template-columns:minmax(0,1.05fr) 26px minmax(0,1.6fr);gap:8px}
+#panel.hide{display:none}
+#verbs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.verb{background:#1d2a1d;border:3px solid #2f4a2f;color:#9fe69f;font:10px/1.4 var(--pix);padding:12px 2px;box-shadow:2px 2px 0 #000;text-align:center}
+.verb.an{background:#2f4a2f;color:#fff;border-color:#9fe69f}
+#invNav{display:flex;flex-direction:column;gap:5px}#invNav button{flex:1;background:#2a1d33;border:3px solid #4a3360;color:#d8b0ff;font-size:16px;padding:0}
+#inv{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:5px;min-height:110px}
+.item{background:#2a1d33;border:3px solid #4a3360;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 2px;min-height:52px}
+.item canvas{width:32px;height:32px;image-rendering:pixelated}
+.item span{font-size:16px;line-height:1;color:#e8d0ff;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.an{border-color:#ffd27a;background:#4a3360}
+#choices{display:none;flex-direction:column;gap:4px;min-height:120px}
+#choices.show{display:flex}
+.opt{text-align:left;background:#0c0a09;border:2px solid var(--line);padding:6px 10px;font-size:24px;color:#fff}
+.opt:hover{border-color:var(--gold);color:var(--gold)}
+.opt.gesehen{color:#b9ad96}
+.opt span{color:var(--gold)}
+body.busy #verbs .verb,body.busy .item{opacity:.6}
+/* ---------- Overlays ---------- */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:12px;z-index:20;overflow:auto}
+.overlay.show{display:flex}
+.perg{background:var(--perg);color:var(--perginkt);width:min(760px,100%);max-height:96vh;overflow:auto;border:4px solid #000;box-shadow:0 0 0 4px var(--gold2),8px 8px 0 4px #000;padding:16px 18px;font-size:24px;line-height:1.2;
+  background-image:radial-gradient(circle at 20% 10%,#f7edd2,transparent 60%),radial-gradient(circle at 90% 90%,#e2cfa2,transparent 50%)}
+.perg.breit{width:min(860px,100%)}
+.qkopf{font:13px/1.6 var(--pix);color:#7a2a1a;border-bottom:3px double #7a2a1a;padding-bottom:6px;margin-bottom:8px}
+.qtext{margin-bottom:10px}
+.qopt{display:block;width:100%;text-align:left;background:#fff8e6;border:3px solid #7a6040;padding:7px 10px;margin:5px 0;font-size:23px;line-height:1.15;color:var(--perginkt)}
+.qopt:hover:not(:disabled){background:#fff1c8;border-color:#7a2a1a}
+.qopt.sel{background:#ffe7a8;border-color:#b8862e}
+.qopt.ok{background:#cdeec0;border-color:#3f8a3a}
+.qopt.falsch{background:#f6c8bc;border-color:#a4472a;text-decoration:line-through}
+.qopt.fehlt{border-color:#3f8a3a;border-style:dashed}
+.qopt:disabled{opacity:1;cursor:default}
+.match{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:10px}
+.qopt.links{font-weight:bold;text-align:center}
+.reihe .platz{background:#cdeec0;border:2px solid #3f8a3a;padding:3px 8px;margin:3px 0}
+.reihe .platz em{color:#5a6a4a;font-size:20px}
+.pool{display:flex;flex-wrap:wrap;gap:4px}.pool .qopt{width:auto;display:inline-block;margin:3px}
+.lueckentext{background:#fff8e6;border:2px solid #b8a070;padding:8px 10px;margin-bottom:8px;line-height:1.5}
+.luecke{display:inline-block;min-width:70px;border-bottom:2px solid #7a6040;text-align:center;color:#999}
+.luecke.jetzt{background:#ffe7a8;color:#7a2a1a}.luecke.voll{color:#1f6a1f;font-weight:bold;border-color:#3f8a3a}
+.wackel{animation:wackel .35s}
+@keyframes wackel{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qfoot{margin-top:10px}
+.tipp{color:#8a2a1a}
+.ergebnis{font:12px/1.7 var(--pix);color:#1f5a1f;margin:6px 0}
+.why{background:#fff3cf;border-left:5px solid var(--gold2);padding:6px 10px;margin:8px 0}
+.klein{font-size:19px;color:#6a5a40}
+.karte{text-align:center}
+.karte .kopf{font:10px/1.6 var(--pix);color:#7a2a1a}
+.karte h2{font:18px/1.5 var(--pix);margin:10px 0;color:#2a2018}
+.karte .uhr{font-size:30px;color:#7a2a1a}
+.karte.seite .initiale{font:42px/1 var(--pix);color:#a4472a;text-shadow:3px 3px 0 var(--gold);margin:10px 0}
+.karte .zitat{font-size:28px;font-style:italic}.karte .quelle{color:#6a5a40}
+.ziele{list-style:none;padding:0}.ziele li{padding:3px 0}.ziele li.ok{color:#2f7a2f;text-decoration:line-through}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tab{background:#fff8e6;border:3px solid #7a6040;padding:5px 10px;font-size:22px;color:var(--perginkt)}.tab.an{background:#7a2a1a;color:#fff;border-color:#7a2a1a}
+.notiz{border-bottom:1px dashed #b8a070;padding:6px 0}.notiz p{margin:2px 0 0}.notiz.leer{color:#9a8a6a}
+.buchinhalt{max-height:58vh;overflow:auto;margin-bottom:10px}
+.planfeld{position:relative;width:100%;aspect-ratio:1.75;background:#d2bf8e;border:3px solid #6a5030;margin:8px 0}
+.raum{position:absolute;background:#efe2c2;border:2px solid #6a5030;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;line-height:1;padding:2px;color:var(--perginkt);overflow:hidden}
+.raum b{font:9px var(--pix);color:#7a2a1a;margin-bottom:3px}
+.raum.hier{background:#ffe08a;border-color:#7a2a1a;box-shadow:0 0 0 2px #7a2a1a}
+.raum:disabled{opacity:.75;background:#cbb88a}
+.nord{position:absolute;right:6px;bottom:4px;font:10px var(--pix);color:#6a5030}
+.urkunde{border:6px double #7a2a1a;padding:14px;background:#fff8e6}
+.urkunde .name{font:16px/1.6 var(--pix);color:#7a2a1a}
+.urkunde .werte{display:flex;justify-content:space-around;margin:12px 0}.urkunde .werte b{font-size:34px;color:#7a2a1a}
+.urkunde .rang{font-size:26px}
+.knoepfe{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.anleitung{text-align:left}.anleitung li{margin:4px 0}
+@media (max-width:640px){
+  html,body{font-size:20px}
+  #panel{grid-template-columns:1fr;gap:6px}#invNav{flex-direction:row;height:30px}
+  .verb{font-size:8px;padding:10px 1px}
+  #speech{font-size:20px;padding:6px 8px}
+  .titel big{font-size:18px}
+  .match{grid-template-columns:1fr 1.2fr}
+  .qopt{font-size:20px}
+}
+@media print{
+  body *{visibility:hidden}
+  #urkundeDruck,#urkundeDruck *{visibility:visible}
+  #urkundeDruck{position:fixed;left:0;top:0;width:100%;font-size:22pt}
+  .overlay{background:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ Anmeldung ============ -->
+<section id="scrLogin" class="screen">
+  <div class="titelbox">
+    <canvas id="titelBild" width="320" height="150"></canvas>
+    <div class="titel">Teil 2 · Kloster-Adventure<big>Der Abt</big></div>
+    <div class="widmung">Teil 2 des Grafikadventures für die <b>Lerngruppe 9</b> im Fach <b>Religion</b><br>an der Pater-Alois-Grimm-Schule (PAGS) Külsheim</div>
+    <p class="credit">Entwickelt von Thorsten von Plotho-Kettner</p>
+    <div class="tabs2"><button id="tabLogin" class="an">Anmelden</button><button id="tabNeu">Neuer Zugang</button></div>
+    <form id="loginForm" autocomplete="on">
+      <div class="feld"><label for="lUser">Benutzername (selbst ausgedacht, kein echter Nachname)</label><input id="lUser" autocomplete="username" maxlength="30" required></div>
+      <div class="feld"><label for="lPin">Kennwort (mind. 4 Zeichen)</label><input id="lPin" type="password" autocomplete="current-password" maxlength="40" required></div>
+      <div class="feld hidden" id="klasseFeld"><label for="lKlasse">Klasse</label><select id="lKlasse"><option>9a</option><option>9b</option><option>9c</option><option value="">andere</option></select></div>
+      <div class="fehler" id="lFehler"></div>
+      <button class="btn gross voll" id="lGo" type="submit">Anmelden</button>
+    </form>
+    <button class="link" id="gastBtn">Ohne Anmeldung spielen (Spielstand nur auf diesem Gerät)</button>
+    <p class="hinweis">Du hast schon einen Zugang aus Teil 1? Dann melde dich einfach damit an – Teil 2 hat eigene Spielstände.<br>Merke dir Benutzername und Kennwort gut! Damit kannst du an jedem Gerät weiterspielen. Kennwort vergessen? Herr von Plotho-Kettner kann es zurücksetzen.</p>
+  </div>
+</section>
+
+<!-- ============ Titelmenü ============ -->
+<section id="scrMenu" class="screen hidden">
+  <div class="titelbox">
+    <div class="titel">Teil 2 · Kloster-Adventure<big>Der Abt</big></div>
+    <div class="widmung klein2">Lerngruppe 9 · Religion · PAGS Külsheim</div>
+    <p class="unter" id="menuHallo"></p>
+    <div id="menuWeiter"></div>
+    <button class="btn voll" id="mLaden">Spielstand laden</button>
+    <button class="btn voll" id="mNeu">Neues Spiel beginnen</button>
+    <button class="btn voll" id="mHilfe">So wird gespielt</button>
+    <a class="btn voll teil2" href="../">📜 Zu Teil 1: Die verlorene Regel</a>
+    <button class="link" id="mAbmelden">Abmelden</button>
+    <p class="hinweis" id="menuInfo">Teil 2 · Spieldauer: etwa 90 Minuten. Das Spiel speichert automatisch – du kannst jederzeit aufhören und später weiterspielen.</p>
+    <p class="credit">Entwickelt von Thorsten von Plotho-Kettner · Pater-Alois-Grimm-Schule Külsheim</p>
+  </div>
+</section>
+
+<!-- ============ Figur wählen ============ -->
+<section id="scrAva" class="screen hidden">
+  <div class="titelbox">
+    <div class="titel">Der neue Abt</div>
+    <p class="unter">Zwanzig Jahre später: Gestalte deine Figur als Abt der Abtei Taubenbrunn.</p>
+    <div class="ava">
+      <canvas id="avaCv" width="40" height="60"></canvas>
+      <div>
+        <div>Frisur</div><div class="wahl" id="wStyle"></div>
+        <div>Haarfarbe</div><div class="wahl" id="wHair"></div>
+        <div>Hautfarbe</div><div class="wahl" id="wSkin"></div>
+        <div>Bart</div><div class="wahl" id="wBeard"></div>
+      </div>
+    </div>
+    <button class="btn gross voll" id="avaGo">Den ersten Tag als Abt beginnen</button>
+    <button class="link" id="avaZurueck">Zurück</button>
+  </div>
+</section>
+
+<!-- ============ Spiel ============ -->
+<section id="scrGame" class="hidden">
+  <div id="game">
+    <div id="hud">
+      <span class="chip" title="Uhrzeit im Kloster">🕰 <span id="hudUhr">05:00</span></span>
+      <span class="chip" title="Abtssiegel">🔱 <span id="hudSeiten">0/7</span></span>
+      <span class="werteHud" title="Werte der Abtei"><span><i>👥</i><b><em id="w_gem"></em></b></span><span><i>🙏</i><b><em id="w_gebet"></em></b></span><span><i>💰</i><b><em id="w_kasse"></em></b></span><span><i>🏠</i><b><em id="w_gaeste"></em></b></span></span>
+      <span class="chip" title="Weisheitspunkte">✨ <span id="hudPunkte">0</span></span>
+      <span class="ort" id="hudOrt"></span>
+      <span id="sync"></span>
+      <button id="btnBuch" title="Klosterbuch: Auftrag, Merkwissen, Seiten">📖</button>
+      <button id="btnPlan" title="Klosterplan">🗺</button>
+      <button id="btnMenu" title="Menü: Speichern, Laden, Ton">☰</button>
+    </div>
+    <div id="stage">
+      <canvas id="scene" width="320" height="150"></canvas>
+      <div id="speech"></div>
+      <div id="flash"></div>
+      <div id="fade"></div>
+    </div>
+    <div id="sentence">Gehe zu</div>
+    <div id="panel">
+      <div id="verbs"></div>
+      <div id="invNav"><button id="invUp" aria-label="Beutel nach oben">▲</button><button id="invDown" aria-label="Beutel nach unten">▼</button></div>
+      <div id="inv"></div>
+    </div>
+    <div id="choices"></div>
+    <div id="fuss">Der Abt (Teil 2) · Lerngruppe 9 Religion · PAGS Külsheim · Entwickler: Thorsten von Plotho-Kettner</div>
+  </div>
+</section>
+
+<div id="quiz" class="overlay"></div>
+<div id="karte" class="overlay"></div>
+<div id="buch" class="overlay"></div>
+<div id="plan" class="overlay"></div>
+<div id="menu" class="overlay"></div>
+
+<script src="../../../config.js"></script>
+<script src="../js/pixel.js?v=6"></script>
+<script src="../js/rooms.js?v=6"></script>
+<script src="js/rooms2.js?v=1"></script>
+<script src="../js/engine.js?v=6"></script>
+<script src="js/story2.js?v=1"></script>
+<script>
+'use strict';
+/* ================= Bildschirme ================= */
+function zeige(id) { ['scrLogin', 'scrMenu', 'scrAva', 'scrGame'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+
+// Titelbild
+(function () { const g = $('titelBild').getContext('2d'); ART.abtei(painter(g), g, 'dawn', { stab: 1 }); drawAltabt(g, 236, 134, false, 0); drawPerson(g, 160, 140, { robe: '#1e1a18', style: 'tonsur', hair: PAL.wd2, beard: PAL.wd2, kreuz: true, stab: true }, 0, 1); })();
+
+/* ================= Anmeldung ================= */
+let NEU = false;
+function setTab(neu) { NEU = neu; $('tabLogin').classList.toggle('an', !neu); $('tabNeu').classList.toggle('an', neu); $('klasseFeld').classList.toggle('hidden', !neu); $('lGo').textContent = neu ? 'Zugang anlegen' : 'Anmelden'; $('lPin').autocomplete = neu ? 'new-password' : 'current-password'; $('lFehler').textContent = ''; }
+$('tabLogin').onclick = () => setTab(false); $('tabNeu').onclick = () => setTab(true);
+const GRUND = { eingabe: 'Benutzername 3–30 Zeichen, Kennwort mindestens 4 Zeichen.', vergeben: 'Dieser Benutzername ist schon vergeben. Wähle einen anderen.', unbekannt: 'Diesen Benutzernamen gibt es nicht. Neu hier? Dann „Neuer Zugang“ wählen.', pin: 'Das Kennwort stimmt nicht.', gesperrt: 'Zu viele Fehlversuche. Bitte 10 Minuten warten.', voll: 'Es sind keine weiteren Zugänge möglich.' };
+
+function leeresD() { return { slots: {}, auto: null, fortschritt: null }; }
+function neuer(a, b) { const ta = a && a.auto ? a.auto.ts : 0, tb = b && b.auto ? b.auto.ts : 0; return ta >= tb ? a : b; }
+function datenSetzen(server, local) { const d = mergeDaten(server, local); const nachholen = d.lokalNeuer && server; delete d.lokalNeuer; NET.root = Object.assign(leeresD(), d); NET.root.teil2 = Object.assign(leeresD(), NET.root.teil2 || {}); NET.D = NET.root.teil2; if (nachholen) { NET.dirty = true; sync(); } }
+
+$('loginForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const user = $('lUser').value.trim(), pin = $('lPin').value;
+  $('lFehler').textContent = 'Einen Moment …'; $('lGo').disabled = true;
+  try {
+    const r = await rpc('kloster_anmelden', { p_benutzer: user, p_pin: pin, p_neu: NEU, p_klasse: NEU ? $('lKlasse').value : null });
+    if (!r.ok) { $('lFehler').textContent = GRUND[r.grund] || 'Anmeldung fehlgeschlagen.'; return; }
+    NET.S = { id: r.id, benutzer: r.benutzer, pin, klasse: r.klasse };
+    let local = null; try { local = JSON.parse(localStorage.getItem(lsKey())); } catch (e) { }
+    const server = (r.data && Object.keys(r.data).length) ? r.data : null;
+    datenSetzen(server, local);
+    try { sessionStorage.setItem('kloster_session', JSON.stringify(NET.S)); } catch (e) { }
+    $('lFehler').textContent = ''; zumMenu();
+  } catch (e) {
+    $('lFehler').textContent = 'Keine Verbindung zum Server. Prüfe das Internet – oder spiele ohne Anmeldung.';
+  } finally { $('lGo').disabled = false; }
+};
+$('gastBtn').onclick = () => {
+  NET.S = { gast: true, benutzer: 'Gast' };
+  let local = null; try { local = JSON.parse(localStorage.getItem(lsKey())); } catch (e) { }
+  datenSetzen(null, local); zumMenu();
+};
+
+/* ================= Menü ================= */
+function datum(ts) { return new Date(ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function zumMenu() {
+  if (E.G) { autosave(); sync(); }
+  E.G = null; running = false;
+  zeige('scrMenu');
+  $('menuHallo').textContent = NET.S.gast ? 'Du spielst ohne Anmeldung. Dein Spielstand bleibt nur auf diesem Gerät.' : `Hallo ${NET.S.benutzer}${NET.S.klasse ? ' (' + NET.S.klasse + ')' : ''}!`;
+  const a = NET.D.auto;
+  $('menuWeiter').innerHTML = a && a.state && !a.state.done ? `<button class="btn gross voll" id="mWeiter">▶ Weiterspielen<br><small style="font-size:9px">${esc(a.label || '')} · ${datum(a.ts)}</small></button>` : (a && a.state && a.state.done ? '<p>🎉 Du hast das Spiel schon einmal beendet!</p><button class="btn voll" id="mUrkunde">Urkunde ansehen</button>' : '');
+  if ($('mWeiter')) $('mWeiter').onclick = () => starte(a.state);
+  if ($('mUrkunde')) $('mUrkunde').onclick = () => { starte(a.state, true); };
+  $('mAbmelden').textContent = NET.S.gast ? 'Zurück zur Anmeldung' : 'Abmelden';
+}
+$('mNeu').onclick = async () => {
+  if (NET.D.auto && NET.D.auto.state && !NET.D.auto.state.done && !confirm('Neues Spiel beginnen? Dein automatischer Spielstand wird überschrieben. (Gespeicherte Spielstände in den Plätzen 1–3 bleiben erhalten.)')) return;
+  avatarStart();
+};
+$('mLaden').onclick = () => ladeMenue(false);
+$('mHilfe').onclick = () => anleitung();
+$('mAbmelden').onclick = async () => { if (!NET.S.gast) await sync(true); try { sessionStorage.removeItem('kloster_session'); } catch (e) { } NET.S = null; NET.D = null; $('lPin').value = ''; zeige('scrLogin'); };
+
+function anleitung() {
+  return showCard(`<div class="karte anleitung"><div class="qkopf">So wird gespielt</div>
+  <ul>
+  <li><b>Verben:</b> Tippe unten zuerst ein Verb an (z. B. <i>Schau an</i>) und dann etwas im Bild. Ohne Verb läufst du einfach hin.</li>
+  <li><b>Gegenstände:</b> Was du findest, landet in deinem Beutel (rechts unten). Für <i>Benutze … mit …</i> oder <i>Gib … an …</i>: Verb antippen, dann den Gegenstand im Beutel, dann das Ziel im Bild.</li>
+  <li><b>Gespräche:</b> Tippe auf den Text, um weiterzulesen. Bei Antworten wählst du unten aus.</li>
+  <li><b>Rätsel:</b> Auf den Pergamenten sammelst du Weisheitspunkte ✨. Beim ersten Versuch gibt es die meisten Punkte.</li>
+  <li><b>📖 Klosterbuch:</b> Dein Auftrag, Tipps, alles Gelernte und die gefundenen Regel-Seiten. Steckst du fest? Schau hinein!</li>
+  <li><b>🗺 Klosterplan:</b> Damit kommst du schnell in Räume, die du schon kennst.</li>
+  <li><b>☰ Menü:</b> Speichern, Laden, Ton. Außerdem speichert das Spiel automatisch.</li>
+  <li><b>Entscheidungen:</b> Als Abt triffst du Entscheidungen. Sie verändern die vier Werte oben: 👥 Gemeinschaft, 🙏 Gebet, 💰 Kasse, 🏠 Gäste &amp; Ruf. Punkte gibt es für Entscheidungen im Sinne der Regel Benedikts.</li>
+  </ul><p>Dein Ziel: Leite die Abtei einen Tag lang nach der Regel Benedikts und erhalte bis zur Komplet sieben Abtssiegel!</p><p class="klein">Ein Spiel für die Lerngruppe 9 in Religion an der PAGS Külsheim · Entwickler: Thorsten von Plotho-Kettner</p></div>`, 'Verstanden');
+}
+
+/* ================= Laden / Speichern ================= */
+function ladeMenue(imSpiel) {
+  const o = $('menu'); const D = NET.D; const slots = D.slots || {};
+  const zeile = (k, s, titel) => `<div class="slot"><div><b>${titel}</b><small>${s ? esc(s.label) + ' · ' + datum(s.ts) : 'leer'}</small></div><button class="btn" data-l="${k}" ${s ? '' : 'disabled'}>Laden</button></div>`;
+  o.innerHTML = `<div class="perg"><div class="qkopf">Spielstand laden</div>${zeile('auto', D.auto, 'Automatisch')}${[1, 2, 3].map(n => zeile(n, slots[n], 'Platz ' + n)).join('')}<div class="knoepfe"><button class="btn gross" id="ladZu">Zurück</button></div></div>`;
+  o.classList.add('show');
+  o.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const k = b.dataset.l; const s = k === 'auto' ? D.auto : slots[k]; if (!s) return; o.classList.remove('show'); starte(s.state); });
+  $('ladZu').onclick = () => { o.classList.remove('show'); if (imSpiel) spielMenue(); };
+}
+function speicherMenue() {
+  const o = $('menu'); const slots = NET.D.slots || {};
+  o.innerHTML = `<div class="perg"><div class="qkopf">Spiel speichern</div><p class="klein">Wähle einen Platz. Ein vorhandener Spielstand wird überschrieben.</p>${[1, 2, 3].map(n => `<div class="slot"><div><b>Platz ${n}</b><small>${slots[n] ? esc(slots[n].label) + ' · ' + datum(slots[n].ts) : 'leer'}</small></div><button class="btn" data-s="${n}">Speichern</button></div>`).join('')}<div class="knoepfe"><button class="btn gross" id="spZu">Zurück</button></div></div>`;
+  o.classList.add('show');
+  o.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { saveSlot(b.dataset.s); flash('Gespeichert auf Platz ' + b.dataset.s); o.classList.remove('show'); });
+  $('spZu').onclick = () => { o.classList.remove('show'); spielMenue(); };
+}
+function spielMenue() {
+  if (E.busy) return;
+  const o = $('menu');
+  o.innerHTML = `<div class="perg"><div class="qkopf">Menü</div>
+   <button class="btn voll" id="smSpeichern">💾 Spiel speichern</button>
+   <button class="btn voll" id="smLaden">📂 Spielstand laden</button>
+   <button class="btn voll" id="smTon">${E.muted ? '🔇 Ton ist aus – einschalten' : '🔊 Ton ist an – ausschalten'}</button>
+   <button class="btn voll" id="smHilfe">❓ So wird gespielt</button>
+   <button class="btn voll" id="smTitel">🏠 Zum Titelbildschirm</button>
+   <p class="klein">„Der Abt“ (Teil 2) – ein Spiel für die Lerngruppe 9 in Religion an der PAGS Külsheim. Entwickelt von Thorsten von Plotho-Kettner.</p>
+   <p class="klein">Angemeldet als <b>${esc(NET.S.benutzer)}</b> · Spielzeit ${Math.round(E.G.playtime / 60)} Min. · ${NET.S.gast ? 'Speichern nur auf diesem Gerät' : 'Speichern online'}</p>
+   <div class="knoepfe"><button class="btn gross" id="smZu">Weiterspielen</button></div></div>`;
+  o.classList.add('show');
+  $('smSpeichern').onclick = () => speicherMenue();
+  $('smLaden').onclick = () => ladeMenue(true);
+  $('smTon').onclick = () => { E.muted = !E.muted; try { localStorage.setItem('kloster_ton', E.muted ? '0' : '1'); } catch (e) { } spielMenue(); };
+  $('smHilfe').onclick = async () => { o.classList.remove('show'); await anleitung(); };
+  $('smTitel').onclick = () => { o.classList.remove('show'); zumMenu(); };
+  $('smZu').onclick = () => o.classList.remove('show');
+}
+
+/* ================= Figur ================= */
+const AVA = { style: 'tonsur', hair: '#4a2c18', skin: '#e8b48c', beard: '' };
+const AWAHL = {
+  wStyle: ['style', [['tonsur', 'Tonsur'], ['kurz', 'kurz'], ['glatze', 'Glatze'], ['locken', 'Locken'], ['lang', 'lang']]],
+  wBeard: ['beard', [['', 'ohne'], ['#4a2c18', ''], ['#1e1612', ''], ['#9a9a9a', ''], ['#c8a050', '']]],
+  wHair: ['hair', [['#4a2c18', ''], ['#1e1612', ''], ['#c8a050', ''], ['#a0482a', ''], ['#7a7a7a', '']]],
+  wSkin: ['skin', [['#f0c8a0', ''], ['#e8b48c', ''], ['#c08a5a', ''], ['#8a5a3c', ''], ['#5a3a26', '']]],
+  
+};
+function avaDraw() {
+  const c = $('avaCv'), g = c.getContext('2d'); g.clearRect(0, 0, 40, 60); g.fillStyle = '#2b241d'; g.fillRect(0, 0, 40, 60);
+  drawPerson(g, 18, 54, { robe: '#1e1a18', style: AVA.style, hair: AVA.hair, skin: AVA.skin, beard: AVA.beard || null, kreuz: true, stab: true }, 0, 0);
+  for (const id in AWAHL) { const [k, opts] = AWAHL[id]; const box = $(id); box.innerHTML = ''; opts.forEach(([v, n]) => { const b = document.createElement('button'); b.className = AVA[k] === v ? 'an' : ''; if (n) b.textContent = n; else { b.style.background = v; b.setAttribute('aria-label', 'Farbe'); } b.onclick = () => { AVA[k] = v; avaDraw(); }; box.appendChild(b); }); }
+}
+function avatarStart() { zeige('scrAva'); avaDraw(); }
+$('avaZurueck').onclick = () => zeige('scrMenu');
+$('avaGo').onclick = async () => {
+  const G = newState({ ...AVA, beard: AVA.beard || null });
+  Object.assign(G, { room: 'abtei', x: 210, y: 138, clock: '05:15', inv: ['plan'], werte: { gem: 50, gebet: 50, kasse: 30, gaeste: 50 }, teil: 2 });
+  Object.assign(G.flags, { torOffen: 1, nagel: 1, kescher: 1, krug: 1, brotGenommen: 1, laptopZu: 1 });
+  await starte(G, false, true);
+};
+
+/* ================= Spiel starten ================= */
+let running = false, lastT = 0;
+async function starte(state, nurUrkunde, neu) {
+  E.G = JSON.parse(JSON.stringify(state));
+  E.G.look = E.G.look || { style: 'kurz', hair: PAL.wd2, skin: PAL.sk };
+  STORY.speakers.ich.name = (NET.S.gast ? 'Du' : NET.S.benutzer) + ' (Abt)';
+  E.verb = 'gehe'; E.obj1 = null; E.bgKey = ''; E.busy = false; E.walking = null; E.fx = null;
+  zeige('scrGame'); drawVerbs(); drawInv(); hud(); setSentence();
+  if (!NET.S.gast) syncStatus('Online'); else syncStatus('Nur dieses Gerät');
+  running = true; lastT = performance.now();
+  if (nurUrkunde) { await urkunde(); return; }
+  if (neu) {
+    E.G.visited = { abtei: 1 };
+    const K = STORY.kapitel[1];
+    autosave('Spielbeginn');
+    await showCard(`<div class="karte kapitel"><div class="uhr">🕰 ${K.clock} Uhr</div><div class="kopf">Kapitel 1</div><h2>${K.titel}</h2><p>${K.text}</p></div>`, 'Los geht’s');
+    await anleitung();
+  } else if (E.G.done) {
+    flash('Du hast das Spiel beendet. Du kannst dich noch umsehen.');
+  } else flash('Spielstand geladen – weiter geht’s!');
+}
+function loop(t) {
+  if (running && E.G) {
+    const dt = Math.min(1000, t - lastT); lastT = t;
+    if (!document.hidden) E.G.playtime += dt / 1000;
+    stepWalk(); render();
+  } else lastT = t;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ================= Eingaben ================= */
+$('scene').addEventListener('pointermove', onMove);
+$('scene').addEventListener('click', onSceneClick);
+$('speech').addEventListener('click', ev => { ev.stopPropagation(); clickAdvance(); });
+document.addEventListener('keydown', ev => { if ((ev.key === ' ' || ev.key === 'Enter') && advance && !document.querySelector('.overlay.show')) { ev.preventDefault(); clickAdvance(); } });
+$('invUp').onclick = () => { E.invPage = Math.max(0, E.invPage - 1); drawInv(); };
+$('invDown').onclick = () => { E.invPage++; drawInv(); };
+$('btnBuch').onclick = () => { if (E.G) openBuch(); };
+$('btnPlan').onclick = () => openPlan();
+$('btnMenu').onclick = () => spielMenue();
+document.addEventListener('visibilitychange', () => { if (document.hidden && E.G && NET.D) { autosave(); sync(true); } });
+window.addEventListener('pagehide', () => { if (E.G && NET.D) { autosave(); sync(true); } });
+try { E.muted = localStorage.getItem('kloster_ton') === '0'; } catch (e) { }
+
+/* ================= Sitzung wiederherstellen ================= */
+(async function () {
+  let s = null; try { s = JSON.parse(sessionStorage.getItem('kloster_session')); } catch (e) { }
+  if (!s || !s.id) return;
+  try {
+    const r = await rpc('kloster_anmelden', { p_benutzer: s.benutzer, p_pin: s.pin, p_neu: false });
+    if (!r.ok) return;
+    NET.S = s; let local = null; try { local = JSON.parse(localStorage.getItem(lsKey())); } catch (e) { }
+    datenSetzen((r.data && Object.keys(r.data).length) ? r.data : null, local);
+    zumMenu();
+  } catch (e) { }
+})();
+</script>
+</body>
+</html>
