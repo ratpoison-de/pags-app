@@ -44,6 +44,8 @@ input,select{font:inherit;padding:9px 11px;border:1px solid #ccc;border-radius:8
 .fehlt{margin:10px 0 0;font-size:.88rem}
 .fehlt b{color:var(--red)}
 #listeEdit textarea{width:100%;min-height:220px;font:inherit;font-size:.92rem;padding:10px;border:1px solid #ccc;border-radius:8px;margin-top:8px}
+.nachtrag{font-size:.72rem;color:#9a4d00;background:#fff1e0;border:1px solid #f0b36b;border-radius:8px;padding:0 6px;margin-left:4px;font-weight:600}
+tr.nachgetragen td{background:#fff8ef}
 .papier{font-size:.72rem;color:var(--muted);border:1px solid #ddd;border-radius:8px;padding:0 5px;margin-left:4px;font-weight:400}
 .info{color:var(--muted);font-size:.85rem;margin:10px 0 0}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -277,8 +279,8 @@ function zeigen(){
   const l = gefiltert(), tb = $('liste');
   $('zahl').textContent = `${l.length} von ${DATEN.length} Abgaben angezeigt` + (WOCHE ? ` · ${wocheText(WOCHE)}` : '');
   if (!l.length) { tb.innerHTML = `<tr><td colspan="7" class="leer">Keine Abgaben${DATEN.length?' für diese Auswahl':''}.</td></tr>`; return; }
-  tb.innerHTML = l.map(a => { const s = STUFEN[a.stufe]; return `<tr data-id="${a.id}"${a.id===AKTIV?' class="aktiv"':''}>
-    <td><b>${esc(a.name)}</b>${a.quelle==='papier' ? '<span class="papier" title="vom Papierbogen erfasst">Papier</span>' : ''}${a.dienste?`<div class="klein">${esc(a.dienste.slice(0,70))}${a.dienste.length>70?' …':''}</div>`:''}</td>
+  tb.innerHTML = l.map(a => { const s = STUFEN[a.stufe]; return `<tr data-id="${a.id}" class="${a.id===AKTIV?'aktiv':''}${istNachtrag(a)?' nachgetragen':''}">
+    <td><b>${esc(a.name)}</b>${a.quelle==='papier' ? '<span class="papier" title="vom Papierbogen erfasst">Papier</span>' : ''}${istNachtrag(a) ? '<span class="nachtrag" title="Keine Abgabe – Bogen vom Lehrer angelegt">nachgetragen</span>' : ''}${a.dienste?`<div class="klein">${esc(a.dienste.slice(0,70))}${a.dienste.length>70?' …':''}</div>`:''}</td>
     <td><span class="st" style="background:${s.farbe}">${s.name}</span></td>
     <td><b>KW ${kwNr(wocheVon(a))}</b><div class="klein">${datumDE(a.datum).slice(0,6)}</div></td>
     <td class="pk">${zahl(a.punkte)} / ${a.max_punkte}</td>
@@ -286,6 +288,9 @@ function zeigen(){
     <td class="klein ein">${new Date(a.eingang).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</td>
     <td class="akt"><button data-pdf="${a.id}">Bewerten</button> <button data-dl="${a.id}" title="PDF herunterladen">⬇</button> <button class="del" data-del="${a.id}">Löschen</button></td></tr>`; }).join('');
 }
+
+// Bögen, die der Lehrer für fehlende Abgaben angelegt hat
+function istNachtrag(a){ return (a.bemerkung||'').startsWith('Keine Abgabe – Bogen vom Lehrer angelegt'); }
 
 // PDF-Seitenleiste
 let AKTIV = null, P_BLOB = null, P_NAME = '', P_URL = null, renderNr = 0;
