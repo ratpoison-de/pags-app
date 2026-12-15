@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lehrerübersicht – Kurz &amp; Knapp: Der Fall LEKTRON</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icon.png">
+<style>
+body{margin:0;font:16px/1.45 Arial,"Liberation Sans",sans-serif;background:#eef2f8;color:#1e2430}
+.wrap{max-width:1200px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 4px;color:#a8322a}
+.box{background:#fff;border:1px solid #c8d2e0;border-radius:10px;padding:14px 16px;margin:12px 0}
+input,select,button{font:inherit;padding:7px 10px;border-radius:7px;border:1px solid #9aa6b8}
+button{background:#a8322a;color:#fff;border-color:#a8322a;cursor:pointer}
+button.leise{background:#fff;color:#a8322a}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid #dde4ee;text-align:left;vertical-align:top}
+th{background:#e2e8f2;position:sticky;top:0;cursor:pointer}
+.bar{height:8px;background:#dde4ee;border-radius:4px;min-width:70px}.bar i{display:block;height:100%;background:#3f8a3a;border-radius:4px}
+.ok{color:#2f7a2f;font-weight:bold}.mute{color:#6a7890;font-size:13px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi div{background:#f6f8fc;border:1px solid #d2dae6;border-radius:8px;padding:8px 14px}.kpi b{display:block;font-size:22px;color:#a8322a}
+.fehler{color:#a4472a}
+.zaehl{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.zaehl h3{margin:0 0 6px;font-size:16px}.zaehl li{margin:2px 0}
+@media print{.noprint{display:none}body{background:#fff}.box{border:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kurz &amp; Knapp – Der Fall LEKTRON · Lehrerübersicht</h1>
+  <div class="mute">Grafikadventure für die Klasse 9a Deutsch (Übungsphase Kurzgeschichte, Borchert: „Nachts schlafen die Ratten doch“) · Pater-Alois-Grimm-Schule Külsheim · Entwickler: Thorsten von Plotho-Kettner · <a href="./">zum Spiel</a></div>
+
+  <div class="box noprint" id="loginBox">
+    <form id="lf"><label>Lehrer-Hauptschlüssel (derselbe wie bei Elternumfrage, Kloster-Adventure &amp; Co.)<br>
+      <input id="key" type="password" autocomplete="current-password" style="width:280px"></label>
+      <button>Anzeigen</button> <span class="fehler" id="fehler"></span></form>
+  </div>
+
+  <div id="inhalt" style="display:none">
+    <div class="box"><div class="kpi" id="kpi"></div></div>
+    <div class="box noprint">
+      Klasse: <select id="filter"><option value="">alle</option></select>
+      <button class="leise" id="neu">↻ Aktualisieren</button>
+      <button class="leise" id="csv">⬇ CSV</button>
+      <button class="leise" onclick="print()">🖨 Drucken</button>
+    </div>
+    <div class="box" style="overflow:auto">
+      <table><thead><tr><th data-s="benutzer">Name</th><th data-s="klasse">Klasse</th><th data-s="kapitel">Kapitel</th><th data-s="seiten">Beweise</th><th data-s="pct">Punkte</th><th data-s="spielzeit">Spielzeit</th><th data-s="zuletzt">Zuletzt</th><th>Sicher bei …</th><th>Will noch üben …</th><th>Notlüge richtig?</th><th class="noprint"></th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+    <div class="box zaehl" id="zaehl"></div>
+    <p class="mute">Kapitel: 1 Empfang (Operatoren) · 2 Lektorat (Inhalt, Merkmale, Dreischritt) · 3 Acht Beweise (Merkmale am Text, Erzählperspektive, Stilmittel, Symbole, Fehler-Detektiv) · 4 LEKTRON (Titel/Notlüge, innere/äußere Handlung, Zeitdeckung, Zitierweise, Deutung) · 5 Reflexion. Punkte zählen nur beim ersten Versuch.</p>
+  </div>
+</div>
+<script src="../../config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function rpc(fn, body) {
+  const c = window.PAGS_CONFIG;
+  const r = await fetch(c.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.supabaseAnonKey, Authorization: 'Bearer ' + c.supabaseAnonKey }, body: JSON.stringify(body) });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) { } throw new Error(m || r.status); }
+  return r.json();
+}
+let KEY = sessionStorage.getItem('kg_lehrer') || '', ROWS = [], SORT = 'klasse', DIR = 1;
+async function laden() {
+  try {
+    const data = await rpc('kg_liste', { schluessel: KEY });
+    sessionStorage.setItem('kg_lehrer', KEY);
+    ROWS = data.map(r => { const f = (r.data && r.data.fortschritt) || {}; const rf = f.reflexion || {}; return { id: r.id, benutzer: r.benutzer, klasse: r.klasse || '–', kapitel: f.kapitel || 0, seiten: f.seiten || 0, punkte: f.punkte || 0, max: f.max || 0, pct: f.max ? Math.round(f.punkte / f.max * 100) : 0, spielzeit: f.spielzeit || 0, fertig: !!f.fertig, zuletzt: f.zuletzt || r.updated_at, sicher: rf.r_sicher || '', ueben: rf.r_ueben || '', luege: rf.r_luege || '', ort: f.ort || '' }; });
+    $('loginBox').style.display = 'none'; $('inhalt').style.display = 'block';
+    const kl = [...new Set(ROWS.map(r => r.klasse))].sort();
+    const sel = $('filter'), cur = sel.value; sel.innerHTML = '<option value="">alle</option>' + kl.map(k => `<option ${k === cur ? 'selected' : ''}>${esc(k)}</option>`).join('');
+    zeichne();
+  } catch (e) { $('fehler').textContent = 'Zugang verweigert oder keine Verbindung.'; KEY = ''; sessionStorage.removeItem('kg_lehrer'); $('loginBox').style.display = 'block'; }
+}
+function liste() { const f = $('filter').value; return ROWS.filter(r => !f || r.klasse === f).sort((a, b) => (a[SORT] > b[SORT] ? 1 : a[SORT] < b[SORT] ? -1 : a.benutzer.localeCompare(b.benutzer)) * DIR); }
+function zaehle(L, k) { const m = {}; L.forEach(r => { if (r[k]) m[r[k]] = (m[r[k]] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><b>${n}×</b> ${esc(t)}</li>`).join('') || '<li class="mute">noch keine Antworten</li>'; }
+function zeichne() {
+  const L = liste();
+  const fertig = L.filter(r => r.fertig).length, avg = L.length ? Math.round(L.reduce((s, r) => s + r.pct, 0) / L.length) : 0;
+  $('kpi').innerHTML = `<div><b>${L.length}</b>Zugänge</div><div><b>${fertig}</b>durchgespielt</div><div><b>${avg} %</b>Ø Punkte</div><div><b>${L.length ? Math.round(L.reduce((s, r) => s + r.spielzeit, 0) / L.length) : 0} Min.</b>Ø Spielzeit</div>`;
+  $('tb').innerHTML = L.map(r => `<tr><td><b>${esc(r.benutzer)}</b><div class="mute">${esc(r.ort)}</div></td><td>${esc(r.klasse)}</td><td>${r.fertig ? '<span class="ok">✔ fertig</span>' : r.kapitel + ' / 5'}</td><td>${r.seiten} / 8</td><td>${r.punkte} / ${r.max} (${r.pct} %)<div class="bar"><i style="width:${r.pct}%"></i></div></td><td>${r.spielzeit} Min.</td><td>${r.zuletzt ? new Date(r.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–'}</td><td>${esc(r.sicher)}</td><td>${esc(r.ueben)}</td><td>${esc(r.luege)}</td><td class="noprint"><button class="leise" data-pin="${r.id}" title="Kennwort zurücksetzen">🔑</button> <button class="leise" data-del="${r.id}" title="Zugang löschen">🗑</button></td></tr>`).join('') || '<tr><td colspan="11">Noch keine Zugänge.</td></tr>';
+  $('zaehl').innerHTML = `<div><h3>Hier fühlen sich die Schüler sicher</h3><ul>${zaehle(L, 'sicher')}</ul></div><div><h3>Das wollen sie noch üben</h3><ul>${zaehle(L, 'ueben')}</ul></div><div><h3>War die Notlüge richtig?</h3><ul>${zaehle(L, 'luege')}</ul></div>`;
+  document.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const r = ROWS.find(x => x.id === b.dataset.pin); const p = prompt(`Neues Kennwort für „${r.benutzer}“ (mind. 4 Zeichen):`); if (!p) return; const ok = await rpc('kg_pin_neu', { schluessel: KEY, eintrag: r.id, neue_pin: p }); alert(ok ? 'Kennwort geändert.' : 'Kennwort zu kurz.'); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const r = ROWS.find(x => x.id === b.dataset.del); if (!confirm(`Zugang „${r.benutzer}“ mit allen Spielständen endgültig löschen?`)) return; await rpc('kg_loeschen', { schluessel: KEY, eintrag: r.id }); laden(); });
+}
+document.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { const s = th.dataset.s; DIR = SORT === s ? -DIR : 1; SORT = s; zeichne(); });
+$('filter').onchange = zeichne; $('neu').onclick = laden;
+$('csv').onclick = () => { const rows = [['Name', 'Klasse', 'Kapitel', 'fertig', 'Beweise', 'Punkte', 'Max', 'Prozent', 'Spielzeit (Min.)', 'Zuletzt', 'Sicher bei', 'Will üben', 'Notlüge richtig?']].concat(liste().map(r => [r.benutzer, r.klasse, r.kapitel, r.fertig ? 'ja' : 'nein', r.seiten, r.punkte, r.max, r.pct, r.spielzeit, r.zuletzt, r.sicher, r.ueben, r.luege])); const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Kurzgeschichte-Adventure_Ergebnisse.csv'; a.click(); };
+$('lf').onsubmit = e => { e.preventDefault(); KEY = $('key').value; $('fehler').textContent = ''; laden(); };
+if (KEY) laden();
+</script>
+</body>
+</html>

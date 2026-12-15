@@ -12,6 +12,7 @@ Entwickelt von **Thorsten von Plotho-Kettner** (t.von.plotho-kettner@pagskuelshe
 | `alltag.html` | Tagesbegleiter: Sekretariat offen/geschlossen, Krankmeldung, Mensa, Ferien 2026/27, Kontakte, Schulordnung, Links – plus **eigene Termine, Notizen und Links** |
 | `bildungswege/` | Klasse 9a: interaktive Übersicht „Wie geht’s weiter nach dem Realschulabschluss?“ – Schaubild, Wegfinder, Abschlüsse, Fahrplan (lokal gespeichert), Quiz, PDF zum Download; Assistent-Figur (Klementine, Bit, Olli aus der Assistent-App) in `bildungswege/buddy.js` |
 | `religion/jesus-quiz/` | Religion Klasse 4a/b: Quizshow „Das große Jesus-Quiz“ für 6 Teams (ca. 60 Min.) zur Klassenarbeit – Runden nach „1, 2 oder 3“, „Wer wird Millionär?“, „Der große Preis“, „Familien-Duell“ und Finale mit Einsatz; Punkte, Joker, Lösungen, Ranking, Siegerehrung, Urkunden; für iPad im Querformat optimiert, Splitscreen mit mitlaufendem Punkte-Logger (Knopf ◫) (als App zum Home-Bildschirm hinzufügbar); PowerPoint im iPad-Format und als 16:9-Beamerfassung zum Download; `logger.html` = Punkte-Logger zur PowerPoint (gespielte Felder werden gesperrt, Punkte automatisch summiert) |
+| `deutsch/kurzgeschichte/` | Deutsch Klasse 9a: Grafikadventure „Kurz & Knapp – Der Fall LEKTRON“ zur Übungsphase Kurzgeschichte (ca. 30–40 Min.), siehe unten |
 | `religion/kloster/` | Religion Klasse 9: Grafikadventure „Die verlorene Regel – ein Tag im Kloster“ im Stil von Zak McKracken (ca. 90 Min.), siehe unten |
 | `werkstatt/` | Lehrkräfte: Prompt-Werkstatt – 45-Minuten-Workshop zum Leitfaden „Claude im Schulalltag“ mit Login und Speicherständen, siehe unten |
 | `smv/` | SMV-Pinnwand: Pinnwand wie Taskcards (Spalten, Karten mit Fotos, Herzen, Abstimmung dafür/dagegen/Enthaltung, Aufgaben mit Wer/Bis wann/erledigt, Kommentare, anonyme Karten, Suche, Klassenfilter, Sortierung) plus Live-Notizblock wie Etherpad mit beliebig vielen Unternotizblöcken als Reiter (Yjs, Autorenfarben, Cursor der anderen, Verlauf mit Wiederherstellen). Moderation mit PIN: sperren, Timer für alle, Karte groß auf alle Bildschirme, Zugangscode, Papierkorb. Jede Änderung wird sofort gespeichert (Supabase, siehe `supabase/smv.sql`), live per Realtime-Broadcast plus Abgleich alle 20 s. Protokoll drucken/PDF, Export .txt/.md/.json, QR-Code. Weitere Treffen: `smv/?b=smv-JJJJ-MM-TT` |
@@ -222,3 +223,15 @@ Link: `https://ratpoison-de.github.io/pags-app/werkstatt/` · QR-Code: `werkstat
 - Gleicher Login wie Teil 1; die Spielstände liegen getrennt unter `data.teil2` (Supabase `kloster_spieler`). Beide Teile führen beim Anmelden lokale und Online-Spielstände pro Teil zusammen. Die Lehrerübersicht zeigt beide Teile.
 
 Link: `https://ratpoison-de.github.io/pags-app/religion/kloster/abt/` · QR-Code: `religion/kloster/abt/abt-qr.png`
+
+
+## Kurz & Knapp – Der Fall LEKTRON (Deutsch 9a, Kurzgeschichte)
+
+`deutsch/kurzgeschichte/` – Point-and-Click-Adventure im Stil von Zak McKracken für die Klasse 9a (Deutsch, M-Niveau) an der PAGS Külsheim, entwickelt von Thorsten von Plotho-Kettner, für die Übungsphase Kurzgeschichte (ca. 30–40 Min.). Schnuppertag im erfundenen Verlag „Kurz & Knapp“: Der Lektorats-Computer LEKTRON 3000 hat Wolfgang Borcherts „Nachts schlafen die Ratten doch“ (1947, gemeinfrei) in ein Märchen verwandelt. Die Spielerin/der Spieler sichert acht Beweise (Merkmale der Kurzgeschichte, nachgewiesen im Dreischritt am Text) und rettet das Original bis zum Druck um 18 Uhr.
+
+- **Inhalte:** Operatoren, Inhalt, Merkmale (unvermittelter Anfang, wenige Figuren/Alltagsmenschen, Zeit & Ort, Wendepunkt, offenes Ende, Alltagssprache, Leitmotiv/Symbol, Nähe zur Figur), Erzählperspektive, Stilmittel und Wirkung, Fehler-Detektiv (Zitat, Zeile, Operator, Fachbegriff), Titel/Notlüge, innere/äußere Handlung, Zeitdeckung, Zitierweise, Deutung, Bezug zum eigenen Leben, Reflexion.
+- **Text mit festen Zeilennummern** (`js/text.js`, 124 Zeilen); alle Zeilenangaben im Spiel werden daraus berechnet. Aufgabentyp „Zeile im Text antippen“.
+- **Login & Speichern:** wie beim Kloster-Adventure, Supabase-Tabelle `public.kg_spieler` (siehe `supabase/kurzgeschichte.sql`). Ohne Anmeldung spielbar (nur dieses Gerät).
+- **Lehrerübersicht:** `deutsch/kurzgeschichte/lehrer.html` mit dem Lehrer-Hauptschlüssel: Fortschritt, Punkte, Spielzeit, Reflexionsantworten (sicher bei / will üben / Notlüge), Kennwort zurücksetzen, Zugang löschen, CSV.
+
+Link: `https://ratpoison-de.github.io/pags-app/deutsch/kurzgeschichte/` · QR-Code: `deutsch/kurzgeschichte/kurzgeschichte-qr.png`
