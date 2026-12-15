@@ -41,7 +41,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .chip.gold{background:var(--gold);color:var(--ink)}.chip.red{background:var(--red)}.chip.ok{background:var(--ok)}
 h1,h2{margin:0;line-height:1.15;text-align:center}
 h2{font-size:2em;margin-bottom:.6em}
-.hint{text-align:center;font-style:italic;color:var(--green);font-size:1.05em;margin-top:auto;padding-top:.6em}
+.hint{text-align:center;font-style:italic;color:var(--green);font-size:1.05em;margin-top:auto;padding-top:.6em;padding-right:7em;padding-left:7em}
 .dark .hint{color:var(--gold)}
 /* Titel */
 .title{justify-content:center;align-items:center;text-align:center}
@@ -116,8 +116,11 @@ h2{font-size:2em;margin-bottom:.6em}
 .pc button{background:var(--c);color:#fff;border-radius:.35em;font-weight:800;font-size:.72em;padding:.35em .45em;white-space:nowrap}
 .pc.got{background:#e3f4ea}
 /* Timer */
-.timer{position:absolute;right:4%;bottom:4%;background:var(--green);color:#fff;border-radius:99px;padding:.35em .9em;font-weight:800;font-size:1em;display:flex;gap:.4em;align-items:center}
-.timer.warn{background:var(--red);animation:pulse .5s infinite alternate}
+.timer{position:absolute;right:3%;bottom:3.5%;background:#fff;color:var(--ink);border:.14em solid var(--green);border-radius:.5em;padding:.1em .55em;font-weight:800;font-size:2.3em;line-height:1.15;display:flex;gap:.3em;align-items:center;font-variant-numeric:tabular-nums;box-shadow:0 .1em .4em rgba(0,0,0,.25)}
+.timer .ico{font-size:.8em;color:var(--green)}
+.timer.run{background:var(--green);color:#fff;border-color:var(--gold)}.timer.run .ico{color:var(--gold)}
+.timer.warn{background:var(--red);border-color:#fff;color:#fff;animation:pulse .5s infinite alternate}.timer.warn .ico{color:#fff}
+.timer.over{background:var(--red);color:#fff;border-color:#fff}.timer.over .ico{color:#fff}
 @keyframes pulse{to{transform:scale(1.1)}}
 /* Ranking */
 .rank{display:flex;flex-direction:column;gap:.45em;margin-top:.3em}
@@ -302,7 +305,7 @@ function body(s, sol) {
     h = `<div class="letters">${L.map((x) => `<span>${x}</span>`).join("")}<div class="pic">${ico(it.icon)}</div></div>` + (sol ? "" : `<div class="hint">Tipp: Das Bild hilft euch! Schreibt das Wort auf.</div>`);
   }
   if (sol) h += ptsPanel(s.id, st);
-  const tmr = sol ? "" : `<button class="timer" id="tmr" data-sec="${TIMES[st.kind]}">${ico("GiStopwatch")}<span>${fmt(TIMES[st.kind])}</span></button>`;
+  const tmr = sol ? "" : `<button class="timer" id="tmr" data-sec="${TIMES[st.kind]}" title="Timer starten">${ico("GiStopwatch")}<span class="tv">${fmt(TIMES[st.kind])}</span></button>`;
   return [false, `<div class="sl${sol ? " sol" : ""}">${head(st, sol, qi)}<h2>${esc(title)}</h2>${h}</div>${tmr}`];
 }
 V.rank = () => {
@@ -324,10 +327,10 @@ let TM = null;
 const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function bindTimer() {
   const el = $("#tmr"); if (!el) return;
-  el.onclick = (e) => { e.stopPropagation(); clearInterval(TM); let left = +el.dataset.sec; const sp = el.querySelector("span"); el.classList.remove("warn"); sp.textContent = fmt(left);
+  el.onclick = (e) => { e.stopPropagation(); clearInterval(TM); let left = +el.dataset.sec; const sp = el.querySelector(".tv"); el.classList.remove("warn", "over"); el.classList.add("run"); sp.textContent = fmt(left);
     TM = setInterval(() => { left--; if (!document.body.contains(el)) return clearInterval(TM); sp.textContent = fmt(Math.max(0, left));
       if (left <= 5 && left > 0) { el.classList.add("warn"); SND.tick(); }
-      if (left <= 0) { clearInterval(TM); el.classList.remove("warn"); sp.textContent = "Zeit!"; SND.end(); } }, 1000); };
+      if (left <= 0) { clearInterval(TM); el.classList.remove("warn", "run"); el.classList.add("over"); sp.textContent = "Zeit!"; SND.end(); } }, 1000); };
 }
 
 // ---------- Darstellung ----------
@@ -391,7 +394,7 @@ function renderHome() {
    <div class="tcount"><span>Wie viele Teams?</span>${[2, 3, 4, 5, 6].map((n) => `<button class="${n === S.n ? "on" : ""}" data-n="${n}">${n}</button>`).join("")}</div>
    <div class="teams">${all.slice(0, S.n).map((t, i) => `<div class="team" style="--c:${t.c}">${badge(t)}<input data-i="${i}" value="${esc(t.name)}" maxlength="14" aria-label="Name von Team ${i + 1}"></div>`).join("")}</div>
    <div><button class="big" id="go">${hasPts() ? "Neues Spiel starten" : "Rallye starten"}</button>${hasPts() || S.i ? `<button class="big alt" id="cont">Weiterspielen (Folie ${S.i + 1})</button>` : ""}</div>
-   <p style="margin-top:18px"><a href="Weihnachts-Rallye_Religion_2a.pptx" download>PowerPoint herunterladen</a> · <a href="logger.html">Punkte-Logger zur PowerPoint</a></p>
+   <p style="margin-top:18px"><a href="Weihnachts-Rallye_Religion_2a.pptx" download>PowerPoint herunterladen</a> · <a href="Antwortkarten_1-2-3_Rallye_2a.pdf" target="_blank">Antwortkarten 1-2-3 (PDF)</a> · <a href="logger.html">Punkte-Logger zur PowerPoint</a></p>
    <p style="color:#bcd3c6;font-size:14px;max-width:640px;margin:10px auto">Bedienung: Weiter mit → , Leertaste oder Wischen. Auf jeder Auflösungsfolie tippst du die Punkte pro Team ein (oder drückst auf +10). Oben stehen immer die Summen.</p></div>`;
   document.querySelectorAll(".tcount button").forEach((b) => b.onclick = () => { S.n = +b.dataset.n; save(); render(); });
   document.querySelectorAll(".team input").forEach((inp) => inp.oninput = () => { S.names[+inp.dataset.i] = inp.value || RALLYE.teams[+inp.dataset.i].name; save(); });
