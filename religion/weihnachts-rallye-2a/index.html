@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Weihnachts-Rallye">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Die große Weihnachts-Rallye – Religion Klasse 2a</title>
+<style>
+:root{--green:#0f3d2e;--green2:#17543f;--red:#c62828;--gold:#f2b705;--ok:#2e8b57;--blue:#3a7bd5;--ink:#1e2b24;--lt:#f2f6f3;--muted:#5a6a60;--cream:#fff6d6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--green);color:#fff;font-family:Arial,Helvetica,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.ico{display:inline-flex;width:1em;height:1em;vertical-align:-.12em}.ico svg{width:100%;height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+/* Kopf */
+.top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0a2c21;flex:none;min-height:54px}
+.brand{font-weight:800;font-size:17px;white-space:nowrap;cursor:pointer}.brand b{color:var(--gold)}
+.score{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.score .t{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;background:rgba(255,255,255,.1);font-weight:800;font-size:16px;transition:transform .3s}
+.score .t.bump{transform:scale(1.2)}
+.tb{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:#fff;border:2px solid #fff;flex:none}
+.tools{display:flex;gap:6px}
+.ib{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.12);font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+/* Bühne */
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;position:relative}
+.stage{position:relative;aspect-ratio:16/9;background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.stage.dark{background:var(--green);color:#fff}
+.snow{position:absolute;opacity:.09;font-size:3.2em;pointer-events:none}.dark .snow{opacity:.18;color:#fff}
+.snow.a{left:2.5%;top:3%}.snow.b{right:3%;top:5%;font-size:2.6em}.snow.c{right:6%;bottom:6%;font-size:3.4em}.snow.d{left:4%;bottom:5%;font-size:2.3em}
+.sl{position:absolute;inset:0;padding:4.5% 5% 3%;display:flex;flex-direction:column}
+.chips{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2em}
+.chip{display:inline-block;border-radius:99px;padding:.35em 1.1em;font-weight:800;font-size:.75em;letter-spacing:.04em;background:var(--green);color:#fff}
+.chip.gold{background:var(--gold);color:var(--ink)}.chip.red{background:var(--red)}.chip.ok{background:var(--ok)}
+h1,h2{margin:0;line-height:1.15;text-align:center}
+h2{font-size:2em;margin-bottom:.6em}
+.hint{text-align:center;font-style:italic;color:var(--green);font-size:1.05em;margin-top:auto;padding-top:.6em}
+.dark .hint{color:var(--gold)}
+/* Titel */
+.title{justify-content:center;align-items:center;text-align:center}
+.title h1{font-size:3.2em;margin:.5em 0 .3em}
+.title .sub{font-style:italic;color:#d7e8de;font-size:1.25em}
+.tteams{display:flex;gap:1.6em;justify-content:center;margin-top:1.4em}
+.tteams div{text-align:center;font-weight:800}
+.tteams .tb{width:2.4em;height:2.4em;font-size:1.3em;margin:0 auto .3em}
+/* Rückblick */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;flex:1}
+.rc{background:var(--lt);border-radius:1em;padding:1em .8em;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.circ{width:3.2em;height:3.2em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1em;margin:0 auto .6em}
+.circ .ico{font-size:1.6em}
+.rc small{display:block;font-weight:800;font-size:.75em;margin-bottom:.3em}
+.rc b{display:block;font-size:1.1em;margin-bottom:.4em}.rc span{font-size:.85em;color:#44524a}
+/* Plan */
+.plan{display:grid;grid-template-columns:repeat(8,1fr);gap:.4em;margin:1em 0 1.5em}
+.plan div{text-align:center}
+.plan .circ{width:3em;height:3em;flex-direction:column;font-weight:800;font-size:1.05em;line-height:1}
+.plan .circ small{font-size:.5em;font-weight:400}
+.plan b{display:block;font-size:.85em}.plan span{font-size:.72em;color:#44524a}
+.box{background:var(--lt);border-radius:.8em;padding:.9em 1.2em;font-size:1em}
+/* Stationen */
+.div{flex-direction:row;align-items:center;gap:5%}
+.div .big{width:22%;aspect-ratio:1;border-radius:50%;background:var(--red);border:.2em solid #fff;display:flex;align-items:center;justify-content:center;font-size:3.6em;flex:none}
+.div h1{text-align:left;font-size:2.6em}.div .topic{color:var(--gold);font-style:italic;font-size:1.25em;margin:.3em 0 1em}
+.div ol{margin:0;padding-left:1.3em;font-size:1.15em}.div li{margin:.35em 0}
+.div .chip{position:absolute;top:6%;left:50%;transform:translateX(-50%)}
+/* abc */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
+.opt{background:var(--lt);border:.18em solid var(--lt);border-radius:1em;padding:1em .6em;text-align:center;min-height:7em}
+.opt .n{width:2.3em;height:2.3em;border-radius:50%;color:#fff;font-weight:800;font-size:1.25em;display:flex;align-items:center;justify-content:center;margin:0 auto .5em}
+.opt p{margin:0;font-weight:800;font-size:1.3em}
+.opt.right{background:#e3f4ea;border-color:var(--ok)}.opt.dim{opacity:.38}
+.sol .opt{min-height:0;padding:.6em}.sol .opt p{font-size:1.05em}.sol .opt .n{font-size:1em}
+.expl{display:flex;align-items:center;gap:1em;background:var(--cream);border-radius:.8em;padding:.7em 1em;margin-top:1em;font-size:1.05em}
+.expl .circ{width:2.4em;height:2.4em;margin:0;background:var(--gold);color:var(--ink);flex:none;font-size:1em}
+/* tf */
+.stmt{font-size:1.9em;font-weight:800;color:var(--green);text-align:center;margin:.2em 0 .7em}
+.tf{display:flex;gap:2em;justify-content:center}
+.tf div{display:flex;align-items:center;gap:.6em;padding:.6em 1.4em;border-radius:.8em;color:#fff;font-weight:800;font-size:1.35em}
+.tf .ico{font-size:1.5em}.tf .dim{background:var(--lt)!important;color:#a7b1ab}
+/* riddle */
+.rid{display:flex;align-items:center;gap:2em}
+.rid ol{flex:1;font-size:1.55em;margin:0;padding-left:1.3em}.rid li{margin:.35em 0}
+.qm{width:7em;height:7em;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.3em;flex:none}.qm .ico{font-size:3em}
+.pic{width:6em;height:6em;border-radius:50%;background:var(--lt);border:.22em solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto;color:var(--green)}.pic .ico{font-size:3.2em}
+/* panto */
+.card{width:14em;margin:0 auto;background:var(--red);border:.25em solid var(--gold);border-radius:1em;color:#fff;text-align:center;padding:1em}
+.card .ico{font-size:3.6em}.card b{display:block;font-size:1.4em;margin:.3em 0}.card small{color:#ffe9a8}
+.secret{margin:1em auto 0;display:block;background:var(--lt);border-radius:.6em;padding:.5em 1em;font-weight:800;color:var(--green);font-size:.9em}
+/* order */
+.scenes{display:grid;grid-template-columns:repeat(5,1fr);gap:.7em}
+.sc{background:var(--lt);border:.12em solid var(--lt);border-radius:.8em;padding:.7em .5em;text-align:center;font-size:.95em}
+.sc .n{width:2.1em;height:2.1em;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:1.2em;display:flex;align-items:center;justify-content:center;margin:0 auto .4em}
+.sc .ico{font-size:2.4em;color:var(--green);display:block;margin:.2em auto .4em}
+.sol .sc{background:#e3f4ea;border-color:var(--ok)}.sol .sc .n{background:var(--ok)}
+/* scramble */
+.letters{display:flex;gap:.5em;justify-content:center;align-items:center;margin:.6em 0}
+.letters>span{width:2.2em;height:2.5em;border-radius:.3em;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.9em}
+.sol .letters>span{background:var(--ok);color:#fff}
+.letters .pic{flex:none;margin:0 0 0 1em;width:4.5em;height:4.5em;font-size:.9em;border-color:var(--green)}
+/* Punkte */
+.pts{margin-top:auto;display:flex;gap:.5em;align-items:stretch;padding-top:.6em}
+.pts .lab{font-weight:800;font-size:.8em;display:flex;flex-direction:column;justify-content:center;width:6.5em;flex:none}
+.pts .lab small{font-weight:400;color:var(--muted)}
+.pc{flex:1;border:.14em solid var(--c);border-radius:.6em;background:var(--lt);padding:.3em .4em;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3em;min-width:0}
+.pc .hd{display:flex;align-items:center;gap:.35em;width:100%;min-width:0}
+.pc .tb{width:1.7em;height:1.7em;font-size:.95em;border-width:1px}
+.pc .nm{font-weight:800;font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pc input{width:2.8em;font:800 1em Arial;text-align:center;border:1px solid #c9d2cc;border-radius:.35em;padding:.2em 0;color:var(--ink);background:#fff}
+.pc button{background:var(--c);color:#fff;border-radius:.35em;font-weight:800;font-size:.72em;padding:.35em .45em;white-space:nowrap}
+.pc.got{background:#e3f4ea}
+/* Timer */
+.timer{position:absolute;right:4%;bottom:4%;background:var(--green);color:#fff;border-radius:99px;padding:.35em .9em;font-weight:800;font-size:1em;display:flex;gap:.4em;align-items:center}
+.timer.warn{background:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+/* Ranking */
+.rank{display:flex;flex-direction:column;gap:.45em;margin-top:.3em}
+.rk{display:flex;align-items:center;gap:.8em;font-weight:800;font-size:1.15em;opacity:0;transform:translateX(-30px);transition:all .6s}
+.rk.show{opacity:1;transform:none}
+.rk .pl{width:2em;text-align:right;color:var(--muted)}
+.rk .bar{height:1.6em;border-radius:.4em;background:var(--c);min-width:.4em;transition:width 1s}
+.rk .tb{width:1.8em;height:1.8em}
+/* Steuerung */
+.nav{display:flex;align-items:center;gap:10px;padding:6px 12px 10px;flex:none}
+.nav .btn{background:var(--gold);color:var(--ink);font-weight:800;border-radius:12px;padding:10px 18px;font-size:17px}
+.nav .btn.alt{background:rgba(255,255,255,.14);color:#fff}
+.nav .cnt{color:#bcd3c6;font-size:14px;margin:0 auto}
+/* Start */
+.home{flex:1;overflow:auto;padding:28px 18px;text-align:center}
+.home h1{font-size:clamp(34px,6vw,64px);margin:.2em 0}
+.home .sub{color:#d7e8de;font-style:italic;font-size:19px}
+.tcount{display:flex;gap:8px;justify-content:center;margin:20px 0 6px;align-items:center;flex-wrap:wrap}
+.tcount button{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:800;font-size:18px}
+.tcount button.on{background:var(--gold);color:var(--ink)}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:1000px;margin:18px auto}
+.team{background:var(--green2);border:2px solid var(--c);border-radius:14px;padding:12px}
+.team .tb{width:58px;height:58px;font-size:30px;margin:0 auto 8px;border-width:3px}
+.team input{width:100%;background:rgba(0,0,0,.25);border:1px solid #3b6b58;border-radius:8px;color:#fff;font:700 17px Arial;padding:6px;text-align:center}
+.big{background:var(--gold);color:var(--ink);font-weight:800;border-radius:14px;padding:14px 26px;font-size:20px;box-shadow:0 4px 0 #a57c00;margin:6px}
+.big.alt{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.home a{color:var(--gold);font-weight:700}
+/* Menü */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:50;align-items:flex-start;justify-content:flex-end}
+.ov.open{display:flex}
+.menu{background:#0a2c21;width:min(380px,92vw);height:100%;overflow:auto;padding:16px}
+.menu h3{margin:14px 0 8px;color:var(--gold)}
+.menu button.it{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);margin:4px 0;font-size:15px}
+.tbl{position:fixed;inset:4% 4%;background:#fff;color:var(--ink);border-radius:14px;z-index:60;display:none;overflow:auto;padding:16px}
+.tbl.open{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #e1e8e3;padding:6px 8px;text-align:center}td:first-child,th:first-child{text-align:left}
+tfoot td{font-weight:800;font-size:16px;background:var(--lt)}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand">⭐ Weihnachts-<b>Rallye</b></div>
+  <div class="score" id="score"></div>
+  <div class="tools">
+    <button class="ib" id="bSound" title="Ton an/aus"></button>
+    <button class="ib" id="bFull" title="Vollbild"></button>
+    <button class="ib" id="bMenu" title="Menü"></button>
+  </div>
+</header>
+<div id="main" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+<div class="ov" id="ov"><div class="menu" id="menu"></div></div>
+<div class="tbl" id="tbl"></div>
+<canvas id="cf"></canvas>
+<script src="data.js"></script>
+<script src="icons.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ico = (k) => `<span class="ico">${ICONS[k] || ""}</span>`;
+const KEY = "pags_weihnachtsrallye2a_v1";
+
+// ---------- Folien aufbauen (wie in der PowerPoint) ----------
+const SLIDES = [{ t: "title" }, { t: "review" }, { t: "plan" }];
+const TASKS = [];
+const R_ST = RALLYE.stations;
+R_ST.forEach((st, si) => {
+  st.short = si === R_ST.length - 1 ? "FINALE" : "STATION " + (si + 1);
+  SLIDES.push({ t: "div", st, si });
+  st.items.forEach((it, qi) => {
+    const id = st.id + "-" + (qi + 1);
+    const label = st.kind === "panto" ? "Pantomime " + (qi + 1) + ": " + it.q : st.kind === "order" ? "Bilder-Reihe" : st.kind === "abc" ? it.q : st.kind === "tf" ? it.q : st.kind === "riddle" ? "Rätsel: " + it.a : "Wort: " + it.a;
+    TASKS.push({ id, st, it, label, max: st.pts });
+    SLIDES.push({ t: "q", st, it, qi, id });
+    SLIDES.push({ t: "a", st, it, qi, id });
+  });
+});
+SLIDES.push({ t: "rank" }, { t: "end" });
+
+// ---------- Zustand ----------
+function fresh() { return { n: RALLYE.defaultTeams, names: RALLYE.teams.map((t) => t.name), pts: {}, i: 0, sound: true, started: false }; }
+let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = fresh(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+window.addEventListener("storage", (e) => { if (e.key === KEY) { try { S = Object.assign(fresh(), JSON.parse(e.newValue)); render(); } catch (x) {} } });
+const teams = () => RALLYE.teams.slice(0, S.n).map((t, i) => ({ ...t, name: S.names[i] || t.name, c: "#" + t.color }));
+const total = (ti) => Object.values(S.pts).reduce((a, arr) => a + (+arr[ti] || 0), 0);
+const badge = (t, cls = "tb") => `<span class="${cls}" style="background:${t.c}">${ico(t.icon)}</span>`;
+
+// ---------- Ton ----------
+let AC = null;
+function tone(seq) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+    let t = AC.currentTime;
+    seq.forEach(([f, d, type]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); t += d * 0.85; });
+  } catch (e) {}
+}
+const SND = { ok: () => tone([[523, .12], [659, .12], [784, .25]]), reveal: () => tone([[659, .1], [784, .1], [988, .2]]),
+  tick: () => tone([[880, .05, "square"]]), end: () => tone([[392, .25, "sawtooth"], [262, .4, "sawtooth"]]),
+  bells: () => tone([[784, .2], [784, .2], [784, .4], [784, .2], [784, .2], [784, .4], [784, .2], [988, .2], [659, .3], [698, .15], [784, .6]]) };
+
+// ---------- Kopfzeile ----------
+function renderScore(bump) {
+  $("#score").innerHTML = S.started ? teams().map((t, i) => `<span class="t${i === bump ? " bump" : ""}" title="Team ${esc(t.name)}">${badge(t)}${total(i)}</span>`).join("") : "";
+  if (bump !== undefined) setTimeout(() => { const e = $("#score").children[bump]; e && e.classList.remove("bump"); }, 400);
+  $("#bSound").innerHTML = ico(S.sound ? "FaVolumeUp" : "FaVolumeMute");
+}
+$("#bFull").innerHTML = ico("FaExpand"); $("#bMenu").innerHTML = ico("FaBars");
+
+// ---------- Folien ----------
+const snow = `<span class="snow a">${ico("GiSnowflake1")}</span><span class="snow b">${ico("GiSnowflake1")}</span><span class="snow c">${ico("GiSnowflake1")}</span><span class="snow d">${ico("GiSnowflake1")}</span>`;
+const COLS = ["#c62828", "#2e8b57", "#3a7bd5"];
+const TIMES = { abc: 20, tf: 10, riddle: 30, panto: 60, order: 180, scramble: 45 };
+
+function head(st, sol, qi) {
+  const n = st.items.length, lbl = sol ? "AUFLÖSUNG" : st.kind === "order" ? "1 AUFGABE" : (st.kind === "panto" ? "KARTE " : "AUFGABE ") + (qi + 1) + " VON " + n;
+  return `<div class="chips"><span class="chip">${st.short} · ${lbl}</span>${sol ? `<span class="chip ok">${ico("FaCheck")} AUFLÖSUNG</span>` : `<span class="chip gold">${st.pts} PUNKTE</span>`}</div>`;
+}
+function ptsPanel(id, st) {
+  const arr = S.pts[id] || [];
+  const quick = st.kind === "order" ? [20, 10] : [st.pts];
+  return `<div class="pts"><div class="lab">Punkte eintragen<small>${quick.join(" / ")} Punkte</small></div>` + teams().map((t, i) => {
+    const v = arr[i] === undefined || arr[i] === "" ? "" : arr[i];
+    return `<div class="pc${+v > 0 ? " got" : ""}" style="--c:${t.c}"><div class="hd">${badge(t)}<span class="nm">${esc(t.name)}</span></div>
+      <input type="number" inputmode="numeric" min="-50" max="99" step="1" data-i="${i}" value="${v}" placeholder="0" aria-label="Punkte für Team ${esc(t.name)}">
+      ${quick.map((q) => `<button data-i="${i}" data-q="${q}" title="${q} Punkte geben">+${q}</button>`).join("")}</div>`;
+  }).join("") + `</div>`;
+}
+function expl(it) { return it.x ? `<div class="expl"><span class="circ">${ico(it.icon || "FaStar")}</span><div>${esc(it.x)}</div></div>` : ""; }
+
+const V = {};
+V.title = () => [true, `<div class="sl title">${snow}<span class="chip gold">LETZTE RELIGIONSSTUNDE VOR WEIHNACHTEN</span><h1>${esc(RALLYE.title)}</h1>
+  <div class="sub">${esc(RALLYE.subtitle)} · ${esc(RALLYE.klasse)}</div>
+  <div class="tteams">${teams().map((t) => `<div>${badge(t)}${esc(t.name)}</div>`).join("")}</div></div>`];
+V.review = () => [false, `<div class="sl">${snow}<div class="chips"><span class="chip red">RÜCKBLICK</span></div><h2>Weißt du noch? Unser Religions-Jahr</h2>
+  <div class="cards">${RALLYE.review.map((r, i) => { const c = ["#2e8b57", "#c62828", "#f2b705", "#3a7bd5"][i];
+    return `<div class="rc"><div class="circ" style="background:${c}">${ico(r.icon)}</div><small style="color:${i === 2 ? "#9a7500" : c}">${esc(r.when)}</small><b>${esc(r.title)}</b><span>${esc(r.text)}</span></div>`; }).join("")}</div>
+  <div class="hint">Was hat dir am besten gefallen? Erzähl es deinem Nachbarn!</div></div>`];
+V.plan = () => [false, `<div class="sl">${snow}<div class="chips"><span class="chip red">SO GEHT DIE RALLYE</span></div><h2>Unsere Rallye in 8 Etappen</h2>
+  <div class="plan">${RALLYE.plan.map(([a, b, m], i, A) => { const c = i === 0 || i === A.length - 1 ? "#f2b705" : i === A.length - 2 ? "#c62828" : "#2e8b57";
+    return `<div><div class="circ" style="background:${c};color:${c === "#f2b705" ? "#1e2b24" : "#fff"}">${m}<small>Min.</small></div><b>${esc(a)}</b><span>${esc(b)}</span></div>`; }).join("")}</div>
+  <div class="box"><b style="color:var(--red)">Unsere Regeln:</b> Wir beraten leise im Team. Wir warten, bis wir dran sind. Wir klatschen für jedes Team – auch wenn es nicht gewinnt!</div></div>`];
+V.div = (s) => [true, `<div class="sl div">${snow}<span class="chip gold">${s.st.short} · CA. ${s.st.min} MIN.</span><div class="big">${ico(s.st.icon)}</div>
+  <div><h1>${esc(s.st.name)}</h1><div class="topic">${esc(s.st.topic)}</div><ol>${s.st.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div></div>`];
+V.q = (s) => body(s, false);
+V.a = (s) => body(s, true);
+function body(s, sol) {
+  const { st, it, qi } = s; let h = "", title = "";
+  if (st.kind === "abc") {
+    title = it.q;
+    h = `<div class="opts">${it.o.map((o, k) => `<div class="opt${sol ? (k === it.a ? " right" : " dim") : ""}"><div class="n" style="background:${COLS[k]}">${k + 1}</div><p>${esc(o)}</p></div>`).join("")}</div>`;
+    h += sol ? expl(it) : `<div class="hint">Beratet euch leise – dann Karte hoch: 1, 2 oder 3!</div>`;
+  }
+  if (st.kind === "tf") {
+    title = "Stimmt das?";
+    h = `<div class="stmt">„${esc(it.q)}“</div><div class="tf"><div class="${sol && !it.a ? "dim" : ""}" style="background:var(--ok)">${ico("FaThumbsUp")}Stimmt!</div><div class="${sol && it.a ? "dim" : ""}" style="background:var(--red)">${ico("FaThumbsDown")}Stimmt nicht!</div></div>`;
+    h += sol ? expl(it) : `<div class="hint">Daumen hoch oder Daumen runter? Alle zeigen gleichzeitig!</div>`;
+  }
+  if (st.kind === "riddle") {
+    title = sol ? `Ich bin ${it.a}!` : "Was bin ich?";
+    h = sol ? `<div class="pic">${ico(it.icon)}</div>${expl(it)}` : `<div class="rid"><ol>${it.q.map((l) => `<li>${esc(l)}</li>`).join("")}</ol><div class="qm">${ico("FaQuestion")}</div></div><div class="hint">Schreibt die Lösung auf euren Zettel!</div>`;
+  }
+  if (st.kind === "panto") {
+    title = sol ? it.q : "Pantomime – ohne Worte!";
+    h = sol ? `<div class="pic">${ico(it.icon)}</div><div class="hint" style="margin-top:.8em">Habt ihr es erraten? Applaus für unser Spielkind!</div>`
+      : `<div class="card">${ico("FaTheaterMasks")}<b>Geheimkarte ${qi + 1}</b><small>Das Spielkind kommt zu mir. Ich flüstere das Wort.</small></div>
+         <button class="secret" id="secret">${ico("FaEye")} Geheimwort für die Lehrkraft – gedrückt halten</button><div class="hint">1 Minute zum Raten – los geht’s!</div>`;
+  }
+  if (st.kind === "order") {
+    title = sol ? "Die richtige Reihenfolge" : "Die Weihnachtsgeschichte – durcheinander!";
+    const list = sol ? it.a.map((k) => it.scenes.find((c) => c.k === k)) : it.scenes;
+    h = `<div class="scenes">${list.map((c, i) => `<div class="sc"><div class="n">${sol ? i + 1 : c.k}</div>${ico(c.icon)}${sol ? "<b>" + c.k + ":</b> " : ""}${esc(c.t)}</div>`).join("")}</div>`;
+    h += sol ? "" : `<div class="hint">Schreibt die Buchstaben in der richtigen Reihenfolge auf!</div>`;
+  }
+  if (st.kind === "scramble") {
+    title = sol ? "Das Wort heißt: " + it.a : "Welches Wort ist das?";
+    const L = sol ? it.a.split("") : it.q.split(" ");
+    h = `<div class="letters">${L.map((x) => `<span>${x}</span>`).join("")}<div class="pic">${ico(it.icon)}</div></div>` + (sol ? "" : `<div class="hint">Tipp: Das Bild hilft euch! Schreibt das Wort auf.</div>`);
+  }
+  if (sol) h += ptsPanel(s.id, st);
+  const tmr = sol ? "" : `<button class="timer" id="tmr" data-sec="${TIMES[st.kind]}">${ico("GiStopwatch")}<span>${fmt(TIMES[st.kind])}</span></button>`;
+  return [false, `<div class="sl${sol ? " sol" : ""}">${head(st, sol, qi)}<h2>${esc(title)}</h2>${h}</div>${tmr}`];
+}
+V.rank = () => {
+  const r = teams().map((t, i) => ({ t, p: total(i) })).sort((a, b) => b.p - a.p);
+  const max = Math.max(1, ...r.map((x) => x.p));
+  let place = 0, last = null;
+  r.forEach((x, k) => { if (x.p !== last) place = k + 1; x.pl = place; last = x.p; });
+  return [false, `<div class="sl">${snow}<div class="chips"><span class="chip red">SIEGEREHRUNG</span><span class="chip gold">${ico("GiTrophyCup")} ENDSTAND</span></div><h2>Und die Sieger sind …</h2>
+    <div class="rank">${r.map((x) => `<div class="rk" style="--c:${x.t.c}"><span class="pl">${x.pl}.</span>${badge(x.t)}<span style="width:6em">${esc(x.t.name)}</span>
+    <span class="bar" style="width:0" data-w="${Math.round((x.p / max) * 55)}%"></span><span>${x.p}</span></div>`).join("")}</div>
+    <div class="hint">Tippen oder → : nächster Platz · Applaus für alle Teams!</div></div>`];
+};
+V.end = () => [true, `<div class="sl title">${snow}<span style="font-size:4em;color:var(--gold)">${ico("GiPolarStar")}</span><h1>Frohe Weihnachten!</h1>
+  <div class="sub" style="font-style:normal">Danke für ein tolles Religions-Jahr bis hierher.<br>Schöne Ferien – und bis zum neuen Jahr!</div>
+  <p style="color:var(--gold);font-weight:800;font-style:italic;font-size:1.2em;margin-top:1.2em">Jesus ist geboren – Gott ist bei uns.</p></div>`];
+
+// ---------- Timer ----------
+let TM = null;
+const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function bindTimer() {
+  const el = $("#tmr"); if (!el) return;
+  el.onclick = (e) => { e.stopPropagation(); clearInterval(TM); let left = +el.dataset.sec; const sp = el.querySelector("span"); el.classList.remove("warn"); sp.textContent = fmt(left);
+    TM = setInterval(() => { left--; if (!document.body.contains(el)) return clearInterval(TM); sp.textContent = fmt(Math.max(0, left));
+      if (left <= 5 && left > 0) { el.classList.add("warn"); SND.tick(); }
+      if (left <= 0) { clearInterval(TM); el.classList.remove("warn"); sp.textContent = "Zeit!"; SND.end(); } }, 1000); };
+}
+
+// ---------- Darstellung ----------
+let RANKSHOW = 0;
+function fit() {
+  const st = $(".stage"); if (!st) return;
+  const w = st.parentElement.clientWidth - 20, h = st.parentElement.clientHeight - 20;
+  const W = Math.min(w, h * 16 / 9); st.style.width = W + "px"; st.style.fontSize = (W / 52) + "px";
+}
+window.addEventListener("resize", fit);
+function render() {
+  renderScore();
+  if (!S.started) return renderHome();
+  const s = SLIDES[S.i]; const [dark, html] = V[s.t](s);
+  $("#main").innerHTML = `<div class="wrap"><div class="stage${dark ? " dark" : ""}" id="stage">${html}</div></div>
+   <div class="nav"><button class="btn alt" id="prev">${ico("FaChevronLeft")} Zurück</button><span class="cnt">Folie ${S.i + 1} von ${SLIDES.length}</span><button class="btn" id="next">Weiter ${ico("FaChevronRight")}</button></div>`;
+  fit(); bindTimer();
+  $("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
+  $("#prev").disabled = S.i === 0;
+  document.querySelectorAll(".pc input").forEach((inp) => {
+    inp.oninput = () => { const i = +inp.dataset.i; const a = S.pts[s.id] || (S.pts[s.id] = []); a[i] = inp.value === "" ? "" : +inp.value; save(); renderScore(i);
+      inp.closest(".pc").classList.toggle("got", +inp.value > 0); };
+    inp.onkeydown = (e) => e.stopPropagation();
+  });
+  document.querySelectorAll(".pc button").forEach((b) => b.onclick = (e) => { e.stopPropagation(); const i = +b.dataset.i, q = +b.dataset.q;
+    const a = S.pts[s.id] || (S.pts[s.id] = []); const cur = +a[i] || 0; a[i] = cur === q ? 0 : q; save();
+    const inp = b.parentElement.querySelector("input"); inp.value = a[i] || ""; b.parentElement.classList.toggle("got", a[i] > 0); renderScore(i); if (a[i]) SND.ok(); });
+  const sec = $("#secret"); if (sec) { const w = s.it.q, orig = sec.innerHTML;
+    const on = (e) => { e.preventDefault(); sec.textContent = "🤫 " + w; }, off = () => sec.innerHTML = orig;
+    sec.onpointerdown = on; sec.onpointerup = off; sec.onpointerleave = off; }
+  if (s.t === "a") SND.reveal();
+  if (s.t === "rank") { RANKSHOW = 0; }
+  if (s.t === "end") { SND.bells(); confetti(); }
+}
+function revealRank() {
+  const rows = document.querySelectorAll(".rk"); if (RANKSHOW >= rows.length) return false;
+  const row = rows[rows.length - 1 - RANKSHOW++]; row.classList.add("show"); const bar = row.querySelector(".bar"); setTimeout(() => bar.style.width = bar.dataset.w, 50);
+  if (RANKSHOW === rows.length) { SND.bells(); confetti(); } else SND.reveal();
+  return true;
+}
+function step(d) {
+  if (d > 0 && SLIDES[S.i].t === "rank" && revealRank()) return;
+  const n = Math.max(0, Math.min(SLIDES.length - 1, S.i + d)); if (n === S.i) return;
+  clearInterval(TM); S.i = n; save(); render();
+}
+document.addEventListener("keydown", (e) => {
+  if (!S.started || e.target.tagName === "INPUT") return;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); step(1); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); step(-1); }
+});
+let TX = null;
+document.addEventListener("touchstart", (e) => { if (e.target.closest(".stage") && !e.target.closest("input,button")) TX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener("touchend", (e) => { if (TX === null) return; const dx = e.changedTouches[0].clientX - TX; TX = null; if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); });
+
+// ---------- Start ----------
+function hasPts() { return Object.values(S.pts).some((a) => a.some((v) => +v)); }
+function renderHome() {
+  const all = RALLYE.teams.map((t, i) => ({ ...t, name: S.names[i] || t.name, c: "#" + t.color }));
+  $("#main").innerHTML = `<div class="home"><div style="color:var(--gold);font-weight:700">Letzte Religionsstunde vor Weihnachten · ${esc(RALLYE.klasse)}</div>
+   <h1>⭐ ${esc(RALLYE.title)}</h1><div class="sub">${esc(RALLYE.subtitle)} · 6 Stationen · ca. 60 Minuten</div>
+   <div class="tcount"><span>Wie viele Teams?</span>${[2, 3, 4, 5, 6].map((n) => `<button class="${n === S.n ? "on" : ""}" data-n="${n}">${n}</button>`).join("")}</div>
+   <div class="teams">${all.slice(0, S.n).map((t, i) => `<div class="team" style="--c:${t.c}">${badge(t)}<input data-i="${i}" value="${esc(t.name)}" maxlength="14" aria-label="Name von Team ${i + 1}"></div>`).join("")}</div>
+   <div><button class="big" id="go">${hasPts() ? "Neues Spiel starten" : "Rallye starten"}</button>${hasPts() || S.i ? `<button class="big alt" id="cont">Weiterspielen (Folie ${S.i + 1})</button>` : ""}</div>
+   <p style="margin-top:18px"><a href="Weihnachts-Rallye_Religion_2a.pptx" download>PowerPoint herunterladen</a> · <a href="logger.html">Punkte-Logger zur PowerPoint</a></p>
+   <p style="color:#bcd3c6;font-size:14px;max-width:640px;margin:10px auto">Bedienung: Weiter mit → , Leertaste oder Wischen. Auf jeder Auflösungsfolie tippst du die Punkte pro Team ein (oder drückst auf +10). Oben stehen immer die Summen.</p></div>`;
+  document.querySelectorAll(".tcount button").forEach((b) => b.onclick = () => { S.n = +b.dataset.n; save(); render(); });
+  document.querySelectorAll(".team input").forEach((inp) => inp.oninput = () => { S.names[+inp.dataset.i] = inp.value || RALLYE.teams[+inp.dataset.i].name; save(); });
+  $("#go").onclick = () => { if (hasPts() && !confirm("Neues Spiel starten? Alle Punkte werden gelöscht.")) return; S.pts = {}; S.i = 0; S.started = true; save(); render(); };
+  const c = $("#cont"); if (c) c.onclick = () => { S.started = true; save(); render(); };
+}
+
+// ---------- Menü & Tabelle ----------
+function openMenu() {
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Menü</b><button class="ib" id="mx">✕</button></div>
+   <button class="it" data-a="home">${ico("FaHome")} Start / Teams ändern</button><button class="it" data-a="tbl">${ico("FaTable")} Punktetabelle</button>
+   <h3>Springen zu …</h3>`;
+  SLIDES.forEach((s, i) => { if (["title", "review", "plan", "div", "rank", "end"].includes(s.t)) {
+    const name = { title: "Titel", review: "Rückblick", plan: "Ablauf", rank: "Siegerehrung", end: "Frohe Weihnachten" }[s.t] || s.st.short + " – " + s.st.name;
+    html += `<button class="it" data-j="${i}">${esc(name)}</button>`; } });
+  html += `<h3>Neu anfangen</h3><button class="it" data-a="reset">${ico("FaRedo")} Alle Punkte löschen</button>`;
+  $("#menu").innerHTML = html; $("#ov").classList.add("open");
+  $("#mx").onclick = closeMenu;
+  $("#menu").querySelectorAll("[data-j]").forEach((b) => b.onclick = () => { S.i = +b.dataset.j; S.started = true; save(); closeMenu(); render(); });
+  $("#menu").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
+    const a = b.dataset.a; closeMenu();
+    if (a === "home") { S.started = false; save(); render(); }
+    if (a === "tbl") openTable();
+    if (a === "reset" && confirm("Wirklich alle Punkte löschen?")) { S.pts = {}; save(); render(); }
+  });
+}
+function closeMenu() { $("#ov").classList.remove("open"); }
+$("#ov").onclick = (e) => { if (e.target.id === "ov") closeMenu(); };
+$("#bMenu").onclick = openMenu;
+$("#brand").onclick = () => { S.started = false; save(); render(); };
+$("#bSound").onclick = () => { S.sound = !S.sound; save(); renderScore(); };
+$("#bFull").onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen(); };
+function openTable() {
+  const T = teams();
+  $("#tbl").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:20px">Punktetabelle</b><button class="ib" style="background:#eef3ef" id="tx">✕</button></div>
+   <table><thead><tr><th>Aufgabe</th>${T.map((t) => `<th>${badge(t)}<br>${esc(t.name)}</th>`).join("")}</tr></thead><tbody>
+   ${TASKS.map((k) => `<tr><td><small style="color:#5a6a60">${k.st.short}</small> ${esc(k.label)}</td>${T.map((t, i) => `<td>${(S.pts[k.id] || [])[i] || ""}</td>`).join("")}</tr>`).join("")}
+   </tbody><tfoot><tr><td>Summe</td>${T.map((t, i) => `<td>${total(i)}</td>`).join("")}</tr></tfoot></table>`;
+  $("#tbl").classList.add("open"); $("#tx").onclick = () => $("#tbl").classList.remove("open");
+}
+
+// ---------- Konfetti ----------
+function confetti() {
+  const c = $("#cf"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#f2b705", "#c62828", "#2e8b57", "#3a7bd5", "#ffffff"];
+  const P = Array.from({ length: 160 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, r: 4 + Math.random() * 6, v: 2 + Math.random() * 3, s: Math.random() * 6, c: cols[Math.random() * 5 | 0] }));
+  let f = 0; (function loop() { x.clearRect(0, 0, c.width, c.height);
+    P.forEach((p) => { p.y += p.v; p.x += Math.sin((f + p.s * 10) / 20); x.fillStyle = p.c; x.fillRect(p.x, p.y, p.r, p.r * .6); });
+    if (++f < 300) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height); })();
+}
+// Bildschirm wach halten
+let WL = null; async function keepAwake() { try { if ("wakeLock" in navigator && !WL && document.visibilityState === "visible") { WL = await navigator.wakeLock.request("screen"); WL.addEventListener("release", () => WL = null); } } catch (e) {} }
+document.addEventListener("click", keepAwake); document.addEventListener("visibilitychange", keepAwake);
+render();
+</script>
+</body>
+</html>

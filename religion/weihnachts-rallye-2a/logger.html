@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Punkte-Logger – Weihnachts-Rallye 2a</title>
+<style>
+:root{--green:#0f3d2e;--gold:#f2b705;--ok:#2e8b57;--ink:#1e2b24;--lt:#f2f6f3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--lt);color:var(--ink)}
+.ico{display:inline-flex;width:1em;height:1em;vertical-align:-.12em}.ico svg{width:100%;height:100%}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:10px 14px}
+header h1{font-size:19px;margin:0 0 8px}header h1 b{color:var(--gold)}
+.sum{display:flex;gap:8px;flex-wrap:wrap}
+.sum div{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:3px 12px 3px 3px;font-weight:800;font-size:17px}
+.tb{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;border:2px solid #fff;font-size:17px;flex:none}
+main{max-width:1000px;margin:0 auto;padding:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar button,.bar a{background:#fff;border:1px solid #c9d2cc;border-radius:10px;padding:8px 12px;font:600 14px Arial;color:var(--ink);text-decoration:none;cursor:pointer}
+.bar select{font:600 14px Arial;padding:7px;border-radius:10px}
+h2{font-size:15px;margin:18px 0 6px;color:var(--green)}
+.task{background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.task.done{border-left:0;background:#eef8f2}
+.task p{margin:0 0 8px;font-size:14px}.task p small{color:#5a6a60}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.cell{display:flex;align-items:center;gap:5px;border:2px solid var(--c);border-radius:10px;padding:4px 6px}
+.cell input{width:48px;font:800 17px Arial;text-align:center;border:1px solid #c9d2cc;border-radius:6px;padding:4px 0}
+.cell button{background:var(--c);color:#fff;border:0;border-radius:6px;font:800 13px Arial;padding:6px 7px;cursor:pointer}
+.cell .tb{width:24px;height:24px;font-size:13px;border-width:1px}
+.rank{background:#fff;border-radius:12px;padding:12px;margin-top:16px}
+.rank div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>⭐ Punkte-Logger · <b>Weihnachts-Rallye 2a</b></h1><div class="sum" id="sum"></div></header>
+<main>
+  <div class="bar"><label>Teams: <select id="n"></select></label><a href="./">Zur Web-App</a><button id="reset">Alle Punkte löschen</button></div>
+  <div id="list"></div>
+  <div class="rank" id="rank"></div>
+</main>
+<script src="data.js"></script>
+<script src="icons.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ico = (k) => `<span class="ico">${ICONS[k] || ""}</span>`;
+const KEY = "pags_weihnachtsrallye2a_v1";
+function fresh() { return { n: RALLYE.defaultTeams, names: RALLYE.teams.map((t) => t.name), pts: {}, i: 0, sound: true, started: false }; }
+let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const teams = () => RALLYE.teams.slice(0, S.n).map((t, i) => ({ ...t, name: S.names[i] || t.name, c: "#" + t.color }));
+const total = (i) => Object.values(S.pts).reduce((a, arr) => a + (+arr[i] || 0), 0);
+const badge = (t) => `<span class="tb" style="background:${t.c}">${ico(t.icon)}</span>`;
+let slide = 3; // Foliennummer in der PowerPoint (1 Titel, 2 Rückblick, 3 Ablauf)
+const groups = RALLYE.stations.map((st, si) => {
+  const short = si === RALLYE.stations.length - 1 ? "Finale" : "Station " + (si + 1); slide++;
+  return { st, short, tasks: st.items.map((it, qi) => { const f = slide + 2; slide += 2;
+    const label = st.kind === "panto" ? "Pantomime: " + it.q : st.kind === "order" ? "Weihnachtsgeschichte ordnen (Lösung " + it.a.join("–") + ")" :
+      st.kind === "abc" ? it.q + " → " + (it.a + 1) : st.kind === "tf" ? "„" + it.q + "“ → " + (it.a ? "stimmt" : "stimmt nicht") : st.kind === "riddle" ? "Rätsel → " + it.a : it.q + " → " + it.a;
+    return { id: st.id + "-" + (qi + 1), label, slide: f, quick: st.kind === "order" ? [20, 10] : [st.pts] }; }) };
+});
+function render() {
+  const T = teams();
+  $("#n").innerHTML = [2, 3, 4, 5, 6].map((n) => `<option ${n === S.n ? "selected" : ""}>${n}</option>`).join("");
+  $("#sum").innerHTML = T.map((t, i) => `<div>${badge(t)}${esc(t.name)}: ${total(i)}</div>`).join("");
+  $("#list").innerHTML = groups.map((g) => `<h2>${g.short} · ${esc(g.st.name)}</h2>` + g.tasks.map((k) => {
+    const a = S.pts[k.id] || [];
+    return `<div class="task${a.some((v) => v !== "" && v !== undefined) ? " done" : ""}"><p><small>Folie ${k.slide}</small> · ${esc(k.label)}</p><div class="row">${T.map((t, i) =>
+      `<div class="cell" style="--c:${t.c}">${badge(t)}<input type="number" inputmode="numeric" data-k="${k.id}" data-i="${i}" value="${a[i] === undefined ? "" : a[i]}" placeholder="0" aria-label="${esc(t.name)}">${k.quick.map((q) => `<button data-k="${k.id}" data-i="${i}" data-q="${q}">+${q}</button>`).join("")}</div>`).join("")}</div></div>`;
+  }).join("")).join("");
+  const r = T.map((t, i) => ({ t, p: total(i) })).sort((a, b) => b.p - a.p);
+  $("#rank").innerHTML = `<b>Endstand</b>` + r.map((x, k) => `<div>${k + 1}. ${badge(x.t)} ${esc(x.t.name)} – ${x.p} Punkte</div>`).join("");
+  document.querySelectorAll(".cell input").forEach((inp) => inp.oninput = () => { const a = S.pts[inp.dataset.k] || (S.pts[inp.dataset.k] = []); a[+inp.dataset.i] = inp.value === "" ? "" : +inp.value; save(); renderSums(); });
+  document.querySelectorAll(".cell button").forEach((b) => b.onclick = () => { const a = S.pts[b.dataset.k] || (S.pts[b.dataset.k] = []); const i = +b.dataset.i, q = +b.dataset.q; a[i] = (+a[i] || 0) === q ? 0 : q; save(); render(); });
+}
+function renderSums() {
+  const T = teams(); $("#sum").innerHTML = T.map((t, i) => `<div>${badge(t)}${esc(t.name)}: ${total(i)}</div>`).join("");
+  const r = T.map((t, i) => ({ t, p: total(i) })).sort((a, b) => b.p - a.p);
+  $("#rank").innerHTML = `<b>Endstand</b>` + r.map((x, k) => `<div>${k + 1}. ${badge(x.t)} ${esc(x.t.name)} – ${x.p} Punkte</div>`).join("");
+}
+$("#n").onchange = () => { S.n = +$("#n").value; save(); render(); };
+$("#reset").onclick = () => { if (confirm("Wirklich alle Punkte löschen?")) { S.pts = {}; save(); render(); } };
+window.addEventListener("storage", (e) => { if (e.key === KEY) { try { S = Object.assign(fresh(), JSON.parse(e.newValue)); render(); } catch (x) {} } });
+render();
+</script>
+</body>
+</html>
