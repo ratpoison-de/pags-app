@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d3557">
+<title>Sich auf der Erde orientieren – Geographie Klasse 5</title>
+<style>
+:root{--red:#A81010;--navy:#1d3557;--navy2:#274a75;--sea:#cfe8f7;--sea2:#9fd0ee;--ink:#1f2933;--mut:#5b6673;--lt:#f3f5f8;--ok:#2e8b57;--gold:#f2b705;--paper:#fbf8ef}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1b2e;font-family:Arial,Helvetica,sans-serif;color:var(--ink);overflow:hidden}
+button{font:inherit;cursor:pointer}
+#view{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:#fff;overflow:hidden}
+.slide{position:absolute;inset:0;padding:54px 80px 60px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.kick{display:inline-block;align-self:flex-start;background:var(--navy);color:#fff;font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;padding:7px 18px;border-radius:99px}
+.kick.r{background:var(--red)}.kick.g{background:var(--ok)}
+h1{font-size:76px;margin:0;line-height:1.08}
+h2{font-size:52px;margin:14px 0 22px;line-height:1.12}
+p,li{font-size:30px;line-height:1.38}
+.foot{position:absolute;left:80px;right:80px;bottom:18px;display:flex;justify-content:space-between;font-size:17px;color:#8a94a0}
+.dark{background:var(--navy);color:#fff}.dark .foot{color:#9fb3cc}.dark .kick{background:#fff;color:var(--navy)}
+.row{display:flex;gap:40px;flex:1;min-height:0;align-items:center}
+.col{flex:1;min-width:0}
+.box{background:var(--lt);border-radius:22px;padding:22px 28px}
+.merk{background:#fff4d6;border-left:10px solid var(--gold);border-radius:14px;padding:16px 24px;font-size:30px;line-height:1.35}
+.merk b{color:var(--red)}
+.dark .merk{color:var(--ink)}
+ul.pts{margin:0;padding-left:0;list-style:none}
+ul.pts li{position:relative;padding-left:44px;margin:0 0 14px}
+ul.pts li:before{content:"";position:absolute;left:6px;top:13px;width:18px;height:18px;border-radius:50%;background:var(--red)}
+.big{font-size:40px;font-weight:700}
+.c{text-align:center}
+/* Schritte */
+[data-s]{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+[data-s].show{opacity:1;transform:none}
+.fadeonly[data-s]{transform:none}
+/* Zeichnen */
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.show .draw,.draw.show{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s ease}
+/* Weltkarte */
+svg{display:block}
+.wmap .sea{fill:var(--sea)}
+.ct{stroke:#fff;stroke-width:.6;stroke-linejoin:round}
+.ct-asien{fill:#f2a65a}.ct-afrika{fill:#e8c547}.ct-nordamerika{fill:#7cb66b}.ct-suedamerika{fill:#b5cf5a}.ct-europa{fill:#c94c4c}.ct-australien{fill:#a77cc9}.ct-antarktika{fill:#e9f2f8;stroke:#b8cbd8}
+.grey .ct{fill:#d9d3c6;stroke:#fff}.grey .ct.hi{fill:var(--red)}
+.clab{font-weight:700;font-size:22px;fill:#1f2933;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;text-anchor:middle}
+.olab{font-style:italic;font-size:19px;fill:#2b6f9e;text-anchor:middle;letter-spacing:.08em}
+.grid line{stroke:#5b7a95;stroke-width:.8;stroke-dasharray:3 3}
+.grid line.eq,.grid line.pm{stroke:var(--red);stroke-width:2;stroke-dasharray:none}
+.glab{font-size:15px;fill:#3d556e;font-weight:700}
+#s-kont.on .ct{animation:pop .7s both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.ct{transform-box:fill-box;transform-origin:center}
+#s-kont .clab{animation:fadein .6s both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* Balken */
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:flex;align-items:center;gap:14px;font-size:24px}
+.bar span:first-child{width:170px;text-align:right;font-weight:700}
+.bar i{display:block;height:38px;border-radius:0 10px 10px 0;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.on .bar i{width:var(--w)}
+.bar em{font-style:normal;color:var(--mut);font-size:21px}
+.affen{font-size:34px;line-height:1.5}
+.affen b{color:var(--red);font-size:44px}
+/* Kreise/Globen */
+canvas.globe{display:block}
+.legend{display:flex;flex-direction:column;gap:12px;font-size:24px}
+.legend div{display:flex;align-items:center;gap:14px}
+.legend svg{flex:none}
+/* Karte/Luftbild */
+.wipewrap{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 6px 26px rgba(0,0,0,.25)}
+.wipebar{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5);cursor:ew-resize}
+.wipebar:after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:99px;padding:8px 10px;font-size:18px;color:var(--navy);white-space:nowrap;font-weight:700}
+.tag{position:absolute;top:14px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:20px;background:rgba(255,255,255,.92)}
+.tag.l{left:14px;color:var(--red)}.tag.r{right:14px;color:var(--navy)}
+table.cmp{border-collapse:collapse;width:100%;font-size:24px}
+table.cmp th,table.cmp td{padding:10px 14px;border-bottom:2px solid #e3e7ec;text-align:left;vertical-align:top}
+table.cmp th{background:var(--navy);color:#fff}
+/* 4 V */
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:10px}
+.vcard{background:var(--lt);border-radius:22px;padding:24px;text-align:center}
+.vcard .v{font-size:40px;font-weight:800;color:var(--red);margin:8px 0}
+.vcard p{font-size:23px;margin:0}
+/* Maßstab */
+.calc{font-size:38px;line-height:1.6;font-weight:700}
+.calc .hl{color:var(--red)}
+.stairs{display:flex;align-items:center;gap:16px;font-size:36px;font-weight:800}
+.stairs .u{background:var(--navy);color:#fff;border-radius:16px;padding:16px 22px}
+.stairs .op{color:var(--red);font-size:26px;text-align:center}
+.zoomrow{display:flex;gap:26px;flex:1;align-items:stretch}
+.zp{flex:1;background:var(--lt);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.zp h3{margin:0;font-size:30px}.zp p{margin:0;font-size:22px}
+.zp .im{flex:1;border-radius:12px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
+/* Quiz */
+.qhead{display:flex;align-items:center;gap:20px}
+.qnum{font-size:22px;color:var(--mut);font-weight:700}
+.qtext{font-size:56px;font-weight:700;margin:26px 0 30px;line-height:1.2}
+.qbody .qtext{font-size:42px;margin:10px 0 20px}
+.qbody .opt{font-size:32px;padding:12px 20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.opts.one{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;gap:20px;background:var(--lt);border:4px solid transparent;border-radius:20px;padding:24px 26px;font-size:40px;font-weight:700;transition:all .5s}
+.opt .L{flex:none;width:58px;height:58px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.rev .opt{opacity:.35}
+.rev .opt.ok{opacity:1;background:#e3f5ea;border-color:var(--ok)}
+.rev .opt.ok .L{background:var(--ok)}
+.rev .opt.ok:after{content:"✓";margin-left:auto;color:var(--ok);font-size:44px}
+.expl{margin-top:auto;background:#e3f5ea;border-left:10px solid var(--ok);border-radius:14px;padding:18px 26px;font-size:32px;line-height:1.35;opacity:0;transform:translateY(20px);transition:all .6s .25s}
+.rev .expl{opacity:1;transform:none}
+.expl b{color:var(--ok)}
+.qbody{display:flex;gap:34px;flex:1;min-height:0}
+.qbody .qfig{flex:0 0 820px;display:flex;align-items:center;justify-content:center}
+.qbody .qmain{flex:1;display:flex;flex-direction:column;min-width:0}
+.timer{margin-left:auto;position:relative;width:86px;height:86px;cursor:pointer}
+.timer svg{transform:rotate(-90deg)}
+.timer span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--navy)}
+.timer.end span{color:var(--red);font-size:22px}
+.rev .timer{opacity:.25}
+.score{display:flex;justify-content:center;gap:30px;margin-top:30px}
+.score div{background:rgba(255,255,255,.1);border-radius:20px;padding:20px 28px;text-align:center;font-size:26px}
+.score b{display:block;font-size:44px;color:var(--gold)}
+/* Steuerung */
+#ctrl{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;opacity:.15;transition:opacity .3s;z-index:9}
+#ctrl:hover{opacity:1}
+#ctrl button{background:#fff;border:0;border-radius:10px;width:46px;height:42px;font-size:20px;color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#prog{position:absolute;left:0;bottom:0;height:7px;background:var(--red);transition:width .4s}
+#ov{position:fixed;inset:0;background:rgba(13,27,46,.96);display:none;overflow:auto;padding:30px;z-index:10}
+#ov.on{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-content:start}
+#ov button{background:#fff;border:0;border-radius:12px;padding:14px;text-align:left;font-size:15px;color:var(--ink);min-height:74px}
+#ov button b{display:block;color:var(--red);font-size:13px;margin-bottom:4px}
+#ov button.cur{outline:4px solid var(--gold)}
+</style>
+</head>
+<body>
+<div id="view"><div id="stage">
+
+<!-- ============ TITEL ============ -->
+<section class="slide dark" id="s-titel" data-title="Titel">
+  <div class="row">
+    <div class="col">
+      <div class="kick">Geographie · Klasse 5</div>
+      <h1 style="margin-top:30px">Sich auf der Erde<br>orientieren</h1>
+      <p style="font-size:32px;color:#cfe0f2;margin-top:28px">Kontinente · Gradnetz · Karte & Luftbild · Maßstab · Himmelsrichtungen · Sonne, Erde & Mond</p>
+      <p style="font-size:26px;color:#9fb3cc;margin-top:40px">Wiederholung vor dem Test – erst der Input, dann das Quiz</p>
+    </div>
+    <div style="flex:0 0 640px;display:flex;justify-content:center"><canvas class="globe" data-globe='{"size":600,"grid":true,"speed":0.12,"tilt":-18}'></canvas></div>
+  </div>
+  <div class="foot"><span>PAGS Külsheim · Lehrer: Thorsten von Plotho-Kettner</span><span>→ Leertaste oder Pfeiltaste</span></div>
+</section>
+
+<!-- ============ ABLAUF ============ -->
+<section class="slide" id="s-plan" data-steps="0" data-title="Ablauf">
+  <div class="kick">Fahrplan</div>
+  <h2>Das wiederholen wir heute</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;flex:1">
+    <div class="box"><div class="big">🌍 1 · Die Erde</div><p>7 Kontinente und die Ozeane</p></div>
+    <div class="box"><div class="big">🌐 2 · Gradnetz</div><p>Breitenkreise, Längenhalbkreise, Orte finden</p></div>
+    <div class="box"><div class="big">🗺️ 3 · Karte & Luftbild</div><p>Was eine Karte ausmacht</p></div>
+    <div class="box"><div class="big">📏 4 · Maßstab</div><p>Von der Karte in die Wirklichkeit rechnen</p></div>
+    <div class="box"><div class="big">🧭 5 · Himmelsrichtungen</div><p>Kompass und Sonnenstand</p></div>
+    <div class="box"><div class="big">☀️ 6 · Sonne, Erde, Mond</div><p>Tag & Nacht, Jahr, Mondphasen</p></div>
+  </div>
+  <div class="merk" style="margin-top:24px">Danach: <b>Quiz mit 20 Fragen</b> (ca. 15 Minuten). Nach jeder Frage siehst du die Lösung.</div>
+  <div class="foot"><span>Geographie · Klasse 5</span><span></span></div>
+</section>
+
+<!-- ============ KONTINENTE ============ -->
+<section class="slide" id="s-kont" data-steps="2" data-title="Kontinente und Ozeane">
+  <div class="kick">1 · Die Erde</div>
+  <h2>Sieben Kontinente – fünf Ozeane</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:0 0 1120px" class="fig" data-fig="kont"></div>
+    <div class="col">
+      <p data-s="1" style="margin-top:0"><b>Kontinente</b> sind die großen Landmassen der Erde.</p>
+      <p data-s="2"><b>Ozeane</b> sind die großen Meere zwischen den Kontinenten. Der größte ist der <b style="color:#2b6f9e">Pazifik</b>.</p>
+      <p data-s="2" style="font-size:24px;color:var(--mut)">Rund ⅔ der Erde sind von Wasser bedeckt – deshalb heißt sie auch „Blauer Planet“.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Kontinente & Ozeane</span><span></span></div>
+</section>
+
+<section class="slide" id="s-groesse" data-steps="2" data-title="Kontinente nach Größe">
+  <div class="kick">1 · Die Erde</div>
+  <h2>Die Kontinente nach ihrer Größe</h2>
+  <div class="row">
+    <div class="col bars">
+      <div class="bar"><span>Asien</span><i style="--w:440px;background:#f2a65a"></i><em>44 Mio. km²</em></div>
+      <div class="bar"><span>Afrika</span><i style="--w:300px;background:#e8c547"></i><em>30 Mio. km²</em></div>
+      <div class="bar"><span>Nordamerika</span><i style="--w:245px;background:#7cb66b"></i><em>24 Mio. km²</em></div>
+      <div class="bar"><span>Südamerika</span><i style="--w:178px;background:#b5cf5a"></i><em>18 Mio. km²</em></div>
+      <div class="bar"><span>Antarktika</span><i style="--w:140px;background:#b8cbd8"></i><em>14 Mio. km²</em></div>
+      <div class="bar"><span>Europa</span><i style="--w:102px;background:#c94c4c"></i><em>10 Mio. km²</em></div>
+      <div class="bar"><span>Australien</span><i style="--w:85px;background:#a77cc9"></i><em>9 Mio. km²</em></div>
+      <p style="font-size:20px;color:var(--mut);margin:6px 0 0 184px">gerundete Werte</p>
+    </div>
+    <div class="col">
+      <div class="merk affen" data-s="1">Merksatz – von groß nach klein:<br>
+        <b>A</b>lle <b>A</b>ffen <b>n</b>aschen <b>s</b>üße <b>A</b>nanas – <b>E</b>lefanten <b>a</b>uch!</div>
+      <p data-s="2" style="margin-top:26px">Europa ist der zweitkleinste Kontinent. Deutschland liegt in der Mitte Europas.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Kontinente & Ozeane</span><span></span></div>
+</section>
+
+<!-- ============ GRADNETZ ============ -->
+<section class="slide dark" id="s-gradnetz" data-steps="1" data-title="Das Gradnetz">
+  <div class="kick">2 · Gradnetz</div>
+  <h2>Das Gradnetz der Erde</h2>
+  <div class="row">
+    <div style="flex:0 0 620px;display:flex;justify-content:center"><canvas class="globe" data-globe='{"size":580,"grid":true,"eq":true,"pm":true,"speed":0.18,"tilt":-20}'></canvas></div>
+    <div class="col">
+      <p>Über die Erde legt man ein Netz aus <b>gedachten Linien</b>. Auf der Erde selbst sind sie nicht zu sehen.</p>
+      <p data-s="1">Mit dem Gradnetz kann man <b>jeden Ort genau angeben</b> – wie bei „Schiffe versenken“.</p>
+      <div class="legend" data-s="1" style="margin-top:20px">
+        <div><svg width="60" height="10"><line x1="0" y1="5" x2="60" y2="5" stroke="#ff6b6b" stroke-width="5"/></svg>Äquator und Nullmeridian</div>
+        <div><svg width="60" height="10"><line x1="0" y1="5" x2="60" y2="5" stroke="#fff" stroke-width="2" opacity=".8"/></svg>weitere Breiten- und Längenlinien</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Das Gradnetz</span><span></span></div>
+</section>
+
+<section class="slide" id="s-breite" data-steps="3" data-title="Breitenkreise">
+  <div class="kick">2 · Gradnetz</div>
+  <h2>Die Breitenkreise</h2>
+  <div class="row">
+    <div style="flex:0 0 640px" class="fig" data-fig="breite"></div>
+    <div class="col">
+      <ul class="pts">
+        <li data-s="1">Der <b>Äquator</b> ist der längste Breitenkreis (0°). Er teilt die Erde in <b>Nord-</b> und <b>Südhalbkugel</b>.</li>
+        <li data-s="2">Nach Norden und nach Süden zählt man je <b>90 Breitenkreise</b>: 1° N … 90° N, 1° S … 90° S.</li>
+        <li data-s="3">Sie verlaufen <b>parallel</b> und werden zu den Polen hin immer <b>kürzer</b>. Die Pole (90°) sind nur noch Punkte.</li>
+      </ul>
+      <div class="merk" data-s="3">Breitenkreise liegen übereinander wie die <b>Sprossen einer Leiter</b>.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Das Gradnetz</span><span></span></div>
+</section>
+
+<section class="slide" id="s-laenge" data-steps="3" data-title="Längenhalbkreise">
+  <div class="kick">2 · Gradnetz</div>
+  <h2>Die Längenhalbkreise (Meridiane)</h2>
+  <div class="row">
+    <div style="flex:0 0 640px" class="fig" data-fig="laenge"></div>
+    <div class="col">
+      <ul class="pts">
+        <li data-s="1">Alle Längenhalbkreise verlaufen vom <b>Nordpol zum Südpol</b> und sind <b>gleich lang</b>.</li>
+        <li data-s="2">Der <b>Nullmeridian</b> (0°) geht durch die Sternwarte von <b>Greenwich</b> in London.</li>
+        <li data-s="3">Man zählt <b>180°</b> nach Osten (O) und <b>180°</b> nach Westen (W). Nullmeridian und 180° teilen die Erde in <b>West-</b> und <b>Osthalbkugel</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Das Gradnetz</span><span></span></div>
+</section>
+
+<section class="slide" id="s-halb" data-steps="2" data-title="Halbkugeln">
+  <div class="kick">2 · Gradnetz</div>
+  <h2>Vier Halbkugeln</h2>
+  <div class="row">
+    <div class="col c"><canvas class="globe" data-globe='{"size":440,"half":"ns","eq":true,"tilt":-8,"rot":-10}'></canvas><p class="big" style="margin:12px 0 0">Nord- und Südhalbkugel</p><p style="margin:4px 0 0">Grenze: <b>Äquator</b></p></div>
+    <div class="col c" data-s="1"><canvas class="globe" data-globe='{"size":440,"half":"wo","pm":true,"tilt":-8,"rot":0}'></canvas><p class="big" style="margin:12px 0 0">West- und Osthalbkugel</p><p style="margin:4px 0 0">Grenze: <b>Nullmeridian</b> (und 180°)</p></div>
+  </div>
+  <div class="merk" data-s="2">Deutschland liegt auf der <b>Nordhalbkugel</b> und auf der <b>Osthalbkugel</b>.</div>
+  <div class="foot"><span>Das Gradnetz</span><span></span></div>
+</section>
+
+<section class="slide" id="s-koord" data-steps="4" data-title="Lage im Gradnetz bestimmen">
+  <div class="kick">2 · Gradnetz</div>
+  <h2>Wo liegt Külsheim im Gradnetz?</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:0 0 940px" class="fig" data-fig="koord"></div>
+    <div class="col">
+      <p data-s="1">① Suche den Ort auf der Karte.</p>
+      <p data-s="2">② Gehe nach <b>links/rechts</b> zum Rand: <b style="color:var(--red)">Breite</b> ablesen → <b>50° N</b></p>
+      <p data-s="3">③ Gehe nach <b>unten/oben</b> zum Rand: <b style="color:#2563eb">Länge</b> ablesen → <b>10° O</b></p>
+      <div class="merk" data-s="4">Külsheim liegt bei etwa<br><b>50° N / 10° O</b>.<br><span style="font-size:24px">Immer zuerst die <b>Breite</b>, dann die <b>Länge</b>!</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Das Gradnetz</span><span></span></div>
+</section>
+
+<!-- ============ KARTE & LUFTBILD ============ -->
+<section class="slide" id="s-luft" data-steps="3" data-title="Luftbild und Karte">
+  <div class="kick">3 · Karte & Luftbild</div>
+  <h2>Vom Luftbild zur Karte</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:0 0 900px">
+      <div class="wipewrap ia" id="wipe"><div class="fig" data-fig="dorf"></div><div class="wipebar"></div><span class="tag l">Karte</span><span class="tag r">Senkrechtluftbild</span></div>
+    </div>
+    <div class="col">
+      <p style="margin-top:0">Ein <b>Senkrechtluftbild</b> wird senkrecht von oben aufgenommen – aus einem Flugzeug oder mit einer Drohne.</p>
+      <p data-s="1">Aus dem Luftbild zeichnet man die <b>Karte</b>. Schieb den Regler hin und her!</p>
+      <p data-s="2" style="font-size:26px;color:var(--mut)">Was fehlt auf der Karte? Was kommt dazu?</p>
+    </div>
+  </div>
+  <div class="foot"><span>Karte & Luftbild</span><span>Regler mit der Maus ziehen</span></div>
+</section>
+
+<section class="slide" id="s-vergl" data-steps="2" data-title="Karte und Luftbild im Vergleich">
+  <div class="kick">3 · Karte & Luftbild</div>
+  <h2>Karte und Luftbild im Vergleich</h2>
+  <table class="cmp">
+    <tr><th style="width:50%">Senkrechtluftbild</th><th>Karte</th></tr>
+    <tr data-s="1"><td>zeigt alles, was man von oben sieht – auch Autos, Schatten, Baumkronen</td><td>zeigt nur das <b>Wichtige</b> (vereinfacht)</td></tr>
+    <tr data-s="1"><td>echte Farben</td><td>Farben und <b>Kartenzeichen</b> (Signaturen), erklärt in der <b>Legende</b></td></tr>
+    <tr data-s="1"><td>keine Namen</td><td><b>Namen</b> von Orten, Straßen, Flüssen</td></tr>
+    <tr data-s="1"><td>Bäume können Straßen und Häuser verdecken</td><td>alles ist gut zu erkennen</td></tr>
+    <tr data-s="2"><td>kein Maßstab, keine Nordrichtung angegeben</td><td><b>Maßstab</b> und <b>Nordpfeil</b> (Norden ist oben)</td></tr>
+  </table>
+  <div class="foot"><span>Karte & Luftbild</span><span></span></div>
+</section>
+
+<section class="slide" id="s-4v" data-steps="4" data-title="Eine Karte ist …">
+  <div class="kick">3 · Karte & Luftbild</div>
+  <h2>Eine Karte ist …</h2>
+  <div class="vgrid">
+    <div class="vcard" data-s="1"><div class="fig" data-fig="v1"></div><div class="v">verkleinert</div><p>Die Wirklichkeit wird viele tausend Mal kleiner gezeichnet (→ Maßstab).</p></div>
+    <div class="vcard" data-s="2"><div class="fig" data-fig="v2"></div><div class="v">vereinfacht</div><p>Unwichtiges wird weggelassen, Häuser und Wege werden einfacher gezeichnet.</p></div>
+    <div class="vcard" data-s="3"><div class="fig" data-fig="v3"></div><div class="v">von oben</div><p>Alles wird so gezeichnet, als ob man senkrecht von oben schaut (Grundriss).</p></div>
+    <div class="vcard" data-s="4"><div class="fig" data-fig="v4"></div><div class="v">erklärt</div><p>Die <b>Legende</b> erklärt alle Farben und Kartenzeichen.</p></div>
+  </div>
+  <div class="foot"><span>Karte & Luftbild</span><span></span></div>
+</section>
+
+<!-- ============ MASSSTAB ============ -->
+<section class="slide" id="s-mass" data-steps="4" data-title="Was bedeutet der Maßstab?">
+  <div class="kick">4 · Maßstab</div>
+  <h2>Was bedeutet 1 : 100 000?</h2>
+  <div class="row" style="flex-direction:column;align-items:flex-start;gap:26px">
+    <p style="margin:0">Der Maßstab sagt, <b>wie stark</b> die Wirklichkeit auf der Karte verkleinert ist.</p>
+    <div class="fig" data-fig="mass" style="width:100%"></div>
+    <div class="stairs" data-s="3">
+      <div class="u">100 000 cm</div><div class="op">: 100<br>→</div><div class="u">1 000 m</div><div class="op">: 1 000<br>→</div><div class="u">1 km</div>
+    </div>
+    <div class="merk" data-s="4" style="align-self:stretch">Trick: Bei der Maßstabszahl <b>5 Nullen wegstreichen</b> – dann weißt du, wie viele <b>km</b> 1 cm auf der Karte sind.<br>1 : 100 000 → 1 cm ≙ 1 km · 1 : 2 500 000 → 1 cm ≙ 25 km</div>
+  </div>
+  <div class="foot"><span>Maßstab</span><span></span></div>
+</section>
+
+<section class="slide" id="s-rechnen" data-steps="4" data-title="Entfernungen berechnen">
+  <div class="kick">4 · Maßstab</div>
+  <h2>Entfernungen berechnen</h2>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:0 0 760px" class="fig" data-fig="lineal"></div>
+    <div class="col">
+      <p data-s="1">① Strecke auf der Karte messen: <b>4 cm</b></p>
+      <p data-s="2">② Mit der Maßstabszahl malnehmen:</p>
+      <div class="calc" data-s="2">4 cm · 25 000 = <span class="hl">100 000 cm</span></div>
+      <div class="calc" data-s="3">= 1 000 m = <span class="hl">1 km</span></div>
+      <div class="merk" data-s="4" style="margin-top:18px"><b>Karte × Maßstabszahl = Wirklichkeit</b><br>Danach in m oder km umrechnen.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Maßstab</span><span></span></div>
+</section>
+
+<section class="slide" id="s-zoom" data-steps="3" data-title="Großer und kleiner Maßstab">
+  <div class="kick">4 · Maßstab</div>
+  <h2>Großer oder kleiner Maßstab?</h2>
+  <div class="zoomrow">
+    <div class="zp" data-s="1"><h3>1 : 5 000</h3><div class="im fig" data-fig="z1"></div><p><b>großer Maßstab:</b> kleines Gebiet, viele Einzelheiten (Ortsplan)</p></div>
+    <div class="zp" data-s="2"><h3>1 : 500 000</h3><div class="im fig" data-fig="z2"></div><p><b>mittlerer Maßstab:</b> eine Region (Straßenkarte)</p></div>
+    <div class="zp" data-s="3"><h3>1 : 100 000 000</h3><div class="im fig" data-fig="z3"></div><p><b>kleiner Maßstab:</b> großes Gebiet, wenige Einzelheiten (Weltkarte)</p></div>
+  </div>
+  <div class="merk" data-s="3" style="margin-top:20px">Je <b>kleiner</b> die Maßstabszahl, desto <b>größer</b> der Maßstab – und desto mehr Einzelheiten.</div>
+  <div class="foot"><span>Maßstab</span><span>Kartenausschnitte vereinfacht</span></div>
+</section>
+
+<!-- ============ HIMMELSRICHTUNGEN ============ -->
+<section class="slide" id="s-kompass" data-steps="3" data-title="Himmelsrichtungen">
+  <div class="kick">5 · Himmelsrichtungen</div>
+  <h2>Die Himmelsrichtungen</h2>
+  <div class="row">
+    <div style="flex:0 0 620px" class="fig" data-fig="kompass"></div>
+    <div class="col">
+      <p data-s="1"><b>Haupthimmelsrichtungen:</b><br>Norden (N), Osten (O), Süden (S), Westen (W)</p>
+      <p data-s="2"><b>Nebenhimmelsrichtungen:</b><br>Nordosten (NO), Südosten (SO), Südwesten (SW), Nordwesten (NW)</p>
+      <div class="merk" data-s="3">Im Uhrzeigersinn: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen!<br><span style="font-size:24px">Auf Karten ist <b>Norden oben</b>. Die Kompassnadel zeigt nach Norden.</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Himmelsrichtungen</span><span></span></div>
+</section>
+
+<section class="slide" id="s-sonnenlauf" data-steps="1" data-title="Die Sonne zeigt die Richtung">
+  <div class="kick">5 · Himmelsrichtungen</div>
+  <h2>Die Sonne zeigt die Richtung</h2>
+  <div class="fig" data-fig="sonnenlauf"></div>
+  <div class="merk" data-s="1" style="margin-top:14px">Im <b>Osten</b> geht die Sonne auf, im <b>Süden</b> nimmt sie ihren Lauf,<br>im <b>Westen</b> will sie untergehn, im <b>Norden</b> ist sie nie zu sehn.</div>
+  <div class="foot"><span>Himmelsrichtungen</span><span>bei uns auf der Nordhalbkugel</span></div>
+</section>
+
+<!-- ============ SONNE ERDE MOND ============ -->
+<section class="slide dark" id="s-sem" data-steps="3" data-title="Sonne, Erde und Mond">
+  <div class="kick">6 · Sonne, Erde & Mond</div>
+  <h2>Sonne, Erde und Mond</h2>
+  <div class="row">
+    <div style="flex:0 0 760px" class="fig" data-fig="system"></div>
+    <div class="col">
+      <p data-s="1"><b style="color:var(--gold)">Sonne:</b> ein <b>Stern</b>. Sie leuchtet selbst. Über 1 Million Erden würden hineinpassen.</p>
+      <p data-s="2"><b style="color:#7cc4ff">Erde:</b> ein <b>Planet</b>. Sie kreist um die Sonne (Abstand ca. 150 Mio. km).</p>
+      <p data-s="3"><b style="color:#d8dde5">Mond:</b> der <b>Begleiter (Trabant)</b> der Erde. Er leuchtet <b>nicht</b> selbst – er wird von der Sonne angestrahlt.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Sonne, Erde & Mond</span><span>Größen und Abstände nicht maßstabsgetreu</span></div>
+</section>
+
+<section class="slide dark" id="s-tag" data-steps="2" data-title="Tag und Nacht">
+  <div class="kick">6 · Sonne, Erde & Mond</div>
+  <h2>Warum gibt es Tag und Nacht?</h2>
+  <div class="row">
+    <div style="flex:0 0 760px;position:relative;height:620px" class="fig" data-fig="tagnacht"></div>
+    <div class="col">
+      <p>Die Erde <b>dreht sich</b> um ihre eigene Achse – in <b>24 Stunden</b> einmal ganz herum.</p>
+      <p data-s="1">Die Seite, die zur Sonne zeigt, hat <b>Tag</b>. Die abgewandte Seite hat <b>Nacht</b>.</p>
+      <p data-s="2">Die Erde dreht sich von <b>Westen nach Osten</b>. Darum sehen wir die Sonne im Osten aufgehen.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Sonne, Erde & Mond</span><span></span></div>
+</section>
+
+<section class="slide dark" id="s-jahr" data-steps="2" data-title="Ein Jahr: die Erde um die Sonne">
+  <div class="kick">6 · Sonne, Erde & Mond</div>
+  <h2>Ein Jahr: die Erde wandert um die Sonne</h2>
+  <div class="fig" data-fig="jahr" style="height:520px"></div>
+  <div class="row" style="flex:0;gap:30px;align-items:flex-start">
+    <p class="col" style="margin:0">Für eine Runde um die Sonne braucht die Erde rund <b>365 Tage</b> = <b>1 Jahr</b>.</p>
+    <p class="col" data-s="1" style="margin:0">Die Erdachse ist <b>schräg</b>. Darum bekommt mal die Nord-, mal die Südhalbkugel mehr Sonne: <b>Jahreszeiten</b>.</p>
+  </div>
+  <div class="foot"><span>Sonne, Erde & Mond</span><span>vereinfacht, nicht maßstabsgetreu</span></div>
+</section>
+
+<section class="slide dark" id="s-mond" data-steps="3" data-title="Die Mondphasen">
+  <div class="kick">6 · Sonne, Erde & Mond</div>
+  <h2>Der Mond und seine Phasen</h2>
+  <div class="row">
+    <div style="flex:0 0 720px" class="fig" data-fig="mondbahn"></div>
+    <div class="col">
+      <p>Der Mond kreist in etwa <b>29½ Tagen</b> (≈ 1 Monat) um die Erde. Die Sonne strahlt immer seine halbe Kugel an.</p>
+      <div class="fig" data-fig="phasen" data-s="1"></div>
+      <div class="merk" data-s="2" style="margin-top:16px"><b>Bauch rechts</b> → zunehmender Mond<br><b>Bauch links</b> → abnehmender Mond</div>
+      <p data-s="3" style="font-size:24px;color:#cfe0f2;margin-top:12px">Wir sehen also unterschiedlich viel von der beleuchteten Seite.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Sonne, Erde & Mond</span><span>Blick von oben auf den Nordpol</span></div>
+</section>
+
+<section class="slide" id="s-zus" data-steps="0" data-title="Das musst du wissen">
+  <div class="kick g">Zusammenfassung</div>
+  <h2>Das musst du für den Test wissen</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1">
+    <div class="box"><div class="big">🌍 Erde</div><p style="font-size:24px">7 Kontinente, 5 Ozeane. Größter Kontinent: Asien. Größter Ozean: Pazifik.</p></div>
+    <div class="box"><div class="big">🌐 Gradnetz</div><p style="font-size:24px">Äquator 0°, Breite bis 90° N/S. Nullmeridian (Greenwich) 0°, Länge bis 180° O/W. Erst Breite, dann Länge.</p></div>
+    <div class="box"><div class="big">🗺️ Karte</div><p style="font-size:24px">verkleinert, vereinfacht, von oben, erklärt (Legende). Luftbild: alles sichtbar, keine Namen.</p></div>
+    <div class="box"><div class="big">📏 Maßstab</div><p style="font-size:24px">1 : 100 000 → 1 cm ≙ 1 km. Karte × Maßstabszahl = Wirklichkeit.</p></div>
+    <div class="box"><div class="big">🧭 Richtungen</div><p style="font-size:24px">N – O – S – W (Nie Ohne Seife Waschen), dazu NO, SO, SW, NW. Sonne: Osten → Süden → Westen.</p></div>
+    <div class="box"><div class="big">☀️ Sonne & Co.</div><p style="font-size:24px">Drehung in 24 h → Tag/Nacht. 365 Tage um die Sonne → Jahr. Mond: ca. 29½ Tage, Phasen.</p></div>
+  </div>
+  <div class="foot"><span>Zusammenfassung</span><span></span></div>
+</section>
+
+<section class="slide dark" id="s-quizstart" data-steps="0" data-title="Quiz – Start">
+  <div class="kick">Quiz</div>
+  <div class="row">
+    <div class="col">
+      <h1 style="font-size:86px">Jetzt bist du dran!</h1>
+      <ul class="pts" style="margin-top:30px">
+        <li>20 Fragen, jeweils <b>30 Sekunden</b></li>
+        <li>Kreuze A, B, C oder D auf deinem <b>Antwortzettel</b> an.</li>
+        <li>Nach jeder Frage kommt die <b>Lösung</b> – zähl deine Punkte!</li>
+      </ul>
+    </div>
+    <div style="flex:0 0 460px;font-size:250px;text-align:center">🧭</div>
+  </div>
+  <div class="foot"><span>Quiz · ca. 15 Minuten</span><a href="antwortzettel.html" target="_blank" style="color:inherit">🖨 Antwortzettel zum Ausdrucken</a></div>
+</section>
+
+<div id="quiz"></div>
+
+<section class="slide dark" id="s-ende" data-steps="1" data-title="Auswertung">
+  <div class="kick">Quiz · Auswertung</div>
+  <h1 style="margin-top:20px">Wie viele Punkte hast du?</h1>
+  <div class="score">
+    <div><b>18–20</b>Super! Du bist bereit für den Test.</div>
+    <div><b>14–17</b>Gut! Schau dir deine Fehler noch einmal an.</div>
+    <div><b>unter 14</b>Wiederhole die Zusammenfassung und frag nach.</div>
+  </div>
+  <p data-s="1" class="c" style="margin-top:50px;font-size:34px">Notiere dir die Nummern der Fragen, die du falsch hattest – genau diese Themen übst du bis zum Test.</p>
+  <div class="foot"><span>Geographie · Klasse 5 · PAGS Külsheim</span><span>Viel Erfolg beim Test!</span></div>
+</section>
+
+<div id="prog"></div>
+</div></div>
+
+<div id="ctrl">
+  <button id="bPrev" title="zurück (←)">◀</button>
+  <button id="bNext" title="weiter (→)">▶</button>
+  <button id="bOv" title="Übersicht (Ü)">☰</button>
+  <button id="bQuiz" title="zum Quiz (Q)">?</button>
+  <button id="bFs" title="Vollbild (F)">⛶</button>
+</div>
+<div id="ov"></div>
+
+<script src="lib.js"></script>
+<script src="geo.js"></script>
+<script>
+"use strict";
+/* ================= Hilfen ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LANDGEO=topojson.feature(LAND_TOPO,LAND_TOPO.objects.land);
+const X=lon=>(lon+180)/360*GEO.W, Y=lat=>(90-lat)/180*GEO.H;
+const CONTS=[["asien","Asien",95,50],["afrika","Afrika",20,6],["nordamerika","Nordamerika",-100,46],["suedamerika","Südamerika",-60,-14],["antarktika","Antarktika",0,-80],["europa","Europa",18,55],["australien","Australien",134,-25]];
+const OCEANS=[["Pazifik",-150,2],["Pazifik",152,12],["Atlantik",-36,20],["Indischer Ozean",78,-18],["Nordpolarmeer",-20,80],["Südpolarmeer",60,-60]];
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+
+function worldSVG(o={}){
+  const vb=o.vb||"-70 -12 1340 640";
+  let s=`<svg class="wmap ${o.grey?'grey':''}" viewBox="${vb}" width="100%"><rect class="sea" x="0" y="0" width="${GEO.W}" height="${GEO.H}"/>`;
+  CONTS.forEach(([k],i)=>{s+=`<path class="ct ct-${k}${o.hi===k?' hi':''}" style="animation-delay:${i*.25}s" d="${GEO.cont[k]}"/>`});
+  if(o.grid){
+    const st=o.step||30;s+='<g class="grid">';
+    for(let lo=-180;lo<=180;lo+=st)s+=`<line class="${lo===0?'pm':''}" x1="${X(lo)}" y1="0" x2="${X(lo)}" y2="${GEO.H}"/>`;
+    for(let la=-90;la<=90;la+=st)s+=`<line class="${la===0?'eq':''}" x1="0" y1="${Y(la)}" x2="${GEO.W}" y2="${Y(la)}"/>`;
+    s+='</g>';
+    for(let la=-60;la<=60;la+=st)s+=`<text class="glab" ${o.big?'style="font-size:28px"':''} x="-8" y="${Y(la)+8}" text-anchor="end">${la===0?'0°':Math.abs(la)+'° '+(la>0?'N':'S')}</text>`;
+    for(let lo=-180;lo<=180;lo+=st*2)s+=`<text class="glab" ${o.big?'style="font-size:28px"':''} x="${X(lo)}" y="${GEO.H+(o.big?30:20)}" text-anchor="middle">${lo===0?'0°':Math.abs(lo)+'° '+(lo>0?'O':'W')}</text>`;
+  }
+  if(o.labels)CONTS.forEach(([k,n,lo,la],i)=>{s+=`<text class="clab" style="animation-delay:${1.6+i*.15}s" x="${X(lo)}" y="${Y(la)}">${n}</text>`});
+  if(o.oceans)OCEANS.forEach(([n,lo,la])=>{s+=`<text class="olab" data-s="2" x="${X(lo)}" y="${Y(la)}">${n}</text>`});
+  return s+(o.extra||'')+'</svg>';
+}
+
+/* Mondphase: p 0=Neumond, .25 zunehmender Halbmond, .5 Vollmond, .75 abnehmender Halbmond */
+function moonPath(p,r){
+  p=((p%1)+1)%1;const rx=Math.abs(Math.cos(2*Math.PI*p))*r;
+  if(p<.5){const sw=p<.25?0:1;return `M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 ${sw} 0,${-r}Z`}
+  const sw=p>.75?1:0;return `M0,${-r} A${r},${r} 0 0 0 0,${r} A${rx},${r} 0 0 ${sw} 0,${-r}Z`;
+}
+function moonSVG(p,r,dark='#33404f'){return `<circle r="${r}" fill="${dark}"/><path d="${moonPath(p,r)}" fill="#f4f1de"/>`}
+
+/* ================= Figuren ================= */
+const FIG={};
+FIG.kont=()=>worldSVG({labels:true,oceans:true});
+
+FIG.breite=()=>{const cx=270,cy=290,r=240;let s=`<svg viewBox="0 0 680 590" width="100%"><defs><radialGradient id="gb" cx="40%" cy="35%"><stop offset="0" stop-color="#bfe3fb"/><stop offset="1" stop-color="#5aa1d6"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gb)"/>`;
+  const lats=[[0,1],[30,2],[-30,2],[60,2],[-60,2]];
+  lats.forEach(([la,st])=>{const y=cy-r*Math.sin(la*Math.PI/180),rx=r*Math.cos(la*Math.PI/180),ry=rx*.16;const col=la===0?'#A81010':'#fff';
+    s+=`<g data-s="${st}" class="fadeonly"><path pathLength="1" class="draw" d="M${cx-rx},${y} A${rx},${ry} 0 0 0 ${cx+rx},${y}" fill="none" stroke="${col}" stroke-width="${la===0?6:3}"/><path d="M${cx-rx},${y} A${rx},${ry} 0 0 1 ${cx+rx},${y}" fill="none" stroke="${col}" stroke-width="${la===0?3:2}" opacity=".35"/>
+    <text x="${cx+rx+12}" y="${y+8}" font-size="24" font-weight="700" fill="${la===0?'#A81010':'#1d3557'}">${la===0?'0° Äquator':Math.abs(la)+'° '+(la>0?'N':'S')}</text></g>`});
+  s+=`<g data-s="3" class="fadeonly"><circle cx="${cx}" cy="${cy-r}" r="8" fill="#1d3557"/><circle cx="${cx}" cy="${cy+r}" r="8" fill="#1d3557"/><text x="${cx+16}" y="${cy-r-6}" font-size="24" font-weight="700" fill="#1d3557">90° N Nordpol</text><text x="${cx+16}" y="${cy+r+26}" font-size="24" font-weight="700" fill="#1d3557">90° S Südpol</text></g>
+  <g data-s="1" class="fadeonly" font-size="28" font-weight="800" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#1d3557;stroke-width:5px"><text x="${cx}" y="${cy-95}">Nordhalbkugel</text><text x="${cx}" y="${cy+120}">Südhalbkugel</text></g></svg>`;return s};
+
+FIG.laenge=()=>{const cx=320,cy=290,r=240;let s=`<svg viewBox="-30 0 700 600" width="100%"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gb2)"/><defs><radialGradient id="gb2" cx="40%" cy="35%"><stop offset="0" stop-color="#bfe3fb"/><stop offset="1" stop-color="#5aa1d6"/></radialGradient></defs>`;
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.16}" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>`;
+  [-60,-30,30,60,90,-90].forEach(L=>{const rx=Math.abs(Math.sin(L*Math.PI/180))*r,sw=L>0?1:0;
+    s+=`<g data-s="1" class="fadeonly"><path pathLength="1" class="draw" d="M${cx},${cy-r} A${rx},${r} 0 0 ${sw} ${cx},${cy+r}" fill="none" stroke="#fff" stroke-width="3"/></g>`;
+    if(Math.abs(L)<90)s+=`<text data-s="3" class="fadeonly" x="${cx+(L>0?1:-1)*rx}" y="${cy+r*.16+30}" text-anchor="middle" font-size="22" font-weight="700" fill="#1d3557">${Math.abs(L)}° ${L>0?'O':'W'}</text>`});
+  s+=`<g data-s="2" class="fadeonly"><line pathLength="1" class="draw" x1="${cx}" y1="${cy-r}" x2="${cx}" y2="${cy+r}" stroke="#A81010" stroke-width="7"/><circle cx="${cx}" cy="${cy-r*Math.sin(51.5*Math.PI/180)}" r="10" fill="#fff" stroke="#A81010" stroke-width="4"/><text x="${cx+18}" y="${cy-r*.78+8}" font-size="23" font-weight="800" fill="#A81010" style="paint-order:stroke;stroke:#fff;stroke-width:5px">Greenwich (London)</text><text x="${cx}" y="${cy+r+34}" text-anchor="middle" font-size="24" font-weight="700" fill="#A81010">0° Nullmeridian</text></g>
+  <g data-s="1" class="fadeonly"><circle cx="${cx}" cy="${cy-r}" r="8" fill="#1d3557"/><circle cx="${cx}" cy="${cy+r}" r="8" fill="#1d3557"/><text x="${cx}" y="${cy-r-14}" text-anchor="middle" font-size="22" font-weight="700" fill="#1d3557">Nordpol</text></g>
+  <g data-s="3" class="fadeonly"><text x="${cx-r+10}" y="${cy-r+20}" text-anchor="end" font-size="28" font-weight="800" fill="#1d3557">← Westen</text><text x="${cx+r-10}" y="${cy-r+20}" font-size="28" font-weight="800" fill="#1d3557">Osten →</text></g></svg>`;return s};
+
+FIG.koord=()=>{ // Europa-Ausschnitt lon -15..45, lat 35..65
+  const vb="528 74 246 124";let g='<g class="grid">';
+  for(let lo=-10;lo<=40;lo+=10)g+=`<line style="stroke-width:.4" class="${lo===0?'pm':''}" x1="${X(lo)}" y1="${Y(66)}" x2="${X(lo)}" y2="${Y(34)}"/>`;
+  for(let la=40;la<=60;la+=10)g+=`<line style="stroke-width:.4" x1="${X(-16)}" y1="${Y(la)}" x2="${X(46)}" y2="${Y(la)}"/>`;
+  g+='</g>';
+  for(let lo=-10;lo<=40;lo+=10)g+=`<text x="${X(lo)}" y="${Y(34)+7}" font-size="5" font-weight="700" fill="#2563eb" text-anchor="middle">${lo===0?'0°':Math.abs(lo)+'° '+(lo>0?'O':'W')}</text>`;
+  for(let la=40;la<=60;la+=10)g+=`<text x="${X(-16)-1.5}" y="${Y(la)+1.7}" font-size="5" font-weight="700" fill="#A81010" text-anchor="end">${la}° N</text>`;
+  const kx=X(9.52),ky=Y(49.67);
+  g+=`<g data-s="2" class="fadeonly"><line pathLength="1" class="draw" x1="${kx}" y1="${ky}" x2="${X(-16)}" y2="${ky}" stroke="#A81010" stroke-width="1.1" stroke-dasharray="1"/></g>
+  <g data-s="3" class="fadeonly"><line pathLength="1" class="draw" x1="${kx}" y1="${ky}" x2="${kx}" y2="${Y(34)}" stroke="#2563eb" stroke-width="1.1"/></g>
+  <g data-s="1" class="fadeonly"><circle cx="${kx}" cy="${ky}" r="2.2" fill="#fff" stroke="#A81010" stroke-width="1.2"><animate attributeName="r" values="2;3.4;2" dur="1.4s" repeatCount="indefinite"/></circle><text x="${kx+3.5}" y="${ky-3}" font-size="5.4" font-weight="700" fill="#1f2933" style="paint-order:stroke;stroke:#fff;stroke-width:1.4px">Külsheim</text></g>`;
+  return worldSVG({vb,extra:g})};
+
+/* --- Dorf: Luftbild und Karte --- */
+const RIVER="M-10,70 C140,60 220,150 320,190 S500,290 540,370 S690,470 820,480";
+const ROAD="M-10,300 C190,300 300,248 420,248 S650,228 820,175";
+const LANE="M425,248 C445,200 470,140 520,-10";
+const HOUSES=[[350,150,30,22,-15],[392,168,28,20,-15],[432,186,30,22,-12],[470,200,26,20,-10],[350,280,30,22,5],[392,282,28,22,5],[432,282,32,20,3],[474,272,28,22,0],[512,265,30,22,-5],[560,258,28,20,-8],[600,250,30,22,-10],[555,190,28,22,-8],[600,190,26,20,-10],[640,205,28,20,-12],[650,262,30,20,-12],[690,240,28,20,-14],[470,120,26,20,20],[505,95,28,20,20],[380,330,28,22,8],[420,330,30,20,6]];
+function dorfSVG(){
+  seed=11;
+  let A=`<g id="luft"><rect width="800" height="500" fill="#7fa65a"/>`;
+  [["M-10,-10 L260,-10 L300,140 L-10,170Z","#c9b36a"],["M-10,170 L300,140 L330,230 L-10,290Z","#8fb35a"],["M-10,320 L240,310 L260,520 L-10,520Z","#a9c063"],["M260,330 L560,420 L520,520 L260,520Z","#d7c27c"],["M700,300 L820,260 L820,520 L640,520Z","#9cb85b"]].forEach(([d,c],i)=>{A+=`<path d="${d}" fill="${c}"/>`;for(let k=0;k<14;k++)A+=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.05)" stroke-width="2" transform="translate(${k*9-60},0)" clip-path="url(#fc${i})"/>`;A+=`<clipPath id="fc${i}"><path d="${d}"/></clipPath>`});
+  A+=`<path d="M600,-10 L820,-10 L820,140 C760,150 700,110 660,80 C625,50 600,30 600,-10Z" fill="#3d6b35"/>`;
+  for(let i=0;i<70;i++){const x=600+rnd()*220,y=-5+rnd()*150;if(y>150-(x-600)*.1&&x<760)continue;A+=`<circle class="tr" cx="${x}" cy="${y}" r="${9+rnd()*6}" fill="url(#tree)"/>`}
+  A+=`<path d="${RIVER}" fill="none" stroke="#3f7f8f" stroke-width="28"/><path d="${RIVER}" fill="none" stroke="#5c9aa8" stroke-width="16"/>`;
+  A+=`<g transform="rotate(-8 195 405)"><rect x="120" y="360" width="150" height="90" fill="#5d9c47" stroke="#fff" stroke-width="2"/><line x1="195" y1="360" x2="195" y2="450" stroke="#fff" stroke-width="2"/><circle cx="195" cy="405" r="14" fill="none" stroke="#fff" stroke-width="2"/><rect x="110" y="350" width="170" height="110" fill="none" stroke="#b5533c" stroke-width="7" rx="40"/></g>`;
+  A+=`<path d="${ROAD}" fill="none" stroke="#6d6d6d" stroke-width="18"/><path d="${ROAD}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="10 10"/><path d="${LANE}" fill="none" stroke="#7a7a7a" stroke-width="10"/>`;
+  A+=`<g id="cars"></g><g id="rtrees"></g>`;
+  HOUSES.forEach(([x,y,w,h,r])=>{A+=`<g transform="rotate(${r} ${x+w/2} ${y+h/2})"><rect x="${x+4}" y="${y+5}" width="${w}" height="${h}" fill="rgba(0,0,0,.35)"/><rect x="${x}" y="${y}" width="${w}" height="${h/2}" fill="#b4533d"/><rect x="${x}" y="${y+h/2}" width="${w}" height="${h/2}" fill="#8e3b2a"/><line x1="${x}" y1="${y+h/2}" x2="${x+w}" y2="${y+h/2}" stroke="#5d2418" stroke-width="1.2"/></g>`});
+  A+=`<g transform="rotate(-6 545 160)"><rect x="512" y="148" width="70" height="30" fill="rgba(0,0,0,.35)" transform="translate(5,6)"/><rect x="510" y="145" width="70" height="15" fill="#9aa0a6"/><rect x="510" y="160" width="70" height="15" fill="#7a8087"/><rect x="580" y="148" width="22" height="24" fill="#5d636a"/><circle cx="591" cy="160" r="5" fill="#2e3338"/></g>`;
+  A+=`<g transform="rotate(4 335 355)"><rect x="305" y="345" width="80" height="34" fill="rgba(0,0,0,.3)" transform="translate(5,6)"/><rect x="300" y="340" width="80" height="34" fill="#cfcfcf"/><rect x="300" y="340" width="80" height="34" fill="none" stroke="#a5a5a5" stroke-width="3"/><rect x="300" y="374" width="26" height="30" fill="#c4c4c4"/></g>`;
+  for(let i=0;i<14;i++){const x=330+rnd()*360,y=120+rnd()*200;A+=`<circle cx="${x}" cy="${y}" r="${6+rnd()*5}" fill="url(#tree)"/>`}
+  A+=`</g>`;
+  let M=`<g id="karte"><rect width="800" height="500" fill="#fbf8ef"/><path d="M600,-10 L820,-10 L820,140 C760,150 700,110 660,80 C625,50 600,30 600,-10Z" fill="#cde6c0" stroke="#6aa35a" stroke-width="1.5"/>`;
+  seed=5;for(let i=0;i<16;i++){const x=640+rnd()*160,y=8+rnd()*100;if(y>140-(x-600)*.2)continue;M+=`<g transform="translate(${x},${y})"><circle r="5" fill="none" stroke="#3f7f36" stroke-width="1.5"/><line x1="0" y1="5" x2="0" y2="10" stroke="#3f7f36" stroke-width="1.5"/></g>`}
+  M+=`<path id="rv" d="${RIVER}" fill="none" stroke="#5aa9e6" stroke-width="16"/><g transform="rotate(-8 195 405)"><rect x="110" y="350" width="170" height="110" rx="40" fill="#e3f0d8" stroke="#555" stroke-width="2"/></g>`;
+  M+=`<path d="${ROAD}" fill="none" stroke="#333" stroke-width="18"/><path id="rd" d="${ROAD}" fill="none" stroke="#f6c343" stroke-width="14"/><path d="${LANE}" fill="none" stroke="#333" stroke-width="10"/><path d="${LANE}" fill="none" stroke="#fff" stroke-width="7"/>`;
+  M+=`<g id="mbridge"></g>`;
+  HOUSES.forEach(([x,y,w,h,r])=>{M+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#7d6a64" transform="rotate(${r} ${x+w/2} ${y+h/2})"/>`});
+  M+=`<g transform="rotate(-6 545 160)"><rect x="510" y="145" width="70" height="30" fill="#7d6a64"/><rect x="580" y="148" width="22" height="24" fill="#7d6a64"/></g><g transform="translate(556,132)"><circle r="11" fill="#fff" stroke="#1d3557" stroke-width="2"/><path d="M0,-7 V7 M-5,-2 H5" stroke="#1d3557" stroke-width="2.5"/></g>`;
+  M+=`<rect x="300" y="340" width="80" height="34" fill="#7d6a64" transform="rotate(4 335 355)"/><rect x="300" y="374" width="26" height="30" fill="#7d6a64" transform="rotate(4 335 355)"/>`;
+  const lab=(x,y,t,s=20,c='#1f2933',it=false)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="${c}" ${it?'font-style="italic"':''} text-anchor="middle" style="paint-order:stroke;stroke:#fbf8ef;stroke-width:4px">${t}</text>`;
+  M+=lab(710,60,'Wald',22,'#2f6b2a')+lab(195,412,'Sportplatz',20)+lab(345,432,'Schule',20)+lab(556,118,'Kirche',18)+lab(470,60,'TALHEIM',30,'#1d3557');
+  M+=`<text font-size="20" font-style="italic" font-weight="700" fill="#1f6fb0"><textPath href="#rv" startOffset="62%">Mühlbach</textPath></text><text font-size="15" font-weight="700" fill="#1f2933" dy="5"><textPath href="#rd" startOffset="12%">Hauptstraße</textPath></text>`;
+  M+=`<g transform="translate(750,440)"><path d="M0,-34 L12,4 L0,-4 L-12,4Z" fill="#1d3557"/><text y="24" text-anchor="middle" font-size="20" font-weight="800" fill="#1d3557">N</text></g>`;
+  M+=`<g transform="translate(560,470)"><rect width="50" height="8" fill="#1f2933"/><rect x="50" width="50" height="8" fill="#fff" stroke="#1f2933"/><text x="0" y="-5" font-size="13" text-anchor="middle">0</text><text x="50" y="-5" font-size="13" text-anchor="middle">100</text><text x="100" y="-5" font-size="13" text-anchor="middle">200 m</text></g>`;
+  M+=`</g>`;
+  return `<svg viewBox="0 0 800 500" width="100%" id="dorfsvg"><defs><radialGradient id="tree" cx="35%" cy="35%"><stop offset="0" stop-color="#6fa35a"/><stop offset="1" stop-color="#2a5226"/></radialGradient><clipPath id="wclip"><rect id="wrect" x="0" y="0" width="0" height="500"/></clipPath></defs>${A}<g clip-path="url(#wclip)">${M}</g></svg>`;
+}
+function dorfDecorate(svg){ // Autos, Uferbäume, Brücke per Pfad-Geometrie
+  const rd=svg.querySelector('#luft path[d^="M-10,300"]'),rv=svg.querySelector('#luft path[d^="M-10,70"]');if(!rd||!rv)return;
+  const L=rd.getTotalLength(),cars=svg.querySelector('#cars');seed=3;
+  [.08,.27,.55,.71,.9].forEach((t,i)=>{const p=rd.getPointAtLength(t*L),q=rd.getPointAtLength(t*L+2),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI,off=i%2?4:-4;
+    cars.insertAdjacentHTML('beforeend',`<g transform="translate(${p.x},${p.y}) rotate(${a}) translate(0,${off})"><rect x="-8" y="-3.5" width="16" height="7" rx="2" fill="${['#d33','#fff','#2a62c9','#222','#f2b705'][i]}"/><rect x="-2" y="-3" width="5" height="6" fill="rgba(0,0,0,.35)"/></g>`)});
+  const RL=rv.getTotalLength(),rt=svg.querySelector('#rtrees');
+  for(let d=0;d<RL;d+=24){const p=rv.getPointAtLength(d),q=rv.getPointAtLength(d+1),nx=-(q.y-p.y),ny=q.x-p.x,side=(Math.floor(d/24)%2?1:-1)*(21+rnd()*4);if(rnd()<.35)continue;
+    rt.insertAdjacentHTML('beforeend',`<circle cx="${p.x+nx*side}" cy="${p.y+ny*side}" r="${7+rnd()*4}" fill="url(#tree)"/>`)}
+  let best=1e9,bp=null;for(let a=0;a<RL;a+=3){const p=rv.getPointAtLength(a);for(let b=0;b<L;b+=3){const q=rd.getPointAtLength(b),d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<best){best=d;bp={x:q.x,y:q.y,b}}}}
+  const q2=rd.getPointAtLength(bp.b+2),ang=Math.atan2(q2.y-bp.y,q2.x-bp.x)*180/Math.PI;
+  const br=`<g transform="translate(${bp.x},${bp.y}) rotate(${ang})"><rect x="-26" y="-13" width="52" height="26" fill="#9a9a9a"/><rect x="-26" y="-9" width="52" height="18" fill="#6d6d6d"/></g>`;
+  rt.insertAdjacentHTML('afterend',br);
+  svg.querySelector('#mbridge').innerHTML=`<g transform="translate(${bp.x},${bp.y}) rotate(${ang})"><rect x="-24" y="-12" width="48" height="24" fill="#fbf8ef"/><line x1="-24" y1="-12" x2="24" y2="-12" stroke="#333" stroke-width="3"/><line x1="-24" y1="12" x2="24" y2="12" stroke="#333" stroke-width="3"/><rect x="-24" y="-7" width="48" height="14" fill="#f6c343"/></g>`;
+}
+FIG.dorf=dorfSVG;
+
+/* 4 V Icons */
+FIG.v1=()=>`<svg viewBox="0 0 200 120" width="100%"><rect x="10" y="10" width="110" height="100" rx="8" fill="#cfe8f7" stroke="#1d3557" stroke-width="3"/><rect x="140" y="60" width="40" height="36" rx="4" fill="#cfe8f7" stroke="#A81010" stroke-width="3"/><path d="M122,60 L138,72" stroke="#A81010" stroke-width="4" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6Z" fill="#A81010"/></marker></defs></svg>`;
+FIG.v2=()=>`<svg viewBox="0 0 200 120" width="100%"><g transform="translate(15,15)"><path d="M10,70 L45,30 L80,70Z" fill="#b4533d"/><rect x="20" y="70" width="50" height="30" fill="#e6d3b3"/><rect x="38" y="80" width="14" height="20" fill="#8e3b2a"/><rect x="25" y="76" width="10" height="9" fill="#8fc3e8"/><rect x="56" y="76" width="10" height="9" fill="#8fc3e8"/></g><text x="110" y="70" font-size="30" fill="#A81010" font-weight="800">→</text><rect x="148" y="48" width="40" height="34" fill="#7d6a64"/></svg>`;
+FIG.v3=()=>`<svg viewBox="0 0 200 120" width="100%"><ellipse cx="100" cy="80" rx="70" ry="22" fill="#cfe8f7"/><rect x="80" y="64" width="40" height="30" fill="#7d6a64"/><path d="M100,8 V54" stroke="#1d3557" stroke-width="4" stroke-dasharray="6 5"/><text x="100" y="16" font-size="30" text-anchor="middle">👁</text></svg>`;
+FIG.v4=()=>`<svg viewBox="0 0 200 120" width="100%"><rect x="30" y="8" width="140" height="106" rx="8" fill="#fff" stroke="#1d3557" stroke-width="3"/><text x="100" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#1d3557">Legende</text><rect x="44" y="42" width="18" height="12" fill="#7d6a64"/><text x="70" y="53" font-size="13">Gebäude</text><line x1="44" y1="70" x2="62" y2="70" stroke="#5aa9e6" stroke-width="6"/><text x="70" y="75" font-size="13">Fluss</text><rect x="44" y="86" width="18" height="12" fill="#cde6c0" stroke="#6aa35a"/><text x="70" y="97" font-size="13">Wald</text></svg>`;
+
+/* Maßstab */
+FIG.mass=()=>`<svg viewBox="0 0 1440 170" width="100%">
+ <g><rect x="0" y="40" width="60" height="22" fill="#A81010"/><text x="30" y="100" text-anchor="middle" font-size="30" font-weight="800">1 cm</text><text x="30" y="130" text-anchor="middle" font-size="20" fill="#5b6673">auf der Karte</text></g>
+ <g data-s="1" class="fadeonly"><text x="160" y="62" font-size="44" font-weight="800" fill="#A81010">≙</text></g>
+ <g data-s="1" class="fadeonly"><rect pathLength="1" x="240" y="40" width="1180" height="22" fill="#1d3557" style="transform-origin:240px 0;transform:scaleX(var(--sx,0));transition:transform 2.4s ease" class="grow"/>
+   <text x="830" y="100" text-anchor="middle" font-size="30" font-weight="800">100 000 cm in Wirklichkeit</text><text x="830" y="135" text-anchor="middle" font-size="20" fill="#5b6673">(das sind 100 000 Zentimeter-Stücke hintereinander!)</text></g>
+ <g data-s="2" class="fadeonly"><text x="830" y="30" text-anchor="middle" font-size="22" fill="#5b6673">Die Wirklichkeit ist 100 000-mal so groß wie die Karte.</text></g></svg>`;
+
+FIG.lineal=()=>{const u=120,x0=110,y0=190;let r=`<svg viewBox="0 0 760 560" width="100%"><rect x="0" y="0" width="760" height="560" rx="18" fill="#fbf8ef" stroke="#d8d2c2"/>
+ <path d="M0,420 C200,380 420,470 760,400" fill="none" stroke="#5aa9e6" stroke-width="12"/><path d="M60,0 C120,160 90,330 180,560" fill="none" stroke="#f6c343" stroke-width="12"/>
+ <path d="M${x0},${y0} L${x0+4*u},${y0}" stroke="#A81010" stroke-width="5" stroke-dasharray="1" pathLength="1" class="draw" data-s="1" />
+ <circle cx="${x0}" cy="${y0}" r="16" fill="#1d3557"/><text x="${x0}" y="${y0-28}" text-anchor="middle" font-size="26" font-weight="800">Schule</text>
+ <circle cx="${x0+4*u}" cy="${y0}" r="16" fill="#2563eb"/><text x="${x0+4*u}" y="${y0-28}" text-anchor="middle" font-size="26" font-weight="800">Freibad</text>
+ <text x="380" y="530" text-anchor="middle" font-size="26" font-weight="800" fill="#1d3557">Maßstab 1 : 25 000</text>
+ <g data-s="1" class="ruler"><rect x="${x0-20}" y="${y0+14}" width="${5*u+40}" height="70" rx="6" fill="#f7e9a6" stroke="#b8a24a" stroke-width="2" opacity=".95"/>`;
+ for(let i=0;i<=50;i++){const x=x0+i*u/10,h=i%10===0?30:(i%5===0?20:12);r+=`<line x1="${x}" y1="${y0+14}" x2="${x}" y2="${y0+14+h}" stroke="#4d4320" stroke-width="${i%10===0?2.5:1.3}"/>`;if(i%10===0)r+=`<text x="${x}" y="${y0+70}" text-anchor="middle" font-size="20" font-weight="700" fill="#4d4320">${i/10}</text>`}
+ return r+`<text x="${x0+5*u+6}" y="${y0+70}" font-size="16" fill="#4d4320">cm</text></g></svg>`};
+
+FIG.z1=()=>dorfSVG().replace('id="dorfsvg"','').replace('clip-path="url(#wclip)"','').replace(/id="(cars|rtrees|mbridge|tree|wclip|wrect|rv|rd|luft|karte)"/g,'');
+FIG.z2=()=>{const P=(lo,la)=>[(lo-9.15)*700,(49.9-la)*1100];const pt=(n,lo,la,b)=>{const[x,y]=P(lo,la);return `<circle cx="${x}" cy="${y}" r="${b?9:6}" fill="${b?'#A81010':'#1d3557'}" stroke="#fff" stroke-width="2"/><text x="${x+12}" y="${y+6}" font-size="${b?22:18}" font-weight="700" style="paint-order:stroke;stroke:#fff;stroke-width:4px">${n}</text>`};
+  const line=pts=>'M'+pts.map(p=>P(...p).join(',')).join(' L');
+  return `<svg viewBox="0 0 640 460" width="100%"><rect width="640" height="460" fill="#f5f0e1"/>
+  <path d="${line([[10.1,49.85],[9.93,49.79],[9.8,49.86],[9.6,49.85],[9.51,49.76],[9.4,49.75],[9.26,49.70],[9.15,49.73]])}" fill="none" stroke="#5aa9e6" stroke-width="8" stroke-linejoin="round"/>
+  <path d="${line([[9.85,49.45],[9.77,49.49],[9.70,49.56],[9.66,49.62],[9.6,49.68],[9.51,49.76]])}" fill="none" stroke="#5aa9e6" stroke-width="5" stroke-linejoin="round"/>
+  <path d="${line([[9.15,49.6],[9.52,49.67],[9.66,49.62],[9.93,49.79]])}" fill="none" stroke="#e8a23a" stroke-width="4"/>
+  ${pt('Külsheim',9.52,49.67,1)}${pt('Tauberbischofsheim',9.66,49.62)}${pt('Wertheim',9.51,49.76)}${pt('Würzburg',9.93,49.79)}${pt('Bad Mergentheim',9.77,49.49)}${pt('Miltenberg',9.26,49.70)}
+  <text x="${P(9.75,49.86)[0]}" y="${P(9.75,49.86)[1]-14}" font-style="italic" font-size="18" fill="#1f6fb0">Main</text><text x="${P(9.73,49.53)[0]+10}" y="${P(9.73,49.53)[1]}" font-style="italic" font-size="18" fill="#1f6fb0">Tauber</text></svg>`};
+FIG.z3=()=>worldSVG({vb:"0 0 1200 600",extra:`<circle cx="${X(9.5)}" cy="${Y(49.7)}" r="10" fill="none" stroke="#1d3557" stroke-width="4"/>`});
+
+FIG.kompass=()=>{let s=`<svg viewBox="-300 -300 600 600" width="100%"><circle r="280" fill="#f3f5f8" stroke="#1d3557" stroke-width="6"/><circle r="250" fill="none" stroke="#c8d1dc" stroke-width="2"/>`;
+  for(let a=0;a<360;a+=10)s+=`<line x1="0" y1="-250" x2="0" y2="${a%45===0?-226:-238}" stroke="#7b8794" stroke-width="2" transform="rotate(${a})"/>`;
+  s+=`<g data-s="2" class="fadeonly">`;[45,135,225,315].forEach(a=>s+=`<path d="M0,-170 L18,0 L-18,0Z" fill="#9fb3cc" transform="rotate(${a})"/>`);
+  [["NO",45],["SO",135],["SW",225],["NW",315]].forEach(([t,a])=>{const r=200,x=Math.sin(a*Math.PI/180)*r,y=-Math.cos(a*Math.PI/180)*r;s+=`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="34" font-weight="800" fill="#274a75">${t}</text>`});s+=`</g>`;
+  s+=`<g id="needle">`;[0,90,180,270].forEach(a=>s+=`<path d="M0,-190 L30,0 L-30,0Z" fill="${a===0?'#A81010':'#1d3557'}" transform="rotate(${a})"/>`);s+=`<circle r="12" fill="#fff" stroke="#1d3557" stroke-width="4"/></g>`;
+  s+=`<g data-s="1" class="fadeonly" font-size="46" font-weight="900" text-anchor="middle"><text x="0" y="-232" fill="#A81010" style="paint-order:stroke;stroke:#f3f5f8;stroke-width:10px">N</text><text x="238" y="16" fill="#1d3557" style="paint-order:stroke;stroke:#f3f5f8;stroke-width:10px">O</text><text x="0" y="268" fill="#1d3557" style="paint-order:stroke;stroke:#f3f5f8;stroke-width:10px">S</text><text x="-238" y="16" fill="#1d3557" style="paint-order:stroke;stroke:#f3f5f8;stroke-width:10px">W</text></g>`;
+  return s+`</svg>`};
+
+FIG.sonnenlauf=()=>`<svg viewBox="0 0 1440 470" width="100%" id="slsvg"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb4e8"/><stop offset="1" stop-color="#d8efff"/></linearGradient></defs>
+ <rect width="1440" height="470" fill="url(#sky)" id="skyr"/><path d="M200,390 A520,330 0 0 1 1240,390" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".8"/>
+ <g id="sun"><circle r="44" fill="#ffd23f"/><circle r="60" fill="#ffd23f" opacity=".25"/></g>
+ <path d="M0,380 C200,360 300,395 500,385 S900,370 1100,388 S1350,375 1440,382 L1440,470 L0,470Z" fill="#5b8c3e"/>
+ <g font-weight="800" font-size="40" text-anchor="middle" fill="#fff"><text x="200" y="445">Osten</text><text x="720" y="445">Süden</text><text x="1240" y="445">Westen</text></g>
+ <g font-size="24" font-weight="700" fill="#1d3557" text-anchor="middle"><text x="200" y="350">morgens: Aufgang</text><text x="720" y="40">mittags: höchster Stand</text><text x="1240" y="350">abends: Untergang</text></g>
+ <text id="uhr" x="1400" y="40" text-anchor="end" font-size="34" font-weight="800" fill="#1d3557">6 Uhr</text></svg>`;
+
+FIG.system=()=>`<svg viewBox="0 0 760 600" width="100%" id="syssvg"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#ffc83d"/><stop offset="1" stop-color="#f08c00"/></radialGradient></defs>
+ <ellipse cx="380" cy="300" rx="300" ry="250" fill="none" stroke="#9fb3cc" stroke-width="2" stroke-dasharray="6 8"/>
+ <circle cx="380" cy="300" r="95" fill="#ffc83d" opacity=".18"/><circle cx="380" cy="300" r="70" fill="url(#sg)"/><text x="380" y="310" text-anchor="middle" font-size="26" font-weight="800" fill="#7a4a00">Sonne</text>
+ <g id="earthg"><circle r="70" fill="none" stroke="#9fb3cc" stroke-width="1.5" stroke-dasharray="4 6"/><circle r="26" fill="#3b82c4"/><path d="M-12,-10 q8,-8 16,0 q4,8 -4,12 q-10,2 -12,-12Z M4,8 q8,-2 10,6 q-6,6 -10,-6Z" fill="#6fbf5a"/><text y="52" text-anchor="middle" font-size="22" font-weight="700" fill="#cfe0f2">Erde</text><g id="moong"><circle r="10" fill="#d8dde5"/><text y="-16" text-anchor="middle" font-size="18" fill="#d8dde5">Mond</text></g></g></svg>`;
+
+FIG.tagnacht=()=>`<svg viewBox="0 0 760 620" width="760" height="620" style="position:absolute;inset:0"><defs><radialGradient id="sg2"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#ffc83d"/><stop offset="1" stop-color="#f08c00"/></radialGradient></defs>
+ <circle cx="-60" cy="310" r="170" fill="url(#sg2)"/>${[...Array(7)].map((_,i)=>`<line x1="130" y1="${130+i*60}" x2="215" y2="${130+i*60}" stroke="#ffd23f" stroke-width="4" stroke-dasharray="14 10"><animate attributeName="stroke-dashoffset" values="48;0" dur="1s" repeatCount="indefinite"/></line>`).join('')}
+ <text x="20" y="560" font-size="26" font-weight="800" fill="#ffd23f">Sonne</text>
+ <g data-s="1" class="fadeonly"><text x="290" y="60" font-size="30" font-weight="800" fill="#ffd23f">Tag</text><text x="600" y="60" font-size="30" font-weight="800" fill="#9fb3cc">Nacht</text></g>
+ <g data-s="2" class="fadeonly"><path d="M300,600 Q470,640 640,600" fill="none" stroke="#fff" stroke-width="4" marker-end="url(#ar2)"/><defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8Z" fill="#fff"/></marker></defs><text x="470" y="590" text-anchor="middle" font-size="22" fill="#fff">Drehrichtung: von West nach Ost</text></g></svg>
+ <canvas class="globe" data-globe='{"size":420,"night":true,"speed":0.5,"tilt":-23,"marker":true}' style="position:absolute;left:260px;top:100px"></canvas>`;
+
+FIG.jahr=()=>`<svg viewBox="0 0 1440 520" width="100%" id="jsvg"><defs><radialGradient id="sg3"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#ffc83d"/><stop offset="1" stop-color="#f08c00"/></radialGradient></defs>
+ <ellipse cx="720" cy="260" rx="560" ry="190" fill="none" stroke="#9fb3cc" stroke-width="2" stroke-dasharray="8 8"/>
+ <circle cx="720" cy="260" r="95" fill="url(#sg3)"/>
+ <g font-size="24" font-weight="700" fill="#cfe0f2" text-anchor="middle" data-s="1" class="fadeonly"><text x="160" y="150">Juni</text><text x="160" y="178" fill="#ffd23f">Sommer bei uns</text><text x="1280" y="150">Dezember</text><text x="1280" y="178" fill="#7cc4ff">Winter bei uns</text><text x="960" y="500">September: Herbst bei uns</text><text x="960" y="52">März: Frühling bei uns</text></g>
+ <g id="jearth"></g><text id="jmon" x="40" y="500" text-anchor="start" font-size="30" font-weight="800" fill="#fff"></text></svg>`;
+
+FIG.mondbahn=()=>`<svg viewBox="0 0 720 620" width="100%" id="msvg"><defs><radialGradient id="sg4"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#f08c00"/></radialGradient></defs>
+ <rect x="0" y="0" width="40" height="620" fill="url(#sg4)" opacity=".9"/><text x="58" y="40" font-size="22" font-weight="800" fill="#ffd23f">Sonnenlicht →</text>
+ ${[...Array(6)].map((_,i)=>`<line x1="50" y1="${110+i*90}" x2="120" y2="${110+i*90}" stroke="#ffd23f" stroke-width="3" stroke-dasharray="10 8"/>`).join('')}
+ <circle cx="400" cy="310" r="220" fill="none" stroke="#9fb3cc" stroke-width="2" stroke-dasharray="6 8"/>
+ <g transform="translate(400,310)"><circle r="46" fill="#3b82c4"/><path d="M0,-46 A46,46 0 0 1 0,46Z" fill="rgba(5,15,35,.6)"/><text y="78" text-anchor="middle" font-size="22" font-weight="700" fill="#cfe0f2">Erde</text></g>
+ <g id="mpos"><circle r="22" fill="#33404f"/><path d="M0,-22 A22,22 0 0 0 0,22Z" fill="#f4f1de"/></g>
+ <g transform="translate(590,555)"><rect x="-125" y="-72" width="250" height="104" rx="14" fill="rgba(255,255,255,.08)"/><text x="-115" y="-50" font-size="15" fill="#9fb3cc">So sehen wir ihn:</text><g id="mview" transform="translate(0,-22)"></g><text id="mname" y="22" text-anchor="middle" font-size="18" font-weight="700" fill="#fff"></text></g></svg>`;
+FIG.phasen=()=>`<svg viewBox="0 0 720 150" width="100%">${[[0,'Neumond'],[.25,'zunehmend'],[.5,'Vollmond'],[.75,'abnehmend']].map(([p,n],i)=>`<g transform="translate(${90+i*180},60)">${moonSVG(p,46,'#2a3647')}<circle r="46" fill="none" stroke="#5b6b80" stroke-width="2"/><text y="88" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${n}</text></g>`).join('')}</svg>`;
+
+/* ================= Quiz ================= */
+const Q=[
+ {q:"Wie viele Kontinente gibt es auf der Erde?",o:["5","6","7","8"],a:2,x:"Es gibt <b>7 Kontinente</b>: Asien, Afrika, Nordamerika, Südamerika, Antarktika, Europa und Australien."},
+ {q:"Welcher Kontinent ist auf der Karte rot markiert?",o:["Afrika","Südamerika","Australien","Nordamerika"],a:1,x:"Das ist <b>Südamerika</b>. Der Äquator verläuft durch seinen nördlichen Teil.",fig:r=>worldSVG({grey:true,hi:'suedamerika',vb:"0 0 1200 600",extra:r?`<text class="clab" style="font-size:52px;stroke-width:10px" x="${X(-60)+40}" y="${Y(-14)}">Südamerika</text>`:''})},
+ {q:"Welcher Ozean ist mit dem Fragezeichen markiert?",o:["Pazifik","Indischer Ozean","Atlantik","Nordpolarmeer"],a:2,x:"Der <b>Atlantik</b> liegt zwischen Europa/Afrika und Amerika.",fig:r=>worldSVG({vb:"0 0 1200 600",extra:`<circle cx="${X(-36)}" cy="${Y(15)}" r="38" fill="#fff" stroke="#A81010" stroke-width="5"/><text x="${X(-36)}" y="${Y(15)+16}" text-anchor="middle" font-size="46" font-weight="900" fill="#A81010">?</text>`+(r?`<text class="clab" x="${X(-36)}" y="${Y(15)+100}" style="fill:#1f6fb0;font-size:50px;stroke-width:10px">Atlantik</text>`:'')})},
+ {q:"Welcher Kontinent ist der größte?",o:["Afrika","Nordamerika","Europa","Asien"],a:3,x:"<b>Asien</b> ist der größte Kontinent. Merksatz: <b>A</b>lle <b>A</b>ffen <b>n</b>aschen <b>s</b>üße <b>A</b>nanas – <b>E</b>lefanten <b>a</b>uch!"},
+ {q:"Was ist der Äquator?",o:["der Nullmeridian durch London","der längste Breitenkreis","ein Längenhalbkreis von Pol zu Pol","der Breitenkreis bei 90° N"],a:1,one:true,x:"Der <b>Äquator</b> ist der längste Breitenkreis (0°). Er teilt die Erde in Nord- und Südhalbkugel."},
+ {q:"Durch welche Stadt verläuft der Nullmeridian?",o:["Paris","Berlin","London (Greenwich)","Rom"],a:2,x:"Der <b>Nullmeridian</b> (0°) geht durch die Sternwarte von <b>Greenwich in London</b>."},
+ {q:"Was verbinden alle Längenhalbkreise miteinander?",o:["Nordpol und Südpol","Europa und Amerika","Äquator und Nordpol","Osten und Westen"],a:0,x:"Alle Längenhalbkreise verlaufen vom <b>Nordpol zum Südpol</b> und sind gleich lang."},
+ {q:"Welche Lage im Gradnetz hat der rote Punkt?",o:["30° N / 60° O","30° S / 60° W","60° S / 30° W","30° S / 60° O"],a:1,x:"Der Punkt liegt <b>südlich</b> vom Äquator (30° S) und <b>westlich</b> vom Nullmeridian (60° W): <b>30° S / 60° W</b>.",
+  fig:r=>worldSVG({grid:true,big:true,vb:"-100 -12 1330 650",extra:(r?`<line x1="${X(-60)}" y1="${Y(-30)}" x2="0" y2="${Y(-30)}" stroke="#A81010" stroke-width="4" stroke-dasharray="10 6"/><line x1="${X(-60)}" y1="${Y(-30)}" x2="${X(-60)}" y2="${GEO.H}" stroke="#2563eb" stroke-width="4" stroke-dasharray="10 6"/><text class="glab" x="${X(-60)}" y="${GEO.H+30}" text-anchor="middle" style="fill:#2563eb;font-size:28px;paint-order:stroke;stroke:#fff;stroke-width:8px">60° W</text>`:'')+`<circle cx="${X(-60)}" cy="${Y(-30)}" r="13" fill="#A81010" stroke="#fff" stroke-width="4"/>`})},
+ {q:"Welcher Ort liegt ungefähr bei 50° N / 10° O?",o:["New York","Kairo","Külsheim","Sydney"],a:2,x:"<b>Külsheim</b> liegt bei etwa 50° N / 10° O – auf der Nord- und Osthalbkugel."},
+ {q:"Was zeigt eine Karte – ein Senkrechtluftbild aber nicht?",o:["Baumkronen","Namen von Orten und Straßen","Autos auf der Straße","Schatten der Häuser"],a:1,x:"Auf der Karte stehen <b>Namen</b>. Das Luftbild zeigt dafür alles, was man von oben sieht – auch Autos und Schatten."},
+ {q:"Wo werden die Farben und Zeichen einer Karte erklärt?",o:["im Maßstab","im Nordpfeil","in der Legende","im Gradnetz"],a:2,x:"Die <b>Legende</b> erklärt alle Farben und Kartenzeichen."},
+ {q:"Maßstab 1 : 100 000. Wie viel ist 1 cm auf der Karte in Wirklichkeit?",o:["100 m","1 km","10 km","100 km"],a:1,x:"100 000 cm = 1 000 m = <b>1 km</b>. Trick: 5 Nullen streichen → km."},
+ {q:"Karte 1 : 50 000. Du misst 6 cm. Wie weit ist das in Wirklichkeit?",o:["300 m","3 km","30 km","6 km"],a:1,x:"6 cm · 50 000 = 300 000 cm = 3 000 m = <b>3 km</b>."},
+ {q:"Welche Karte zeigt die meisten Einzelheiten (größter Maßstab)?",o:["1 : 5 000","1 : 50 000","1 : 500 000","1 : 5 000 000"],a:0,x:"<b>1 : 5 000</b> – je kleiner die Maßstabszahl, desto größer der Maßstab und desto mehr Einzelheiten."},
+ {q:"In welche Himmelsrichtung zeigt der rote Pfeil?",o:["Nordwesten","Nordosten","Südosten","Südwesten"],a:1,x:"Der Pfeil zeigt zwischen Norden und Osten: <b>Nordosten (NO)</b>.",
+  fig:r=>`<svg viewBox="-260 -260 520 520" width="470"><circle r="240" fill="#f3f5f8" stroke="#1d3557" stroke-width="5"/><g font-size="44" font-weight="900" text-anchor="middle" fill="#1d3557"><text y="-188" fill="#A81010">N</text><text x="200" y="15">O</text><text y="218">S</text><text x="-200" y="15">W</text></g><g transform="rotate(45)"><path d="M0,-180 L24,-120 L8,-120 L8,30 L-8,30 L-8,-120 L-24,-120Z" fill="#A81010"/></g><circle r="12" fill="#1d3557"/>${r?`<text x="140" y="-130" font-size="42" font-weight="900" fill="#2e8b57">NO</text>`:''}</svg>`},
+ {q:"Wo steht die Sonne bei uns mittags?",o:["im Norden","im Osten","im Süden","im Westen"],a:2,x:"Mittags steht die Sonne im <b>Süden</b>. Im Osten geht sie auf, im Westen unter, im Norden ist sie nie zu sehen."},
+ {q:"Warum gibt es Tag und Nacht?",o:["Die Sonne kreist in 24 Stunden um die Erde.","Die Erde dreht sich in 24 Stunden einmal um sich selbst.","Der Mond verdeckt nachts die Sonne.","Die Erde kreist in 24 Stunden um die Sonne."],a:1,one:true,x:"Die <b>Erde dreht sich</b> in 24 Stunden um ihre Achse. Die Seite zur Sonne hat Tag, die andere Nacht."},
+ {q:"Wie lange braucht die Erde für eine Runde um die Sonne?",o:["24 Stunden","7 Tage","ungefähr 29½ Tage","ungefähr 365 Tage"],a:3,x:"Rund <b>365 Tage = 1 Jahr</b>. Ca. 29½ Tage braucht der Mond für eine Runde um die Erde."},
+ {q:"Welcher Himmelskörper leuchtet selbst?",o:["die Erde","der Mond","die Sonne","alle drei"],a:2,x:"Nur die <b>Sonne</b> leuchtet selbst – sie ist ein Stern. Der Mond wird von der Sonne angestrahlt."},
+ {q:"Welche Mondphase siehst du hier?",o:["Neumond","zunehmender Mond","Vollmond","abnehmender Mond"],a:1,x:"Der „Bauch“ ist <b>rechts</b>: Das ist der <b>zunehmende Mond</b>. In ein paar Tagen ist Vollmond.",
+  fig:r=>`<svg viewBox="-200 -200 400 400" width="420"><rect x="-200" y="-200" width="400" height="400" rx="30" fill="#14233a"/><circle cx="-120" cy="-140" r="2" fill="#fff"/><circle cx="130" cy="-100" r="1.6" fill="#fff"/><circle cx="-150" cy="120" r="1.8" fill="#fff"/><circle cx="150" cy="150" r="2" fill="#fff"/>${moonSVG(.19,140,'#22324a')}${r?`<path d="M60,-120 A140,140 0 0 1 60,120" fill="none" stroke="#2e8b57" stroke-width="8"/><text x="0" y="185" text-anchor="middle" font-size="28" font-weight="800" fill="#7ee2a8">Bauch rechts → zunehmend</text>`:''}</svg>`},
+];
+function buildQuiz(){
+  const host=$('#quiz');let h='';
+  Q.forEach((q,i)=>{
+    const opts=`<div class="opts ${q.one||q.fig?'one':''}">${q.o.map((t,j)=>`<div class="opt ${j===q.a?'ok':''}"><span class="L">${'ABCD'[j]}</span><span>${t}</span></div>`).join('')}</div>`;
+    const main=`<div class="qtext">${q.q}</div>${opts}<div class="expl">✓ ${q.x}</div>`;
+    h+=`<section class="slide qslide" id="q${i+1}" data-steps="1" data-title="Frage ${i+1}" data-q="${i}">
+      <div class="qhead"><div class="kick r">Quiz</div><div class="qnum">Frage ${i+1} von ${Q.length}</div>
+      <div class="timer ia" title="Timer starten/anhalten (T)"><svg width="86" height="86"><circle cx="43" cy="43" r="37" fill="none" stroke="#e3e7ec" stroke-width="8"/><circle class="tr" cx="43" cy="43" r="37" fill="none" stroke="#A81010" stroke-width="8" stroke-linecap="round" stroke-dasharray="232.5" stroke-dashoffset="0"/></svg><span>30</span></div></div>
+      ${q.fig?`<div class="qbody"><div class="qfig"></div><div class="qmain">${main}</div></div>`:`<div class="qmain" style="display:flex;flex-direction:column;flex:1">${main}</div>`}
+      <div class="foot"><span>Quiz · Geographie Klasse 5</span><span>→ Lösung zeigen</span></div></section>`});
+  host.outerHTML=h;
+}
+
+/* ================= Globus (Canvas) ================= */
+const globes=[];
+function initGlobe(cv){
+  const o=JSON.parse(cv.dataset.globe),S=o.size,dpr=2;cv.width=S*dpr;cv.height=S*dpr;cv.style.width=S+'px';cv.style.height=S+'px';
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  const r=S/2-4,proj=d3.geoOrthographic().scale(r).translate([S/2,S/2]).clipAngle(90).precision(.4),path=d3.geoPath(proj,ctx);
+  const grat=d3.geoGraticule().step([15,15])(),sph={type:"Sphere"};
+  const eq={type:"LineString",coordinates:d3.range(-180,181,5).map(l=>[l,0])},pm={type:"LineString",coordinates:[[0,-90],[0,0],[0,90]]},am={type:"LineString",coordinates:[[180,-90],[180,0],[180,90]]};
+  const KUL=[9.52,49.67];
+  const g={cv,o,lam:o.rot!=null?-o.rot:-10,active:false,draw(){
+    proj.rotate([g.lam,o.tilt||-15]);ctx.clearRect(0,0,S,S);
+    ctx.beginPath();path(sph);ctx.fillStyle='#3b82c4';ctx.fill();
+    ctx.beginPath();path(LANDGEO);ctx.fillStyle='#7cbf6a';ctx.fill();ctx.strokeStyle='rgba(30,70,30,.5)';ctx.lineWidth=.6;ctx.stroke();
+    if(o.grid){ctx.beginPath();path(grat);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.stroke()}
+    if(o.half){ctx.save();ctx.beginPath();path(sph);ctx.clip();
+      if(o.half==='ns'){const y=proj([0,0])[1];ctx.fillStyle='rgba(168,16,16,.28)';ctx.fillRect(0,0,S,y);ctx.fillStyle='rgba(242,183,5,.3)';ctx.fillRect(0,y,S,S-y);
+        ctx.fillStyle='#fff';ctx.font='bold 26px Arial';ctx.textAlign='center';ctx.fillText('N',S/2,y-r*.55);ctx.fillText('S',S/2,y+r*.6)}
+      else{ctx.fillStyle='rgba(168,16,16,.28)';ctx.fillRect(0,0,S/2,S);ctx.fillStyle='rgba(242,183,5,.3)';ctx.fillRect(S/2,0,S/2,S);
+        ctx.fillStyle='#fff';ctx.font='bold 26px Arial';ctx.textAlign='center';ctx.fillText('W',S*.27,S/2+50);ctx.fillText('O',S*.73,S/2+50)}
+      ctx.restore()}
+    if(o.eq){ctx.beginPath();path(eq);ctx.strokeStyle='#ff6b6b';ctx.lineWidth=4;ctx.stroke()}
+    if(o.pm){ctx.beginPath();path(pm);path(am);ctx.strokeStyle='#ff6b6b';ctx.lineWidth=4;ctx.stroke()}
+    if(o.night){ctx.save();ctx.beginPath();path(sph);ctx.clip();const gr=ctx.createLinearGradient(S/2-14,0,S/2+20,0);gr.addColorStop(0,'rgba(5,12,30,0)');gr.addColorStop(1,'rgba(5,12,30,.72)');ctx.fillStyle=gr;ctx.fillRect(S/2-14,0,S,S);ctx.restore()}
+    if(o.marker){const c=[-g.lam,-(o.tilt||-15)];if(d3.geoDistance(KUL,c)<Math.PI/2){const[x,y]=proj(KUL);ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fillStyle='#ffd23f';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#A81010';ctx.stroke();
+      ctx.font='bold 20px Arial';ctx.fillStyle='#fff';const tx='Külsheim: '+(x<S/2?'Tag':'Nacht');ctx.textAlign=x>S*.55?'right':'left';ctx.lineWidth=4;ctx.strokeStyle='rgba(10,20,40,.8)';ctx.strokeText(tx,x+(x>S*.55?-12:12),y-12);ctx.fillText(tx,x+(x>S*.55?-12:12),y-12)}}
+    ctx.beginPath();path(sph);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.stroke();
+  }};
+  g.draw();globes.push(g);
+}
+
+/* ================= Animationen je Folie ================= */
+const anims={};let rafId=0,t0=0;
+function loop(t){rafId=requestAnimationFrame(loop);const cur=slides[ix];if(!cur)return;const dt=t-(t0||t);t0=t;
+  globes.forEach(g=>{if(cur.contains(g.cv)&&g.o.speed){g.lam+=g.o.speed*dt/16;g.draw()}});
+  const a=anims[cur.id];if(a)a(t);
+}
+anims['s-sonnenlauf']=t=>{const s=$('#sun'),k=(t/9000)%1,ang=Math.PI*(1-k);const x=720+520*Math.cos(ang),y=390-330*Math.sin(ang);s.setAttribute('transform',`translate(${x},${y})`);
+  $('#uhr').textContent=Math.round(6+12*k)+' Uhr';const sky=$('#skyr');sky.style.opacity=.55+.45*Math.sin(Math.PI*k)};
+anims['s-sem']=t=>{const a=t/6000,e=$('#earthg'),m=$('#moong');if(!e)return;e.setAttribute('transform',`translate(${380+300*Math.cos(a)},${300+250*Math.sin(a)})`);const b=t/900;m.setAttribute('transform',`translate(${70*Math.cos(b)},${70*Math.sin(b)})`)};
+anims['s-jahr']=t=>{const k=(t/16000)%1,a=Math.PI+2*Math.PI*k; // k=0: links (Juni)
+  const x=720+560*Math.cos(a),y=260-190*Math.sin(a),R=38,tilt=23.5;
+  // Licht kommt von der Sonne
+  const ls=Math.atan2(260-y,720-x)*180/Math.PI;
+  $('#jearth').innerHTML=`<g transform="translate(${x},${y})"><defs><linearGradient id="lg" gradientTransform="rotate(${ls} .5 .5)"><stop offset=".5" stop-color="#1b2d4a"/><stop offset=".5" stop-color="#3b82c4"/></linearGradient></defs><circle r="${R}" fill="url(#lg)"/><circle r="${R}" fill="none" stroke="#9fb3cc"/><g transform="rotate(${tilt})"><line x1="0" y1="${-R-22}" x2="0" y2="${R+22}" stroke="#fff" stroke-width="3"/><text y="${-R-28}" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">N</text><ellipse rx="${R}" ry="${R*.18}" fill="none" stroke="#ff6b6b" stroke-width="2"/></g></g>`;
+  const mon=['Juni','Juli','August','September','Oktober','November','Dezember','Januar','Februar','März','April','Mai'];$('#jmon').textContent=mon[Math.floor(k*12)%12];
+};
+anims['s-mond']=t=>{const k=(t/12000)%1,a=Math.PI+2*Math.PI*k,x=400+220*Math.cos(a),y=310-220*Math.sin(a);
+  $('#mpos').setAttribute('transform',`translate(${x},${y})`);
+  $('#mview').innerHTML=moonSVG(k,40,'#22324a');
+  const n=k<.03||k>.97?'Neumond':k<.22?'zunehmende Sichel':k<.28?'zunehmender Halbmond':k<.47?'zunehmender Mond':k<.53?'Vollmond':k<.72?'abnehmender Mond':k<.78?'abnehmender Halbmond':'abnehmende Sichel';
+  $('#mname').textContent=n};
+anims['s-kompass']=t=>{const n=$('#needle');if(!n)return;const st=+slides[ix].dataset.cur||0;const w=st>0?0:Math.sin(t/300)*40*Math.exp(-((t%4000)/1500));n.setAttribute('transform',`rotate(${w})`)};
+
+/* ================= Navigation ================= */
+let slides=[],ix=0,step=0;
+let timer={left:30,run:false,last:0,id:0};
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('on',i===ix));
+  const s=slides[ix];s.dataset.cur=step;
+  $$('[data-s]',s).forEach(e=>e.classList.toggle('show',+e.dataset.s<=step));
+  if(s.id==='s-mass'){const g=$('.grow',s);if(g)g.style.setProperty('--sx',step>=1?1:0)}
+  if(s.classList.contains('qslide')){const q=Q[+s.dataset.q];s.classList.toggle('rev',step>=1);
+    if(q.fig){const f=$('.qfig',s),want=step>=1?'r':'n';if(f.dataset.st!==want){f.innerHTML=q.fig(step>=1);f.dataset.st=want}}
+    if(step>=1)stopTimer()}
+  if(s.id==='s-luft'){const w=step>=1?(wipeX??400):0;if(step>=1&&wipeX==null){animateWipe()}else setWipe(step>=1?wipeX:0)}
+  $('#prog').style.width=((ix+(step/((+s.dataset.steps||0)+1)))/(slides.length-1)*100)+'%';
+  history.replaceState(null,'','#'+(ix+1));
+}
+function go(n,st=0){
+  const prev=slides[ix];n=Math.max(0,Math.min(slides.length-1,n));
+  if(n!==ix&&prev.classList.contains('qslide'))stopTimer();
+  ix=n;step=st;render();
+  const s=slides[ix];if(s.classList.contains('qslide')&&step===0)startTimer();
+}
+function next(){const s=slides[ix],m=+s.dataset.steps||0;if(step<m){step++;render()}else go(ix+1)}
+function prev(){if(step>0){step--;render()}else{const p=ix-1;if(p<0)return;go(p,+slides[p].dataset.steps||0)}}
+
+/* Timer */
+function startTimer(){const s=slides[ix];timer.left=30;timer.run=true;timer.last=performance.now();const el=$('.timer',s);el.classList.remove('end');tickTimer()}
+function stopTimer(){timer.run=false;cancelAnimationFrame(timer.id)}
+function tickTimer(){const s=slides[ix],el=$('.timer',s);if(!el)return;
+  const now=performance.now();if(timer.run){timer.left-=(now-timer.last)/1000;timer.last=now}
+  const l=Math.max(0,timer.left);$('.tr',el).setAttribute('stroke-dashoffset',232.5*(1-l/30));
+  $('span',el).textContent=l>0?Math.ceil(l):'Zeit!';el.classList.toggle('end',l<=0);
+  if(l<=0){timer.run=false;return}if(timer.run)timer.id=requestAnimationFrame(tickTimer)}
+function toggleTimer(){const s=slides[ix];if(!s.classList.contains('qslide')||step>0)return;if(timer.run){stopTimer()}else{if(timer.left<=0)timer.left=30;timer.run=true;timer.last=performance.now();tickTimer()}}
+
+/* Wischregler Luftbild/Karte */
+let wipeX=null;
+function setWipe(x){const r=$('#wrect'),b=$('#wipe .wipebar');if(!r)return;r.setAttribute('width',x);b.style.left=(x/800*100)+'%'}
+function animateWipe(){const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/2600),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;const x=e*800*(k<1?1:1);
+  setWipe(k<1?x:800);if(k<1)requestAnimationFrame(f);else{wipeX=800;setTimeout(()=>{const t1=performance.now();const g=t=>{const k=Math.min(1,(t-t1)/1200);wipeX=800-400*k;setWipe(wipeX);if(k<1)requestAnimationFrame(g)};requestAnimationFrame(g)},500)}};requestAnimationFrame(f)}
+function initWipe(){const w=$('#wipe');let drag=false;const pos=e=>{const r=w.getBoundingClientRect();const cx=(e.touches?e.touches[0].clientX:e.clientX);wipeX=Math.max(0,Math.min(800,(cx-r.left)/r.width*800));setWipe(wipeX)};
+  w.addEventListener('pointerdown',e=>{drag=true;pos(e);if(step<1){step=1;render()}});addEventListener('pointermove',e=>{if(drag)pos(e)});addEventListener('pointerup',()=>drag=false)}
+
+/* Skalierung */
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+
+/* Übersicht */
+function overview(){const ov=$('#ov');if(ov.classList.toggle('on')){ov.innerHTML=slides.map((s,i)=>`<button data-i="${i}" class="${i===ix?'cur':''}"><b>${i+1}</b>${s.dataset.title||''}</button>`).join('');}}
+
+/* Start */
+buildQuiz();
+slides=$$('.slide');
+$$('.fig').forEach(f=>{const k=f.dataset.fig;if(FIG[k])f.innerHTML=FIG[k]()});
+const ds=$('#dorfsvg');dorfDecorate(ds);
+$$('canvas.globe').forEach(initGlobe);
+initWipe();
+$$('.timer').forEach(t=>t.addEventListener('click',e=>{e.stopPropagation();toggleTimer()}));
+fit();addEventListener('resize',fit);
+document.addEventListener('keydown',e=>{
+  if($('#ov').classList.contains('on')&&e.key==='Escape'){overview();return}
+  const k=e.key;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+  else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
+  else if(k==='f'||k==='F')fs();else if(k==='ü'||k==='Ü'||k==='o'||k==='O')overview();
+  else if(k==='t'||k==='T')toggleTimer();else if(k==='q'||k==='Q')go(slides.findIndex(s=>s.id==='s-quizstart'));
+});
+function fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+$('#bNext').onclick=next;$('#bPrev').onclick=prev;$('#bFs').onclick=fs;$('#bOv').onclick=overview;$('#bQuiz').onclick=()=>go(slides.findIndex(s=>s.id==='s-quizstart'));
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(b){overview();go(+b.dataset.i)}});
+$('#stage').addEventListener('click',e=>{if(e.target.closest('.ia,button,a'))return;next()});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)(d<0?next:prev)();tx=null});
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

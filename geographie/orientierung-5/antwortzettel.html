@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<title>Antwortzettel – Quiz „Sich auf der Erde orientieren“</title>
+<style>
+@page{size:A4;margin:12mm}
+body{font-family:Arial,Helvetica,sans-serif;color:#1f2933;margin:0}
+.bar{padding:12px 16px;background:#1d3557;color:#fff;display:flex;gap:12px;align-items:center}
+.bar button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 14px;background:#fff;color:#1d3557;cursor:pointer}
+.sheet{width:186mm;margin:8mm auto;display:flex;flex-direction:column;gap:8mm}
+.z{border:1.5px dashed #8a94a0;border-radius:4mm;padding:5mm 6mm;height:128mm;box-sizing:border-box}
+h1{font-size:15pt;margin:0 0 2mm}
+.k{font-size:10pt;color:#5b6673;margin-bottom:3mm}
+.n{display:flex;gap:6mm;font-size:11pt;margin-bottom:3mm}.n span{flex:1;border-bottom:1px solid #1f2933}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:10mm;row-gap:1.6mm;font-size:11pt}
+.r{display:flex;align-items:center;gap:3mm}.r b{width:7mm;text-align:right}
+.r i{font-style:normal;width:7mm;height:7mm;border:1.3px solid #1d3557;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9pt;font-weight:700;color:#1d3557}
+.r u{text-decoration:none;margin-left:auto;width:7mm;height:7mm;border:1px solid #8a94a0}
+.sum{margin-top:3mm;font-size:11pt;text-align:right}
+@media print{.bar{display:none}.sheet{margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">Drucken</button><span>2 Antwortzettel pro A4-Seite – in der Mitte durchschneiden.</span></div>
+<div class="sheet" id="s"></div>
+<script>
+let one=`<div class="z"><h1>Quiz: Sich auf der Erde orientieren</h1><div class="k">Geographie Klasse 5 · Kreise den richtigen Buchstaben ein. Nach der Lösung: richtig = ✓ ins Kästchen.</div>
+<div class="n">Name: <span></span> Datum: <span style="flex:.5"></span></div><div class="grid">`;
+const order=[];for(let i=1;i<=10;i++){order.push(i,i+10)}
+order.forEach(i=>{one+=`<div class="r"><b>${i}</b><i>A</i><i>B</i><i>C</i><i>D</i><u></u></div>`});
+one+=`</div><div class="sum">Punkte: ______ / 20</div></div>`;
+document.getElementById('s').innerHTML=one+one;
+</script>
+</body>
+</html>
