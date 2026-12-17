@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2a6f">
+<title>Strom-Check – Elektrotechnik Klasse 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0b2a6f;--blue2:#16409e;--gold:#ffcc00;--ink:#14182b;--muted:#5d6480;--bg:#f4f5fa;--card:#fff;--line:#e1e4ef;
+--ok:#1d8f5a;--okbg:#e3f6ec;--bad:#c23a3a;--badbg:#fbe7e7;--acc:#d9480f;--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:"Bricolage Grotesque",Inter,sans-serif;line-height:1.15;margin:0}
+.top{background:var(--blue);color:#fff;padding:18px 18px 22px;position:relative;overflow:hidden}
+.top .bolt{position:absolute;right:-10px;top:-14px;width:130px;opacity:.25}
+.top h1{font-size:30px;font-weight:800}
+.top p{margin:4px 0 0;opacity:.85;font-size:14px}
+.wrap{max-width:780px;margin:0 auto;padding:16px}
+.back{background:none;border:0;color:#fff;opacity:.9;padding:0;margin-bottom:8px;font-size:14px;display:none}
+.back.show{display:inline-block}
+.prog{margin-top:14px;background:rgba(255,255,255,.18);border-radius:99px;height:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.progtxt{font-size:12px;opacity:.85;margin-top:5px}
+.sec{font-weight:700;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:20px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0b2a6f18}
+.tile .ic{font-size:26px;line-height:1;width:34px;text-align:center}
+.tile b{display:block;font-size:16px}
+.tile span{display:block;font-size:13px;color:var(--muted)}
+.tile.big{grid-column:1/-1;background:var(--blue);color:#fff;border:0}
+.tile.big span{color:#fff;opacity:.85}
+.done{font-size:12px;color:var(--ok);font-weight:600;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.note{background:#fff9db;border-radius:12px;padding:12px 14px;font-size:14px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:600}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.meta{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* Lernkarten */
+.flip{perspective:1200px;min-height:260px;cursor:pointer}
+.flip .in{position:relative;min-height:260px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:20px;font-weight:600;overflow:auto}
+.face small{position:absolute;top:12px;left:16px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.face.backf{transform:rotateY(180deg);background:#f4f7ff;font-size:16px;font-weight:500}
+.face svg,.face img{max-width:100%;max-height:150px;margin-top:8px}
+.tagk{position:absolute;top:12px;right:16px;font-size:11px;background:var(--gold);border-radius:99px;padding:2px 8px;font-weight:700}
+/* Quiz */
+.q{font-weight:700;font-size:18px;margin-bottom:12px}
+.q svg,.q img{display:block;max-width:100%;max-height:170px;margin:10px 0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 14px}
+.opt:hover{border-color:var(--blue2)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px}
+.fb.ok{background:var(--okbg);color:#135b39}
+.fb.bad{background:var(--badbg);color:#7c1f1f}
+.score{font-family:"Bricolage Grotesque";font-size:54px;font-weight:800;color:var(--blue)}
+/* Rechnen */
+.inp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.inp input{width:140px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-size:18px}
+.inp select{padding:10px;border:2px solid var(--line);border-radius:12px;font-size:16px}
+.weg{background:#f4f6fc;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px;line-height:1.7}
+.tri{width:150px;float:right;margin:0 0 6px 10px}
+/* Widerstand */
+.res{display:block;margin:10px auto;width:min(100%,380px)}
+.ftab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.ftab td,.ftab th{border:1px solid var(--line);padding:3px 6px;text-align:center}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pal button{width:38px;height:38px;border-radius:10px;border:2px solid #0002}
+.pal button.sel{outline:3px solid var(--blue);outline-offset:2px}
+/* Schaltungen */
+.sw{display:inline-flex;align-items:center;gap:6px;margin:4px 8px 4px 0;background:#fff;border:2px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700}
+.sw.on{background:var(--okbg);border-color:var(--ok)}
+table.tt{border-collapse:collapse;margin:8px 0}
+table.tt td,table.tt th{border:1px solid var(--line);padding:4px 10px;text-align:center}
+table.tt th{background:var(--blue);color:#fff}
+table.tt td.l1{background:#d3f2df;font-weight:700}
+.schem{background:#fff;border-radius:12px;padding:6px;text-align:center}
+.schem img{max-width:100%;max-height:230px}
+.lamp{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 4px 0;font-weight:700}
+.lamp i{width:22px;height:22px;border-radius:50%;background:#ccd;display:inline-block;border:2px solid #889}
+.lamp.on i{background:radial-gradient(#fff6b0,#ffcc00 60%,#f59f00);border-color:#f08c00;box-shadow:0 0 14px #ffd43b}
+.dl{display:flex;gap:12px;align-items:center;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;text-decoration:none;color:var(--ink)}
+.dl .ic{font-size:28px}
+.dl b{display:block}
+.dl span{font-size:13px;color:var(--muted)}
+video{width:100%;border-radius:14px;background:#000}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 16px 34px}
+svg.sch{width:100%;max-height:200px}
+svg.uri{width:140px}
+.kat{font-size:12px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.qrimg{width:170px;display:block;margin:8px auto}
+@media (max-width:520px){.top h1{font-size:25px}.face{font-size:18px}.tri{width:110px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="bolt" viewBox="0 0 64 64"><path d="M36 2 8 38h20l-6 24 32-38H34z" fill="#ffcc00"/></svg>
+  <div class="wrap" style="padding:0">
+    <button class="back" id="back">← Übersicht</button>
+    <h1 id="ttl">⚡ Strom-Check</h1>
+    <p id="sub">Elektrotechnik · Technik Klasse 9 · fit für die Klassenarbeit</p>
+    <div class="prog"><i id="progbar"></i></div>
+    <div class="progtxt" id="progtxt"></div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="foot"><b style="color:var(--blue)">Erstellt von Thorsten von Plotho-Kettner</b> · Pater-Alois-Grimm-Schule Külsheim<br>Inhalte nach den Arbeitsblättern und Hefteinträgen Elektrotechnik (mit Lösungen). Dein Fortschritt bleibt nur in diesem Browser gespeichert.</div>
+
+<script>
+const SVG={stromkreis:`<svg class="sch" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img"><polyline points="60,40 150,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="150,40 165,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="195,40 210,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="165" y1="40" x2="192" y2="26" stroke="#14182b" stroke-width="2.2"/><line x1="195" y1="40" x2="195" y2="32" stroke="#14182b" stroke-width="2.2"/><text x="180" y="64" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">S1</text><polyline points="210,40 300,40 300,70" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="300,70 300,86" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="300,114 300,130" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="300" cy="100" r="14" fill="#fff" stroke="#14182b" stroke-width="2.2"/><path d="M290.1,90.1L309.9,109.9M290.1,109.9L309.9,90.1" stroke="#14182b" stroke-width="2.2"/><text x="322" y="105" font-size="15" text-anchor="start" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">E1</text><polyline points="300,130 300,160 60,160 60,130" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,70 60,95" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,105 60,130" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="42" y1="95" x2="78" y2="95" stroke="#14182b" stroke-width="2.2"/><line x1="51" y1="105" x2="69" y2="105" stroke="#14182b" stroke-width="6"/><text x="34" y="100" font-size="16" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">+</text><text x="84" y="105" font-size="15" text-anchor="start" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">G1</text><polyline points="60,70 60,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/></svg>`,spannung:`<svg class="sch" viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img"><polyline points="60,60 150,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="150,60 166,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="194,60 210,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="180" cy="60" r="14" fill="#fff" stroke="#14182b" stroke-width="2.2"/><path d="M170.1,50.1L189.9,69.9M170.1,69.9L189.9,50.1" stroke="#14182b" stroke-width="2.2"/><text x="180" y="38" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">E1</text><polyline points="210,60 300,60 300,180 60,180 60,135" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,75 60,100" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,110 60,135" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="42" y1="100" x2="78" y2="100" stroke="#14182b" stroke-width="2.2"/><line x1="51" y1="110" x2="69" y2="110" stroke="#14182b" stroke-width="6"/><text x="34" y="105" font-size="16" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">+</text><text x="84" y="110" font-size="15" text-anchor="start" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">G1</text><polyline points="60,75 60,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="130" cy="60" r="4" fill="#14182b"/><circle cx="230" cy="60" r="4" fill="#14182b"/><polyline points="130,60 130,120 150,120" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="150,120 165,120" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="195,120 210,120" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="180" cy="120" r="15" fill="#fff" stroke="#14182b" stroke-width="2.2"/><text x="180" y="126" font-size="16" text-anchor="middle" fill="#14182b" font-weight="700" font-family="Liberation Sans, Arial, sans-serif">V</text><polyline points="210,120 230,120 230,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><text x="180" y="152" font-size="13" text-anchor="middle" fill="#d9480f" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">parallel zur Lampe</text></svg>`,strom:`<svg class="sch" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img"><polyline points="60,60 90,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="90,60 105,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="135,60 150,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="120" cy="60" r="15" fill="#fff" stroke="#14182b" stroke-width="2.2"/><text x="120" y="66" font-size="16" text-anchor="middle" fill="#14182b" font-weight="700" font-family="Liberation Sans, Arial, sans-serif">A</text><polyline points="150,60 190,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="190,60 206,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="234,60 250,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="220" cy="60" r="14" fill="#fff" stroke="#14182b" stroke-width="2.2"/><path d="M210.1,50.1L229.9,69.9M210.1,69.9L229.9,50.1" stroke="#14182b" stroke-width="2.2"/><text x="220" y="38" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">E1</text><polyline points="250,60 300,60 300,160 60,160 60,135" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,75 60,100" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,110 60,135" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="42" y1="100" x2="78" y2="100" stroke="#14182b" stroke-width="2.2"/><line x1="51" y1="110" x2="69" y2="110" stroke="#14182b" stroke-width="6"/><text x="34" y="105" font-size="16" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">+</text><text x="84" y="110" font-size="15" text-anchor="start" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">G1</text><polyline points="60,75 60,60" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><text x="120" y="30" font-size="13" text-anchor="middle" fill="#d9480f" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">in Reihe</text></svg>`,led:`<svg class="sch" viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg" role="img"><polyline points="60,50 100,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="100,50 115,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="145,50 160,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="115" y1="50" x2="142" y2="36" stroke="#14182b" stroke-width="2.2"/><line x1="145" y1="50" x2="145" y2="42" stroke="#14182b" stroke-width="2.2"/><text x="130" y="74" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">S1</text><polyline points="160,50 190,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="190,50 200,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="240,50 250,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><rect x="200" y="42" width="40" height="16" fill="#fff" stroke="#14182b" stroke-width="2.2"/><text x="220" y="34" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">RV</text><text x="220" y="78" font-size="13" text-anchor="middle" fill="#d9480f" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">120 Ω</text><polyline points="250,50 290,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="290,50 308,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="332,50 350,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><path d="M308,38L308,62L330,50Z" fill="#fff" stroke="#14182b" stroke-width="2.2"/><line x1="331" y1="38" x2="331" y2="62" stroke="#14182b" stroke-width="2.6"/><path d="M318,34l10,-12m-6,0l6,0l0,6" fill="none" stroke="#14182b" stroke-width="1.8"/><path d="M326,34l10,-12m-6,0l6,0l0,6" fill="none" stroke="#14182b" stroke-width="1.8"/><text x="320" y="90" font-size="13" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">LED 3 V / 50 mA</text><polyline points="350,50 380,50 380,170 60,170 60,140" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,80 60,105" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="60,115 60,140" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="42" y1="105" x2="78" y2="105" stroke="#14182b" stroke-width="2.2"/><line x1="51" y1="115" x2="69" y2="115" stroke="#14182b" stroke-width="6"/><text x="34" y="110" font-size="16" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">+</text><text x="84" y="115" font-size="15" text-anchor="start" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">9 V</text><polyline points="60,80 60,50" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/></svg>`,haeuschen:`<svg class="sch" viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img"><polyline points="40,140 40,165" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="40,175 40,200" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="22" y1="165" x2="58" y2="165" stroke="#14182b" stroke-width="2.2"/><line x1="31" y1="175" x2="49" y2="175" stroke="#14182b" stroke-width="6"/><text x="14" y="170" font-size="16" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">+</text><text x="64" y="175" font-size="15" text-anchor="start" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">G</text><polyline points="40,140 40,40 70,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="70,40 85,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="115,40 130,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="85" y1="40" x2="112" y2="26" stroke="#14182b" stroke-width="2.2"/><line x1="115" y1="40" x2="115" y2="32" stroke="#14182b" stroke-width="2.2"/><text x="100" y="64" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">S4 (Haupt)</text><polyline points="130,40 160,40" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="40,200 40,300 600,300 600,70" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="160,40 160,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="160" cy="110" r="4" fill="#14182b"/><polyline points="160,110 200,110" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="200" cy="110" r="3.5" fill="#14182b"/><line x1="200" y1="110" x2="234" y2="95" stroke="#14182b" stroke-width="2.2"/><text x="218" y="150" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">S1</text><polyline points="240,90 340,90" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="240,130 340,130" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="240" cy="90" r="2.5" fill="#14182b"/><circle cx="240" cy="130" r="2.5" fill="#14182b"/><circle cx="340" cy="90" r="2.5" fill="#14182b"/><circle cx="340" cy="130" r="2.5" fill="#14182b"/><circle cx="380" cy="110" r="3.5" fill="#14182b"/><line x1="380" y1="110" x2="346" y2="95" stroke="#14182b" stroke-width="2.2"/><text x="362" y="150" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">S2</text><polyline points="380,110 430,110" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="430" cy="110" r="4" fill="#14182b"/><polyline points="430,110 430,70 470,70" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="470,70 486,70" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="514,70 530,70" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="500" cy="70" r="14" fill="#fff" stroke="#14182b" stroke-width="2.2"/><path d="M490.1,60.1L509.9,79.9M490.1,79.9L509.9,60.1" stroke="#14182b" stroke-width="2.2"/><text x="500" y="48" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">L1</text><polyline points="530,70 600,70" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="430,110 430,150 470,150" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="470,150 486,150" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="514,150 530,150" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="500" cy="150" r="14" fill="#fff" stroke="#14182b" stroke-width="2.2"/><path d="M490.1,140.1L509.9,159.9M490.1,159.9L509.9,140.1" stroke="#14182b" stroke-width="2.2"/><text x="500" y="128" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">L2</text><polyline points="530,150 600,150" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="600" cy="150" r="4" fill="#14182b"/><circle cx="160" cy="110" r="4" fill="#14182b"/><polyline points="160,240 250,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="250,240 265,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="295,240 310,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><line x1="265" y1="240" x2="292" y2="226" stroke="#14182b" stroke-width="2.2"/><line x1="295" y1="240" x2="295" y2="232" stroke="#14182b" stroke-width="2.2"/><text x="280" y="264" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">S3</text><polyline points="310,240 470,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="470,240 486,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><polyline points="514,240 530,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="500" cy="240" r="14" fill="#fff" stroke="#14182b" stroke-width="2.2"/><path d="M490.1,230.1L509.9,249.9M490.1,249.9L509.9,230.1" stroke="#14182b" stroke-width="2.2"/><text x="500" y="218" font-size="15" text-anchor="middle" fill="#14182b" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">L3</text><polyline points="530,240 600,240" fill="none" stroke="#14182b" stroke-width="2.2" stroke-linejoin="round"/><circle cx="600" cy="240" r="4" fill="#14182b"/><text x="300" y="60" font-size="13" text-anchor="middle" fill="#d9480f" font-weight="600" font-family="Liberation Sans, Arial, sans-serif">Wechselschaltung</text></svg>`,uri:`<svg class="uri" viewBox="0 0 220 190" xmlns="http://www.w3.org/2000/svg"><path d="M110,10 L210,180 L10,180 Z" fill="#fff4e6" stroke="#14182b" stroke-width="3"/><line x1="58" y1="98" x2="162" y2="98" stroke="#14182b" stroke-width="3"/><line x1="110" y1="98" x2="110" y2="180" stroke="#14182b" stroke-width="3"/><text x="110" y="80" font-size="40" text-anchor="middle" font-weight="700" fill="#d9480f" font-family="Liberation Sans, Arial">U</text><text x="70" y="160" font-size="40" text-anchor="middle" font-weight="700" fill="#1c4fa0" font-family="Liberation Sans, Arial">R</text><text x="150" y="160" font-size="40" text-anchor="middle" font-weight="700" fill="#1d8f5a" font-family="Liberation Sans, Arial">I</text></svg>`};
+const IMG=n=>`<img src="img/${n}.jpg" alt="">`;
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const store={get(k,d){try{const v=localStorage.getItem('stromcheck-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('stromcheck-'+k,JSON.stringify(v))}catch(e){}}};
+let done=store.get('done',{});
+function setDone(id,pct){if(done[id]==null||pct>done[id]){done[id]=pct;store.set('done',done)}}
+
+/* ---------- Lernkarten: [Kategorie, Vorderseite, Rückseite] ---------- */
+const CARDS=[
+['Stromkreis','Woraus besteht ein einfacher Stromkreis?','Spannungsquelle, Verbraucher (z. B. Lampe), Verbindungsleitungen – meist noch ein Schalter.'+SVG.stromkreis],
+['Stromkreis','Wann fließt elektrischer Strom?','Nur in einem <b>geschlossenen</b> Stromkreis.'],
+['Stromkreis','Kennbuchstaben G, E, S, R, M, K','G = Spannungsquelle · E = Lampe · S = Schalter · R = Widerstand · M = Motor · K = Relais'],
+['Stromkreis','Was ist ein Schaltplan?','Eine Zeichnung eines Stromkreises mit <b>genormten Schaltzeichen</b>.'],
+['Größen','Spannung: Formelzeichen und Einheit?','Formelzeichen <b>U</b>, Einheit <b>Volt (V)</b>.'],
+['Größen','Stromstärke: Formelzeichen und Einheit?','Formelzeichen <b>I</b>, Einheit <b>Ampere (A)</b>.'],
+['Größen','Widerstand: Formelzeichen und Einheit?','Formelzeichen <b>R</b>, Einheit <b>Ohm (Ω)</b>.'],
+['Größen','Was gibt die Spannung an?','Wie stark die Elektronen angetrieben werden („Druck“ zwischen Plus- und Minuspol). Ohne Spannung kein Strom!'],
+['Größen','Was gibt die Stromstärke an?','Wie viel Ladung (Elektronen) pro Sekunde durch den Leiter fließt.'],
+['Größen','Was macht ein Widerstand?','Er hemmt die Bewegung der Elektronen und <b>begrenzt den Strom</b> – wie eine Bremse.'],
+['Größen','25 mA = ? A','0,025 A (durch 1000 teilen)'],
+['Größen','1,5 kΩ = ? Ω','1500 Ω (mal 1000)'],
+['Messen','Wie schließt man ein Amperemeter an?','<b>In Reihe</b> zum Bauteil.'+SVG.strom],
+['Messen','Wie schließt man ein Voltmeter an?','<b>Parallel</b> zum Bauteil.'+SVG.spannung],
+['Messen','Wie misst man einen Widerstand?','Mit dem Ohmmeter direkt am Bauteil – <b>ohne Spannung</b> (Bauteil aus der Schaltung nehmen).'],
+['Messen','Welcher Messbereich zuerst?','Immer den <b>größten</b> Messbereich, dann stufenweise kleiner.'],
+['Messen','Netzgerät – was vor dem Einschalten?','Drehregler auf die <b>kleinste Spannung (0 V)</b> stellen.'],
+['Messen','Welche Buchsen für die Spannungsmessung?','COM (schwarz) und VΩ (rot).'],
+['Quellen','Gleich- oder Wechselspannung: Batterie? Steckdose?','Batterie: <b>Gleichspannung</b> · Steckdose: <b>Wechselspannung</b> (230 V).'],
+['Quellen','Spannung von Mignon (AA), Block, Flachbatterie, Knopfzelle?','AA 1,5 V · Block 9 V · Flach 4,5 V · Knopfzelle 3 V'],
+['Quellen','Zwei 4,5-V-Batterien in Reihe?','Die Spannungen addieren sich: <b>9 V</b>.'],
+['Quellen','Zwei 4,5-V-Batterien parallel?','Die Spannung bleibt gleich: <b>4,5 V</b> (aber hält länger).'],
+['Quellen','Nenne Akku-Typen und Anwendungen.','Li-Ion (Handy, E-Auto) · NiMH (AA-Akkus) · Blei (Autobatterie) · LiFePO₄ (Solarspeicher)'],
+['Widerstand','Wovon hängt der Widerstand eines Leiters ab?','Von <b>Material, Länge und Durchmesser</b>.'],
+['Widerstand','Drahtwiderstand vs. Schichtwiderstand','Draht: Wicklung aus Widerstandsdraht auf Keramik, für große Ströme. Schicht: Widerstandsschicht auf Keramikröhrchen, mit Farbringen.'],
+['Widerstand','Farbcode: Was bedeuten die 4 Ringe?','1. Ziffer · 2. Ziffer · Multiplikator (Nullen) · Toleranz. Gold/Silber steht rechts.'],
+['Widerstand','Farbreihenfolge 0–9','schwarz 0, braun 1, rot 2, orange 3, gelb 4, grün 5, blau 6, violett 7, grau 8, weiß 9'],
+['Widerstand','rot – rot – rot = ?','2 | 2 | × 100 = <b>2200 Ω = 2,2 kΩ</b>'],
+['Widerstand','gelb – violett – braun = ?','4 | 7 | × 10 = <b>470 Ω</b>'],
+['Widerstand','4 kΩ als Farbcode?','gelb – schwarz – rot (– gold)'],
+['Ohm','Das URI-Dreieck','U oben, R und I unten. Gesuchtes zuhalten!'+SVG.uri],
+['Ohm','Formel für U','U = R · I'],
+['Ohm','Formel für R','R = U : I'],
+['Ohm','Formel für I','I = U : R'],
+['Ohm','Je größer die Spannung …','… desto größer die Stromstärke (bei gleichem Widerstand).'],
+['Ohm','Je größer der Widerstand …','… desto kleiner die Stromstärke (bei gleicher Spannung).'],
+['Ohm','Glühlampe: 12 V, 240 mA. R = ?','R = 12 V : 0,24 A = <b>50 Ω</b>'],
+['Ohm','230 V, 12 Ω, Sicherung 16 A – was passiert?','I = 230 : 12 ≈ 19,2 A > 16 A → <b>die Sicherung löst aus</b>.'],
+['LED','Was heißt LED?','Light Emitting Diode – Licht aussendende Diode. Strom nur in eine Richtung.'],
+['LED','Woran erkennt man den Pluspol (Anode)?','Am <b>langen</b> Beinchen.'],
+['LED','Woran erkennt man den Minuspol (Kathode)?','Kurzes Beinchen, abgeflachte Gehäuseseite, großes Teil („Nase“) innen.'],
+['LED','Vorteile der LED gegenüber der Glühbirne','Energiesparend, platzsparend, längere Lebensdauer.'],
+['LED','Warum braucht eine LED einen Vorwiderstand?','Ohne ihn fließt ein zu großer Strom und die LED wird zerstört. Er begrenzt den Strom (in Reihe).'],
+['LED','Formel Vorwiderstand','R<sub>V</sub> = (U<sub>B</sub> − U<sub>LED</sub>) : I'],
+['LED','LED 3 V / 50 mA an 9 V – Vorwiderstand?','(9 V − 3 V) : 0,05 A = <b>120 Ω</b>'+SVG.led],
+['Schalter','Schließer','Schließt beim Betätigen den Stromkreis.'],
+['Schalter','Öffner','Öffnet (unterbricht) beim Betätigen den Stromkreis.'],
+['Schalter','Wechsler','Schaltet zwischen zwei Leitungen um.'],
+['Schalter','Taster vs. Stellschalter','Taster springt nach dem Loslassen zurück (gedrückt halten). Stellschalter bleibt in seiner Stellung.'],
+['Schalter','Wechselschaltung','Zwei Wechselschalter – eine Lampe von zwei Stellen ein- und ausschalten (Flur, Treppenhaus).'],
+['Schalter','Relais','Elektromagnetischer Schalter: Kleiner Steuerstrom schaltet großen Arbeitsstrom. 2 Stromkreise: Steuer- und Arbeitsstromkreis.'],
+['Schalter','Wie heißt ein Relais in der Energietechnik?','<b>Schütz</b>'],
+['Schaltungen','UND-Schaltung','Schalter in Reihe: Lampe nur an, wenn S1 <b>und</b> S2 geschlossen.'],
+['Schaltungen','ODER-Schaltung','Schalter parallel: Lampe an, wenn S1 <b>oder</b> S2 (oder beide) geschlossen.'],
+['Schaltungen','Was passiert, wenn ein Schalter parallel zu einer Lampe geschlossen wird?','Die Lampe wird <b>überbrückt</b> (kurzgeschlossen) und geht aus.'],
+];
+
+/* ---------- Quiz ---------- */
+const QUIZ=[
+{q:'In welcher Einheit misst man die Stromstärke?',o:['Volt','Ampere','Ohm','Watt'],a:1},
+{q:'Welches Formelzeichen hat die Spannung?',o:['V','S','U','I'],a:2},
+{q:'Wie schließt man ein Voltmeter an?',o:['in Reihe','parallel','gar nicht','nur ohne Spannung'],a:1},
+{q:'Wie schließt man ein Amperemeter an?',o:['parallel','in Reihe','zwischen Plus und Minus der Batterie','am Schalter vorbei'],a:1},
+{q:'Welcher Messbereich wird zuerst eingestellt?',o:['der kleinste','der größte','ein mittlerer','egal'],a:1},
+{q:'Was liefert eine Steckdose?',o:['Gleichspannung 230 V','Wechselspannung 230 V','Gleichspannung 12 V','Wechselspannung 9 V'],a:1},
+{q:'Zwei 4,5-V-Flachbatterien in Reihe ergeben …',o:['4,5 V','9 V','2,25 V','0 V'],a:1},
+{q:'Vier 1,5-V-Zellen parallel ergeben …',o:['6 V','1,5 V','3 V','0 V'],a:1},
+{q:'Welcher Kennbuchstabe steht für eine Lampe?',o:['L','G','E','S'],a:2},
+{q:'Was zeigt dieses Schaltzeichen? '+IMG('led-symbol'),o:['Glühlampe','Leuchtdiode (LED)','Widerstand','Sicherung'],a:1},
+{q:'Welchen Wert hat rot – rot – rot?',o:['222 Ω','2,2 kΩ','22 kΩ','220 Ω'],a:1},
+{q:'Welchen Wert hat gelb – violett – braun?',o:['47 Ω','4,7 kΩ','470 Ω','4700 kΩ'],a:2},
+{q:'Was gibt der goldene 4. Ring an?',o:['Multiplikator × 10','Toleranz ± 5 %','Toleranz ± 20 %','die 1. Ziffer'],a:1},
+{q:'U = 12 V, I = 0,2 A. Wie groß ist R?',o:['2,4 Ω','60 Ω','12,2 Ω','240 Ω'],a:1},
+{q:'R = 100 Ω, I = 0,02 A. Wie groß ist U?',o:['2 V','5000 V','0,0002 V','20 V'],a:0},
+{q:'U = 3 V, R = 1,5 kΩ. Wie groß ist I?',o:['2 A','0,5 mA','2 mA','4,5 mA'],a:2},
+{q:'Was passiert mit I, wenn R größer wird (U bleibt gleich)?',o:['I wird größer','I wird kleiner','I bleibt gleich','I wird null'],a:1},
+{q:'Geräte mit zusammen 12 Ω an 230 V, Sicherung 16 A:',o:['Sicherung hält, denn 19,2 A < 16 A','Sicherung löst aus, denn ≈ 19,2 A > 16 A','Sicherung löst aus, denn 2760 A','Nichts, Sicherungen gibt es nur für Lampen'],a:1},
+{q:'Woran erkennst du den Pluspol einer LED?',o:['kurzes Bein','abgeflachte Seite','langes Bein','großes Teil im Inneren'],a:2},
+{q:'Blaue LED 3 V / 50 mA an 9 V. Vorwiderstand?',o:['180 Ω','60 Ω','120 Ω','6 Ω'],a:2},
+{q:'Wie wird der Vorwiderstand geschaltet?',o:['parallel zur LED','in Reihe zur LED','parallel zur Batterie','gar nicht'],a:1},
+{q:'Ein Taster …',o:['bleibt in seiner Stellung','springt nach dem Loslassen zurück','hat immer drei Anschlüsse','ist ein Relais'],a:1},
+{q:'Ein Öffner …',o:['schließt beim Betätigen','öffnet beim Betätigen den Stromkreis','schaltet zwischen zwei Leitungen um','misst den Strom'],a:1},
+{q:'Wozu dient ein Relais?',o:['Spannung messen','mit kleinem Steuerstrom großen Arbeitsstrom schalten','Strom speichern','Licht erzeugen'],a:1},
+{q:'Bei der UND-Schaltung leuchtet die Lampe, wenn …',o:['ein Schalter geschlossen ist','beide Schalter geschlossen sind','beide offen sind','immer'],a:1},
+{q:'Bei der ODER-Schaltung sind die Schalter …',o:['in Reihe','parallel','überkreuz','im Relais'],a:1},
+{q:'Ein geschlossener Schalter liegt parallel zu einer Lampe. Die Lampe …',o:['leuchtet heller','geht aus (überbrückt)','explodiert','leuchtet normal'],a:1},
+{q:'Wie viele Wechselschalter braucht eine Wechselschaltung?',o:['1','2','3','4'],a:1},
+];
+
+/* ---------- Module ---------- */
+const MODS=[
+{id:'karten',grp:'Lernen',ic:'🃏',t:'Lernkarten',d:`${CARDS.length} Karten nach Themen – umdrehen, gewusst oder nochmal.`},
+{id:'video',grp:'Lernen',ic:'🎬',t:'Erklärvideo',d:'Alle Themen in gut 9 Minuten erklärt – mit Sprecher.'},
+{id:'material',grp:'Lernen',ic:'📘',t:'Lernheft & Lernzettel',d:'Alle Arbeitsblätter mit Lösungen als PDF.'},
+{id:'quiz',grp:'Üben',ic:'❓',t:'Quiz',d:`${QUIZ.length} Fragen in zufälliger Reihenfolge.`},
+{id:'ohm',grp:'Üben',ic:'🔺',t:'Ohm-Trainer',d:'Zufällige Rechenaufgaben mit U, R, I – mit Rechenweg.'},
+{id:'farb',grp:'Üben',ic:'🌈',t:'Farbcode-Trainer',d:'Ringe lesen und Ringe einstellen.'},
+{id:'led',grp:'Üben',ic:'💡',t:'Vorwiderstand-Trainer',d:'LED-Aufgaben mit Lösungsweg.'},
+{id:'schalt',grp:'Üben',ic:'🔀',t:'Schaltungs-Labor',d:'Schalter klicken und sehen, welche Lampen leuchten.'},
+{id:'probe',grp:'Test',ic:'📝',t:'Probe-Klassenarbeit',d:'20 gemischte Aufgaben mit Note.',big:true},
+];
+
+function header(t,s){$('#ttl').textContent=t;$('#sub').textContent=s||'';$('#back').classList.toggle('show',t!=='⚡ Strom-Check');window.scrollTo(0,0)}
+function progress(){const ids=['karten','quiz','ohm','farb','led','schalt','probe'];const n=ids.filter(i=>done[i]!=null).length;$('#progbar').style.width=(n/ids.length*100)+'%';$('#progtxt').textContent=`${n} von ${ids.length} Übungen bearbeitet`}
+$('#back').onclick=home;
+
+function home(){
+  header('⚡ Strom-Check','Elektrotechnik · Technik Klasse 9 · fit für die Klassenarbeit');progress();
+  let h='';
+  for(const grp of ['Lernen','Üben','Test']){
+    h+=`<div class="sec">${grp==='Test'?'Abschluss':grp}</div><div class="grid">`;
+    for(const m of MODS.filter(m=>m.grp===grp)){const d=done[m.id];h+=`<button class="tile ${m.big?'big':''}" data-m="${m.id}"><div class="ic">${m.ic}</div><div><b>${m.t}</b><span>${m.d}</span>${d!=null?`<div class="done" style="${m.big?'color:var(--gold)':''}">Bestwert: ${Math.round(d)} %</div>`:''}</div></button>`}
+    h+='</div>';
+  }
+  h+=`<div class="sec">Tipp</div><div class="note">So lernst du am besten: <b>Video</b> anschauen → <b>Lernkarten</b> → <b>Ohm-Trainer</b> und <b>Farbcode</b> üben, bis du sicher bist → <b>Schaltungs-Labor</b> → zum Schluss die <b>Probe-Klassenarbeit</b>. Fehler im Lernheft nachschlagen.</div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>VIEWS[b.dataset.m]());
+}
+
+/* Lernkarten */
+function viewKarten(){
+  header('🃏 Lernkarten','Tippe auf die Karte zum Umdrehen');
+  const kats=['Alle',...new Set(CARDS.map(c=>c[0]))];let kat='Alle',deck,pos,known=new Set(store.get('known',[]));
+  function start(onlyUnknown){deck=shuffle(CARDS.map((c,i)=>i).filter(i=>(kat==='Alle'||CARDS[i][0]===kat)&&(!onlyUnknown||!known.has(i))));pos=0;show()}
+  function show(){
+    const chips=`<div class="chips">${kats.map(k=>`<button class="chip ${k===kat?'on':''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+    if(!deck.length||pos>=deck.length){
+      const tot=CARDS.filter(c=>kat==='Alle'||c[0]===kat).length;const kn=[...known].filter(i=>kat==='Alle'||CARDS[i][0]===kat).length;
+      setDone('karten',known.size/CARDS.length*100);
+      app.innerHTML=chips+`<div class="card" style="text-align:center"><div class="score">${kn}/${tot}</div><p>Karten als „gewusst“ markiert.</p><div class="row" style="justify-content:center"><button class="btn" id="again">Nur ungewusste wiederholen</button><button class="btn alt" id="all">Alle neu mischen</button></div></div>`;
+      $('#again').onclick=()=>start(true);$('#all').onclick=()=>start(false);bindChips();return}
+    const c=CARDS[deck[pos]];
+    app.innerHTML=chips+`<div class="meta" style="margin-bottom:8px">Karte ${pos+1} von ${deck.length} · ${known.size} von ${CARDS.length} insgesamt gewusst</div>
+    <div class="flip" id="fl"><div class="in"><div class="face front"><small>${c[0]}</small>${c[1]}</div><div class="face backf"><small>Antwort</small><div>${c[2]}</div></div></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn alt" id="no">✗ Nochmal</button><span class="sp"></span><button class="btn" id="yes">✓ Gewusst</button></div>`;
+    const fl=$('#fl');fl.onclick=()=>fl.classList.toggle('on');
+    const fit=()=>{const h=Math.max(...[...fl.querySelectorAll('.face')].map(f=>f.scrollHeight));fl.querySelector('.in').style.minHeight=Math.max(260,h)+'px'};setTimeout(fit,30);
+    $('#yes').onclick=()=>{known.add(deck[pos]);store.set('known',[...known]);pos++;show()};
+    $('#no').onclick=()=>{known.delete(deck[pos]);store.set('known',[...known]);pos++;show()};
+    bindChips();
+  }
+  function bindChips(){app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kat=b.dataset.k;start(false)})}
+  start(false);
+}
+
+/* Quiz */
+function mc(item,cb){
+  const el=document.createElement('div');el.className='card';const ord=shuffle(item.o.map((_,i)=>i));
+  el.innerHTML=`<div class="q">${item.q}</div><div class="opts">${ord.map(i=>`<button class="opt" data-i="${i}">${item.o[i]}</button>`).join('')}</div><div class="fbx"></div>`;
+  let ans=false;el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const i=+b.dataset.i,ok=i===item.a;
+    b.classList.add(ok?'ok':'bad');el.querySelector(`[data-i="${item.a}"]`).classList.add('ok');
+    el.querySelector('.fbx').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Richtig! ✓':'Leider falsch. Richtig: <b>'+item.o[item.a]+'</b>'}</div>`;cb(ok,el)});
+  return el;
+}
+function viewQuiz(){
+  header('❓ Quiz','Wähle die richtige Antwort');
+  const qs=shuffle(QUIZ);let n=0,right=0;
+  function next(){
+    if(n>=qs.length){const pct=right/qs.length*100;setDone('quiz',pct);
+      app.innerHTML=`<div class="card" style="text-align:center"><div class="score">${right}/${qs.length}</div><p>${pct>=80?'Stark! 💪':pct>=50?'Ganz ordentlich – noch eine Runde?':'Schau nochmal in die Lernkarten.'}</p><button class="btn" id="re">Neue Runde</button></div>`;$('#re').onclick=viewQuiz;return}
+    app.innerHTML=`<div class="meta" style="margin-bottom:8px">Frage ${n+1} von ${qs.length} · ${right} richtig</div>`;
+    const b=mc(qs[n],(ok,el)=>{if(ok)right++;const nb=document.createElement('div');nb.className='row';nb.style.marginTop='12px';nb.innerHTML='<span class="sp"></span><button class="btn">Weiter →</button>';nb.querySelector('button').onclick=()=>{n++;next()};el.appendChild(nb)});
+    app.appendChild(b);
+  }
+  next();
+}
+
+/* Zahlen */
+const fmt=(x,d=3)=>{let s=(+x.toFixed(d)).toString().replace('.',',');return s};
+const parse=s=>parseFloat(String(s).replace(',','.').replace(/[^0-9.\-]/g,''));
+const near=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*0.02,1e-9);
+
+/* Ohm-Trainer */
+function ohmTask(){
+  const t=shuffle(['U','R','I'])[0];
+  const Rs=[10,22,47,50,60,100,120,150,220,240,270,330,470,1000,1200,1500,2200,4700];
+  const Is=[0.005,0.01,0.015,0.02,0.025,0.03,0.04,0.05,0.1,0.2,0.25,0.5];
+  let R=shuffle(Rs)[0],I=shuffle(Is)[0];let U=R*I;
+  if(U>240){I=0.01;U=R*I}
+  const rTxt=R>=1000?fmt(R/1000)+' kΩ':R+' Ω', iTxt=I<1?fmt(I*1000)+' mA':fmt(I)+' A', uTxt=fmt(U)+' V';
+  const ctx=shuffle(['an einem Widerstand','an einer Lampe','an einem Bauteil','in einem Stromkreis'])[0];
+  if(t==='U')return{t,q:`Durch einen Widerstand von <b>${rTxt}</b> fließt ein Strom von <b>${iTxt}</b>. Wie groß ist die Spannung?`,ans:U,unit:'V',weg:`Gegeben: R = ${rTxt}${R>=1000?' = '+R+' Ω':''}, I = ${iTxt}${I<1?' = '+fmt(I,4)+' A':''}<br>Gesucht: U<br>U = R · I = ${R} Ω · ${fmt(I,4)} A = <b>${fmt(U)} V</b>`};
+  if(t==='R')return{t,q:`${ctx[0].toUpperCase()+ctx.slice(1)} misst man <b>${uTxt}</b> und <b>${iTxt}</b>. Wie groß ist der Widerstand?`,ans:R,unit:'Ω',weg:`Gegeben: U = ${uTxt}, I = ${iTxt}${I<1?' = '+fmt(I,4)+' A':''}<br>Gesucht: R<br>R = U : I = ${fmt(U)} V : ${fmt(I,4)} A = <b>${R} Ω</b>${R>=1000?' = '+fmt(R/1000)+' kΩ':''}`};
+  return{t,q:`An einem Widerstand von <b>${rTxt}</b> liegt eine Spannung von <b>${uTxt}</b>. Wie groß ist die Stromstärke?`,ans:I*1000,unit:'mA',weg:`Gegeben: R = ${rTxt}${R>=1000?' = '+R+' Ω':''}, U = ${uTxt}<br>Gesucht: I<br>I = U : R = ${fmt(U)} V : ${R} Ω = ${fmt(I,4)} A = <b>${fmt(I*1000)} mA</b>`};
+}
+function viewOhm(){
+  header('🔺 Ohm-Trainer','10 Aufgaben – mit Rechenweg');
+  let n=0,right=0;
+  function next(){
+    if(n>=10){setDone('ohm',right*10);app.innerHTML=`<div class="card" style="text-align:center"><div class="score">${right}/10</div><p>${right>=8?'Du hast das Ohm’sche Gesetz drauf! ⚡':'Übung macht den Meister – noch eine Runde.'}</p><button class="btn" id="re">Neue Runde</button></div>`;$('#re').onclick=viewOhm;return}
+    const k=ohmTask();
+    app.innerHTML=`<div class="meta" style="margin-bottom:8px">Aufgabe ${n+1} von 10 · ${right} richtig</div><div class="card"><div class="tri">${SVG.uri}</div><div class="q">${k.q}</div>
+    <div class="inp"><input id="v" inputmode="decimal" placeholder="Ergebnis" autocomplete="off"> <b>${k.unit}</b> <button class="btn" id="chk">Prüfen</button></div><div id="fb"></div><div style="clear:both"></div></div>`;
+    const v=$('#v');v.focus();let ans=false;
+    const check=()=>{if(ans)return;const x=parse(v.value);if(isNaN(x))return;ans=true;const ok=near(x,k.ans);if(ok)right++;
+      $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Richtig! ✓':'Leider nicht. Richtig ist '+fmt(k.ans)+' '+k.unit+'.'}</div><div class="weg">${k.weg}</div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" id="nx">Weiter →</button></div>`;
+      $('#nx').onclick=()=>{n++;next()};$('#nx').focus()};
+    $('#chk').onclick=check;v.onkeydown=e=>{if(e.key==='Enter')check()};
+  }
+  next();
+}
+
+/* Farbcode */
+const FC=[['schwarz','#111'],['braun','#7a4a1e'],['rot','#e03131'],['orange','#f76707'],['gelb','#fcc419'],['grün','#2f9e44'],['blau','#1971c2'],['violett','#7048e8'],['grau','#868e96'],['weiß','#f8f9fa']];
+function resSvg(r){const col=r.map(i=>i==='gold'?'#c9a227':FC[i][1]);const xs=[95,130,165,235];
+  return `<svg class="res" viewBox="0 0 330 90"><line x1="0" y1="45" x2="330" y2="45" stroke="#888" stroke-width="6"/><rect x="65" y="12" width="200" height="66" rx="26" fill="#e9d8a6" stroke="#8a7a50" stroke-width="2"/>${col.map((c,i)=>`<rect x="${xs[i]-9}" y="12" width="18" height="66" fill="${c}" stroke="#0003"/>`).join('')}</svg>`}
+const ohmTxt=v=>v>=1e6?fmt(v/1e6)+' MΩ':v>=1000?fmt(v/1000)+' kΩ':fmt(v)+' Ω';
+function ftable(){return `<details style="margin-top:10px"><summary class="meta">Farbtabelle anzeigen</summary><table class="ftab"><tr><th>Farbe</th><th>Ziffer</th><th>Multiplikator</th></tr>${FC.map((f,i)=>`<tr><td style="background:${f[1]};color:${[0,1,2,5,6,7,8].includes(i)?'#fff':'#000'};font-weight:700">${f[0]}</td><td>${i}</td><td>× ${['1','10','100','1 k','10 k','100 k','1 M','10 M','100 M','1 G'][i]}</td></tr>`).join('')}<tr><td style="background:#c9a227;font-weight:700">gold</td><td>–</td><td>× 0,1 · Toleranz ± 5 %</td></tr><tr><td style="background:#ced4da;font-weight:700">silber</td><td>–</td><td>× 0,01 · Toleranz ± 10 %</td></tr></table></details>`}
+function viewFarb(){
+  header('🌈 Farbcode-Trainer','10 Aufgaben: lesen und einstellen');
+  let n=0,right=0;
+  function rand(){const a=1+Math.floor(Math.random()*9),b=Math.floor(Math.random()*10),m=Math.floor(Math.random()*5);return{a,b,m,val:(a*10+b)*Math.pow(10,m)}}
+  function next(){
+    if(n>=10){setDone('farb',right*10);app.innerHTML=`<div class="card" style="text-align:center"><div class="score">${right}/10</div><p>${right>=8?'Farbcode-Profi! 🌈':'Nochmal üben – Merksatz: Schwarze Brötchen reichen oft gut gekühlt bis vier Gäste wollen.'}</p><button class="btn" id="re">Neue Runde</button></div>`;$('#re').onclick=viewFarb;return}
+    const k=rand();
+    if(n%2===0){
+      const opts=shuffle([k.val,(k.a*10+k.b)*Math.pow(10,k.m+1),(k.b*10+k.a||11)*Math.pow(10,k.m),(k.a*10+k.b)*Math.pow(10,Math.max(0,k.m-1))===k.val?(k.a*10+k.b)*Math.pow(10,k.m+2):(k.a*10+k.b)*Math.pow(10,Math.max(0,k.m-1))]);
+      const uniq=[...new Set(opts)];while(uniq.length<4)uniq.push(k.val*1000+uniq.length);
+      const item={q:`Welchen Wert hat dieser Widerstand?${resSvg([k.a,k.b,k.m,'gold'])}`,o:uniq.map(ohmTxt),a:uniq.indexOf(k.val)};
+      app.innerHTML=`<div class="meta" style="margin-bottom:8px">Aufgabe ${n+1} von 10 · ${right} richtig</div>`;
+      const el=mc(item,(ok,el)=>{if(ok)right++;const w=document.createElement('div');w.className='weg';w.innerHTML=`${FC[k.a][0]} = ${k.a} · ${FC[k.b][0]} = ${k.b} · ${FC[k.m][0]} = × ${Math.pow(10,k.m)} → ${k.a}${k.b} · ${Math.pow(10,k.m)} = <b>${ohmTxt(k.val)}</b>`;el.appendChild(w);
+        const nb=document.createElement('div');nb.className='row';nb.style.marginTop='12px';nb.innerHTML='<span class="sp"></span><button class="btn">Weiter →</button>';nb.querySelector('button').onclick=()=>{n++;next()};el.appendChild(nb)});
+      el.insertAdjacentHTML('beforeend',ftable());app.appendChild(el);
+    }else{
+      let sel=[null,null,null],ring=0;
+      const draw=()=>{const r=sel.map(x=>x==null?9:x);
+        app.innerHTML=`<div class="meta" style="margin-bottom:8px">Aufgabe ${n+1} von 10 · ${right} richtig</div><div class="card"><div class="q">Stelle die Farbringe für <b>${ohmTxt(k.val)}</b> ein.</div>${resSvg([sel[0]??9,sel[1]??9,sel[2]??9,'gold']).replace(/#f8f9fa/g,'#f8f9fa')}
+        <div class="row">${[0,1,2].map(i=>`<button class="chip ${ring===i?'on':''}" data-r="${i}">${i+1}. Ring: ${sel[i]==null?'–':FC[sel[i]][0]}</button>`).join('')}</div>
+        <div class="pal">${FC.map((f,i)=>`<button title="${f[0]}" data-c="${i}" style="background:${f[1]}"></button>`).join('')}</div>
+        <div class="row"><button class="btn" id="chk">Prüfen</button></div><div id="fb"></div>${ftable()}</div>`;
+        app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ring=+b.dataset.r;draw()});
+        app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sel[ring]=+b.dataset.c;ring=Math.min(2,ring+1);draw()});
+        $('#chk').onclick=()=>{if(sel.includes(null))return;const v=(sel[0]*10+sel[1])*Math.pow(10,sel[2]);const ok=v===k.val&&sel[0]>0;if(ok)right++;
+          $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Richtig! ✓':'Leider nicht. Richtig: '+FC[k.a][0]+' – '+FC[k.b][0]+' – '+FC[k.m][0]+' – gold'}</div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" id="nx">Weiter →</button></div>`;
+          $('#chk').disabled=true;$('#nx').onclick=()=>{n++;next()}};
+      };draw();
+    }
+  }
+  next();
+}
+
+/* Vorwiderstand */
+function viewLed(){
+  header('💡 Vorwiderstand-Trainer','R_V = (U_B − U_LED) : I');
+  const LEDS=[['rote',2,20],['gelbe',2,20],['grüne',2.2,20],['blaue',3,20],['weiße',3,20],['blaue',3,50],['rote',2,25]];
+  const UB=[4.5,5,6,9,12];let n=0,right=0;
+  function next(){
+    if(n>=6){setDone('led',right/6*100);app.innerHTML=`<div class="card" style="text-align:center"><div class="score">${right}/6</div><p>${right>=5?'Deine LEDs überleben! 💡':'Nochmal: erst U_R = U_B − U_LED, dann durch I in Ampere.'}</p><button class="btn" id="re">Neue Runde</button></div>`;$('#re').onclick=viewLed;return}
+    const [f,ul,ima]=shuffle(LEDS)[0];const ub=shuffle(UB.filter(u=>u>ul+1))[0];const ur=+(ub-ul).toFixed(2);const rv=ur/(ima/1000);
+    app.innerHTML=`<div class="meta" style="margin-bottom:8px">Aufgabe ${n+1} von 6 · ${right} richtig</div><div class="card"><div class="q">Eine ${f} LED (${fmt(ul)} V / ${ima} mA) soll an <b>${fmt(ub)} V</b> betrieben werden. Wie groß muss der Vorwiderstand sein?</div>
+    <div class="inp"><input id="v" inputmode="decimal" placeholder="R_V"> <b>Ω</b> <button class="btn" id="chk">Prüfen</button></div><div id="fb"></div></div>`;
+    const v=$('#v');v.focus();let ans=false;
+    const check=()=>{if(ans)return;const x=parse(v.value);if(isNaN(x))return;ans=true;const ok=near(x,rv);if(ok)right++;
+      $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Richtig! ✓':'Leider nicht. Richtig: '+fmt(rv,1)+' Ω'}</div><div class="weg">U<sub>R</sub> = U<sub>B</sub> − U<sub>LED</sub> = ${fmt(ub)} V − ${fmt(ul)} V = ${fmt(ur)} V<br>I = ${ima} mA = ${fmt(ima/1000,3)} A<br>R<sub>V</sub> = U<sub>R</sub> : I = ${fmt(ur)} V : ${fmt(ima/1000,3)} A = <b>${fmt(rv,1)} Ω</b><br><span class="meta">Der Vorwiderstand wird in Reihe zur LED geschaltet und begrenzt den Strom.</span></div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" id="nx">Weiter →</button></div>`;
+      $('#nx').onclick=()=>{n++;next()}};
+    $('#chk').onclick=check;v.onkeydown=e=>{if(e.key==='Enter')check()};
+  }
+  next();
+}
+
+/* Schaltungs-Labor */
+const CIRC=[
+ {id:'und',t:'UND-Schaltung',img:'und',sw:['S1','S2'],lamps:['L1','L2'],f:s=>{const a=s[0]&&s[1];return[a,a]},info:'Die Schalter sind in Reihe: Nur wenn S1 <b>und</b> S2 geschlossen sind, leuchten beide Lampen.'},
+ {id:'oder',t:'ODER-Schaltung',img:'oder',sw:['S1','S2'],lamps:['L1','L2'],f:s=>{const a=s[0]||s[1];return[a,a]},info:'Die Schalter sind parallel: Es reicht, wenn S1 <b>oder</b> S2 geschlossen ist.'},
+ {id:'ks',t:'„Kurzschluss“',img:'kurzschluss',sw:['S1','S2'],lamps:['L1','L2'],f:s=>[s[0],s[0]&&!s[1]],info:'S2 liegt parallel zu L2. Ist S2 geschlossen, wird L2 überbrückt und geht aus – L1 leuchtet weiter.'},
+ {id:'ws',t:'Wechselschaltung',img:'wechselschaltung',sw:['S1','S2'],lamps:['L1','L2'],f:s=>[!s[0]&&!s[1],s[0]===s[1]],info:'Beide auf 0: Strom fließt durch L1 und L2. Beide auf 1: obere Leitung, nur L2. Verschieden: unterbrochen. (Hier bedeutet 0/1 die Stellung des Wechselschalters.)',wechsel:true},
+ {id:'k',t:'Komplizierte Schaltung',img:'kompliziert',sw:['S1','S2','S3'],lamps:['L1','L2','L3'],f:s=>{if(!s[0])return[0,0,0];if(s[1])return[0,0,1];return s[2]?[1,1,1]:[0,0,0]},info:'Ohne S1 geht nichts. S2 überbrückt den Weg über L1, L2 und S3.'},
+ {id:'sk',t:'Sehr komplizierte Schaltung',img:'sehr-kompliziert',sw:['S1','S2','S3'],lamps:['L1','L2','L3','L4'],f:s=>{const T={'000':[0,0,0,0],'001':[1,1,0,1],'010':[1,1,1,0],'011':[1,1,1,1],'100':[1,0,1,0],'101':[1,1,1,1],'110':[1,0,1,0],'111':[1,0,1,1]};return T[s.map(Number).join('')]},info:'Mit dem Finger vom Pluspol aus fahren: Offene Schalter sind Mauern, geschlossene sind Brücken. Eine überbrückte Lampe bleibt aus.'},
+];
+function viewSchalt(){
+  header('🔀 Schaltungs-Labor','Schalter antippen – Lampen beobachten – dann Tabelle üben');
+  let ci=0;
+  function show(){
+    const c=CIRC[ci];let st=c.sw.map(()=>false);
+    const combos=[];for(let i=0;i<1<<c.sw.length;i++)combos.push(c.sw.map((_,j)=>!!(i>>(c.sw.length-1-j)&1)));
+    const render=()=>{const L=c.f(st);
+      app.innerHTML=`<div class="chips">${CIRC.map((x,i)=>`<button class="chip ${i===ci?'on':''}" data-c="${i}">${x.t}</button>`).join('')}</div>
+      <div class="card"><h3 style="margin-bottom:8px">${c.t}</h3><div class="schem">${IMG(c.img)}</div>
+      <div style="margin-top:10px">${c.sw.map((s,i)=>`<button class="sw ${st[i]?'on':''}" data-s="${i}">${s}: ${c.wechsel?(st[i]?'Stellung 1':'Stellung 0'):(st[i]?'geschlossen (1)':'offen (0)')}</button>`).join('')}</div>
+      <div style="margin-top:8px">${c.lamps.map((l,i)=>`<span class="lamp ${L[i]?'on':''}"><i></i>${l}</span>`).join('')}</div>
+      <div class="weg">${c.info}</div></div>
+      <div class="card"><b>Teste dich:</b> Fülle die Tabelle aus (antippen = 0/1), dann prüfen.<div style="overflow-x:auto"><table class="tt" id="tt"><tr><th></th>${combos.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
+      ${c.sw.map((s,j)=>`<tr><th>${s}</th>${combos.map(cb=>`<td>${+cb[j]}</td>`).join('')}</tr>`).join('')}
+      ${c.lamps.map((l,j)=>`<tr><th>${l}</th>${combos.map((cb,i)=>`<td><button class="chip" data-t="${j}-${i}" style="min-width:34px">?</button></td>`).join('')}</tr>`).join('')}</table></div>
+      <div class="row"><button class="btn" id="chk">Prüfen</button><span id="res" class="meta"></span></div></div>`;
+      app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ci=+b.dataset.c;show()});
+      app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st[+b.dataset.s]=!st[+b.dataset.s];render()});
+      app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{b.textContent=b.textContent==='1'?'0':'1';b.style.background='';});
+      $('#chk').onclick=()=>{let r=0,t=0;app.querySelectorAll('[data-t]').forEach(b=>{const [j,i]=b.dataset.t.split('-').map(Number);const want=+!!c.f(combos[i])[j];t++;
+        if(b.textContent===String(want)){r++;b.style.background='var(--okbg)'}else{b.style.background='var(--badbg)';b.textContent=want+'!'}});
+        $('#res').textContent=`${r} von ${t} richtig`;const prev=store.get('schalt',{});prev[c.id]=r/t*100;store.set('schalt',prev);
+        const vals=Object.values(prev);setDone('schalt',vals.reduce((a,b)=>a+b,0)/CIRC.length)};
+    };render();
+  }
+  show();
+}
+
+/* Video */
+function viewVideo(){
+  header('🎬 Erklärvideo','Elektrotechnik Klasse 9 – alles Wichtige');
+  app.innerHTML=`<div class="card"><video controls playsinline preload="metadata" poster="video-poster.jpg" src="Erklaervideo_Elektrotechnik.mp4"></video>
+  <p class="meta">Tipp: Halte das Video an, wenn eine Rechnung kommt, und rechne zuerst selbst.</p>
+  <a class="dl" href="Erklaervideo_Elektrotechnik.mp4" download><div class="ic">⬇️</div><div><b>Video herunterladen</b><span>MP4</span></div></a></div>`;
+}
+/* Material */
+function viewMaterial(){
+  header('📘 Lernheft & Lernzettel','Zum Lesen, Ausdrucken und Nachschlagen');
+  app.innerHTML=`<a class="dl" href="Lernheft_Elektrotechnik_Klasse9.pdf" target="_blank" rel="noopener"><div class="ic">📘</div><div><b>Lernheft (PDF, 23 Seiten)</b><span>Alle Arbeitsblätter und Hefteinträge mit Lösungen, Fehlerkorrekturen, Probe-Klassenarbeit, Check-Liste</span></div></a>
+  <a class="dl" href="Lernzettel_Elektrotechnik_Klasse9.pdf" target="_blank" rel="noopener"><div class="ic">📄</div><div><b>Lernzettel (PDF, 2 Seiten)</b><span>Alles Wichtige auf einen Blick</span></div></a>
+  <a class="dl" href="Erklaervideo_Elektrotechnik.mp4" download><div class="ic">🎬</div><div><b>Erklärvideo (MP4)</b><span>zum Herunterladen</span></div></a>
+  <div class="card" style="text-align:center"><b>QR-Code zu dieser App</b><img class="qrimg" src="strom-check-qr.png" alt="QR-Code"><span class="meta">${location.href.split('#')[0]}</span></div>`;
+}
+
+/* Probe-Klassenarbeit */
+function viewProbe(){
+  header('📝 Probe-Klassenarbeit','20 Aufgaben · mit Note');
+  const tasks=[];
+  shuffle(QUIZ).slice(0,8).forEach(q=>tasks.push({k:'mc',item:q}));
+  for(let i=0;i<5;i++){const t=ohmTask();tasks.push({k:'num',q:t.q,ans:t.ans,unit:t.unit,weg:t.weg})}
+  for(let i=0;i<3;i++){const a=1+Math.floor(Math.random()*9),b=Math.floor(Math.random()*10),m=Math.floor(Math.random()*4);const v=(a*10+b)*Math.pow(10,m);tasks.push({k:'num',q:'Welchen Wert in Ω hat dieser Widerstand?'+resSvg([a,b,m,'gold']),ans:v,unit:'Ω',weg:`${a}${b} · ${Math.pow(10,m)} = ${ohmTxt(v)}`})}
+  [[9,3,50],[6,2,20]].forEach(([ub,ul,ma])=>tasks.push({k:'num',q:`LED ${ul} V / ${ma} mA an ${ub} V. Vorwiderstand?`,ans:(ub-ul)/(ma/1000),unit:'Ω',weg:`(${ub} V − ${ul} V) : ${fmt(ma/1000)} A = ${fmt((ub-ul)/(ma/1000))} Ω`}));
+  tasks.push({k:'num',q:'Vier Batterien à 1,5 V werden in Reihe geschaltet. Gesamtspannung?',ans:6,unit:'V',weg:'4 · 1,5 V = 6 V'});
+  const list=shuffle(tasks).slice(0,20);
+  app.innerHTML=`<div class="note" style="margin-bottom:12px">Bearbeite alle Aufgaben, dann unten auf „Abgeben“. Komma oder Punkt ist egal.</div>`+list.map((t,i)=>{
+    if(t.k==='mc'){const ord=shuffle(t.item.o.map((_,j)=>j));t.ord=ord;return `<div class="card" data-i="${i}"><div class="q">${i+1}. ${t.item.q}</div><div class="opts">${ord.map(j=>`<label class="opt"><input type="radio" name="p${i}" value="${j}"> ${t.item.o[j]}</label>`).join('')}</div><div class="fbx"></div></div>`}
+    return `<div class="card" data-i="${i}"><div class="q">${i+1}. ${t.q}</div><div class="inp"><input name="p${i}" inputmode="decimal" placeholder="Ergebnis"> <b>${t.unit}</b></div><div class="fbx"></div></div>`}).join('')+`<div class="row"><button class="btn gold" id="abg">Abgeben</button></div><div id="erg"></div>`;
+  $('#abg').onclick=()=>{let r=0;list.forEach((t,i)=>{const box=app.querySelector(`[data-i="${i}"] .fbx`);let ok;
+    if(t.k==='mc'){const c=app.querySelector(`input[name=p${i}]:checked`);ok=c&&+c.value===t.item.a;box.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Richtig ✓':'Richtig: <b>'+t.item.o[t.item.a]+'</b>'}</div>`}
+    else{const x=parse(app.querySelector(`input[name=p${i}]`).value);ok=!isNaN(x)&&near(x,t.ans);box.innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'Richtig ✓':'Richtig: <b>'+fmt(t.ans)+' '+t.unit+'</b>'}</div><div class="weg">${t.weg}</div>`}
+    if(ok)r++});
+    const pct=r/list.length*100;setDone('probe',pct);const note=pct>=87?1:pct>=73?2:pct>=59?3:pct>=45?4:pct>=18?5:6;
+    $('#erg').innerHTML=`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${r}/${list.length}</div><p>Note etwa: <b style="font-size:22px">${note}</b></p><button class="btn" id="re">Neue Probe-Arbeit</button></div>`;$('#re').onclick=viewProbe;$('#abg').disabled=true;$('#erg').scrollIntoView({behavior:'smooth'})};
+}
+
+const VIEWS={karten:viewKarten,quiz:viewQuiz,ohm:viewOhm,farb:viewFarb,led:viewLed,schalt:viewSchalt,probe:viewProbe,video:viewVideo,material:viewMaterial};
+home();
+</script>
+</body>
+</html>

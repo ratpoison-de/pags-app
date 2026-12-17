@@ -236,7 +236,8 @@ var FACH={
   'Berufsorientierung':{c:'var(--green)',o:3},
   'Deutsch':{c:'var(--red)',o:4},
   'Englisch':{c:'var(--navy)',o:5},
-  'Gemeinschaftskunde':{c:'var(--gold)',o:6}
+  'Gemeinschaftskunde':{c:'var(--gold)',o:6},
+  'Technik':{c:'var(--navy)',o:7}
 };
 var ICON={
   plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/>',
@@ -252,6 +253,7 @@ var ICON={
   house:'<path d="M3 21V9l9-6 9 6v12z"/><path d="M9 21v-6h6v6M11 9h2"/>',
   verb:'<path d="M4 6h10M9 6v12M17 10l-3 8M17 10l3 8M15 15h4"/>',
   board:'<path d="M2 4h20v12H2z"/><path d="M8 20h8M12 16v4M6 8h6M6 12h9"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   eu:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5v.01M15.9 8.1v.01M17.5 12v.01M15.9 15.9v.01M12 17.5v.01M8.1 15.9v.01M6.5 12v.01M8.1 8.1v.01"/>'
 };
 var ALL=[5,6,7,8,9,10];
@@ -315,7 +317,10 @@ var ITEMS=[
   u:P+'englisch/irregular-verbs/',qr:'../apps/qr/verbs.png',tags:['login','Trainer'],s:'unregelmäßige verben'},
  {typ:'mat',k:[10],fach:'Gemeinschaftskunde',thema:'Europäische Union',ic:'eu',t:'EU-Check',
   d:'Lernkarten, Quiz, Organe der EU, Gesetzgebung, Zeitleiste, Länder-Check, offene Fragen und Probe-Klassenarbeit mit Note.',
-  u:P+'gemeinschaftskunde/eu-check/',qr:'../apps/qr/eu-check.png',tags:['Trainer'],s:'europa eu europäische union euro brexit kommission parlament'}
+  u:P+'gemeinschaftskunde/eu-check/',qr:'../apps/qr/eu-check.png',tags:['Trainer'],s:'europa eu europäische union euro brexit kommission parlament'},
+ {typ:'mat',k:[9],fach:'Technik',thema:'Elektrotechnik',ic:'bolt',t:'Strom-Check',
+  d:'Lernkarten, Quiz, Erklärvideo, Ohm-Trainer, Farbcode-Trainer, Vorwiderstand, Schaltungs-Labor und Probe-Klassenarbeit – dazu Lernheft mit allen Lösungen und Lernzettel.',
+  u:P+'technik/strom-check/',qr:'../apps/qr/strom-check.png',tags:['Trainer','Video'],s:'elektrotechnik strom spannung widerstand ohm farbcode led vorwiderstand schalter relais stromkreis multimeter'}
 ];
 
 var SV={doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
