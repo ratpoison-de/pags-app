@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<title>Tagesinfo – PAGS Külsheim</title>
+<link rel="icon" href="../icon.png">
+<script src="../config.js?v=20261108"></script>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:#000;overflow:hidden}
+body{font-family:"Open Sans",Arial,"Liberation Sans",sans-serif;display:flex;flex-direction:column;padding:3vh 3.2vw 2vh}
+body.ruhe{cursor:none}
+.kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:3vw;flex:0 0 auto}
+#uhr{font-weight:800;font-size:16vh;line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#uhr small{font-size:.38em;font-weight:700;margin-left:.18em;vertical-align:.95em;letter-spacing:0}
+#datum{text-align:right;line-height:1.12}
+#datum b{display:block;font-size:7vh;font-weight:800}
+#datum span{display:block;font-size:6vh;font-weight:600}
+.feld{flex:1 1 auto;min-height:0;margin:3.2vh 0 2vh;border:.7vh solid #000;border-radius:2.4vh;padding:3vh 3vw;display:flex;flex-direction:column}
+.feld .titel{margin:0 0 1.6vh;font-size:4.6vh;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-bottom:.35vh solid #000;padding-bottom:1vh;flex:0 0 auto}
+#infos{flex:1 1 auto;min-height:0;overflow:hidden;font-size:7vh;line-height:1.25}
+#infos ul{list-style:none;margin:0;padding:0}
+#infos.zwei ul{column-count:2;column-gap:4vw}
+#infos.zwei li{break-inside:avoid}
+#infos li{display:flex;gap:.55em;align-items:flex-start;margin:0 0 .5em;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+#infos li:last-child{margin-bottom:0}
+#infos li::before{content:"";flex:0 0 auto;width:.34em;height:.34em;border-radius:50%;background:#000;margin-top:.45em}
+#infos li.w{font-weight:800}
+#infos li.w::before{content:"!";width:1.05em;height:1.05em;margin-top:.08em;border-radius:50%;background:#000;color:#fff;font-size:.82em;line-height:1.05em;text-align:center;font-weight:900}
+#infos li.w span{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.15em}
+#infos .leer{font-weight:600;opacity:.7}
+.fuss{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;font-size:2vh;color:#000}
+.fuss .grau{opacity:.6}
+#stand::before{content:"";display:inline-block;width:1.1vh;height:1.1vh;border-radius:50%;background:#000;margin-right:.6em;vertical-align:.05em}
+#stand.aus::before{background:#fff;border:.25vh solid #000}
+.steuer{position:fixed;left:50%;top:2.4vh;transform:translateX(-50%);display:flex;gap:.6vw;opacity:0;transition:opacity .3s}
+body:not(.ruhe) .steuer{opacity:1}
+.steuer a,.steuer button{font:inherit;font-size:1.9vh;font-weight:600;color:#000;background:#fff;border:.25vh solid #000;border-radius:1vh;padding:.6vh 1vw;text-decoration:none;cursor:pointer}
+#hoch{display:none;position:fixed;inset:0;background:#fff;align-items:center;justify-content:center;text-align:center;font-size:5vw;font-weight:700;padding:8vw}
+@media (orientation:portrait){#hoch{display:flex}}
+</style>
+</head>
+<body>
+<div class="kopf">
+  <div id="uhr" aria-live="off">--:--</div>
+  <div id="datum"><b>&nbsp;</b><span>&nbsp;</span></div>
+</div>
+<section class="feld" aria-labelledby="titel">
+  <div class="titel" id="titel">Infos des Tages</div>
+  <div id="infos"><p class="leer">Infos werden geladen …</p></div>
+</section>
+<div class="fuss">
+  <span class="grau" id="ort">Pater-Alois-Grimm-Schule Külsheim</span>
+  <span class="grau" id="stand">Verbinde …</span>
+</div>
+<div class="steuer">
+  <button type="button" id="voll">Vollbild (F)</button>
+  <a href="lehrer.html" id="lehrerlink">Lehrerbereich</a>
+</div>
+<div id="hoch">Bitte im Querformat anzeigen.</div>
+<script>
+(function(){
+  'use strict';
+  const C = window.PAGS_CONFIG || {};
+  const TZ = 'Europe/Berlin';
+  const par = new URLSearchParams(location.search);
+  const TAFEL = ((par.get('t') || par.get('tafel') || 'standard').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)) || 'standard';
+  if (TAFEL !== 'standard') {
+    document.getElementById('ort').textContent = 'Pater-Alois-Grimm-Schule Külsheim · ' + TAFEL.toUpperCase();
+    document.getElementById('lehrerlink').href = 'lehrer.html?t=' + encodeURIComponent(TAFEL);
+  }
+
+  // ---------- Zeit über das Netz ----------
+  let offset = 0;            // Serverzeit minus Gerätezeit in ms
+  let synchron = false;
+  let letzteSync = 0;
+  const jetzt = () => new Date(Date.now() + offset);
+
+  function setzeOffset(serverMs, t0, t1) {
+    if (!isFinite(serverMs)) return;
+    offset = serverMs - (t0 + t1) / 2;
+    synchron = true; letzteSync = Date.now();
+  }
+
+  // Ersatzweg: Date-Header der eigenen Seite (Sekundengenau)
+  async function zeitAusHeader() {
+    const t0 = Date.now();
+    const r = await fetch(location.pathname + '?zeit=' + t0, {method: 'HEAD', cache: 'no-store'});
+    const t1 = Date.now();
+    const d = r.headers.get('Date');
+    if (d) setzeOffset(Date.parse(d) + 500, t0, t1);
+  }
+
+  // ---------- Infos laden ----------
+  let eintraege = null, geladenFuer = '';
+  async function laden() {
+    let ok = false;
+    if (C.supabaseUrl && C.supabaseAnonKey) {
+      try {
+        const t0 = Date.now();
+        const r = await fetch(C.supabaseUrl + '/rest/v1/rpc/tafel_lesen', {
+          method: 'POST', cache: 'no-store',
+          headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey},
+          body: JSON.stringify({p_tafel: TAFEL})
+        });
+        const t1 = Date.now();
+        if (r.ok) {
+          const d = await r.json();
+          setzeOffset(Date.parse(d.jetzt), t0, t1);
+          eintraege = d.eintraege || [];
+          geladenFuer = d.heute;
+          ok = true;
+          zeigeInfos();
+        }
+      } catch (e) {}
+    }
+    if (!ok) { try { await zeitAusHeader(); } catch (e) {} }
+    const st = document.getElementById('stand');
+    st.classList.toggle('aus', !ok);
+    st.textContent = ok
+      ? 'Aktualisiert ' + fmtZeit.format(jetzt()).slice(0, 5) + ' Uhr'
+      : (eintraege ? 'Keine Verbindung – zeige letzten Stand' : 'Keine Verbindung – versuche erneut …');
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  function zeigeInfos() {
+    const box = document.getElementById('infos');
+    if (!eintraege) return;
+    if (!eintraege.length) {
+      box.innerHTML = '<p class="leer">Heute gibt es keine besonderen Infos.</p>';
+    } else {
+      box.innerHTML = '<ul>' + eintraege.map(e => '<li class="' + (e.wichtig ? 'w' : '') + '"><span>' + esc(e.text) + '</span></li>').join('') + '</ul>';
+    }
+    einpassen();
+  }
+
+  // Schrift so groß wie möglich, ohne dass etwas abgeschnitten wird
+  function passt(box) { return box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1; }
+  function groesste(box) {
+    const vh = window.innerHeight / 100;
+    let max = 7.5 * vh, min = 1.8 * vh;
+    box.style.fontSize = max + 'px';
+    if (passt(box)) return max;
+    for (let i = 0; i < 14; i++) {
+      const gr = (max + min) / 2;
+      box.style.fontSize = gr + 'px';
+      if (passt(box)) min = gr; else max = gr;
+    }
+    return min;
+  }
+  function einpassen() {
+    const box = document.getElementById('infos');
+    box.classList.remove('zwei');
+    const eins = groesste(box);
+    let beste = eins, zwei = false;
+    if (eintraege && eintraege.length >= 4 && eins < 5 * window.innerHeight / 100) {
+      box.classList.add('zwei');
+      const z = groesste(box);
+      if (z > eins * 1.1) { beste = z; zwei = true; }
+    }
+    box.classList.toggle('zwei', zwei);
+    box.style.fontSize = beste + 'px';
+  }
+
+  // ---------- Uhr und Datum ----------
+  const fmtZeit = new Intl.DateTimeFormat('de-DE', {timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false});
+  const fmtTag = new Intl.DateTimeFormat('de-DE', {timeZone: TZ, weekday: 'long'});
+  const fmtDatum = new Intl.DateTimeFormat('de-DE', {timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric'});
+  const fmtIso = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'});
+  let altesDatum = '';
+
+  function ticken() {
+    const n = jetzt();
+    const z = fmtZeit.format(n).split(':');
+    document.getElementById('uhr').innerHTML = z[0] + ':' + z[1] + '<small>' + z[2] + '</small>';
+    const iso = fmtIso.format(n);
+    if (iso !== altesDatum) {
+      altesDatum = iso;
+      const d = document.getElementById('datum');
+      d.querySelector('b').textContent = fmtTag.format(n);
+      d.querySelector('span').textContent = fmtDatum.format(n);
+      if (geladenFuer && geladenFuer !== iso) laden();   // Tageswechsel: neue Infos holen
+    }
+    setTimeout(ticken, 1000 - (n.getTime() % 1000) + 5);
+  }
+
+  // ---------- Bedienung ----------
+  function vollbild() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+  }
+  document.getElementById('voll').addEventListener('click', vollbild);
+  document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') vollbild(); if (e.key === 'r' || e.key === 'R') laden(); });
+  document.addEventListener('dblclick', vollbild);
+
+  let ruheT;
+  function wach() { document.body.classList.remove('ruhe'); clearTimeout(ruheT); ruheT = setTimeout(() => document.body.classList.add('ruhe'), 3000); }
+  ['mousemove', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, wach, {passive: true}));
+  wach();
+
+  // Bildschirm nicht abschalten lassen
+  let sperre = null;
+  async function wachHalten() { try { if ('wakeLock' in navigator) sperre = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wachHalten(); laden(); } });
+  wachHalten();
+
+  let rT;
+  window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(einpassen, 120); });
+
+  ticken();
+  laden();
+  setInterval(laden, 30000);          // Infos und Uhrzeit alle 30 Sekunden abgleichen
+})();
+</script>
+</body>
+</html>

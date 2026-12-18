@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A81010">
+<title>Tagesinfo – Lehrerbereich</title>
+<link rel="icon" href="../icon.png">
+<script src="../config.js?v=20261108"></script>
+<style>
+:root{--red:#A81010;--red-dark:#860000;--tint:#FFF4F2;--line:#E1E1E1;--text:#333;--muted:#6F6F6F;--bg:#F6F5F3;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Open Sans",Arial,sans-serif;color:var(--text);background:var(--bg)}
+h1,h2,h3{margin:0;line-height:1.25}
+p{margin:0 0 10px}
+.hidden{display:none!important}
+header{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;position:sticky;top:0;z-index:10}
+header .in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px}
+header img{height:36px;width:auto;background:#fff;border-radius:6px;padding:3px}
+header h1{font-size:1.02rem}
+header p{margin:0;font-size:.78rem;opacity:.92}
+header .sp{flex:1}
+header button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:5px 9px;font:inherit;font-size:.8rem;cursor:pointer}
+main{max-width:900px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:1.08rem;margin-bottom:10px}
+.muted{color:var(--muted);font-size:.86rem}
+input[type=password],input[type=text],input[type=date],select,textarea{font:inherit;padding:9px 11px;border:1px solid #C9C9C9;border-radius:10px;background:#fff;color:var(--text)}
+input[type=password]{flex:1 1 220px}
+textarea{width:100%;min-height:96px;resize:vertical}
+label.cb{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:.94rem}
+label.cb input{width:18px;height:18px;accent-color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 14px;font:inherit;font-weight:600;border-radius:10px;border:0;cursor:pointer;background:var(--red);color:#fff;text-decoration:none}
+.btn:hover{background:var(--red-dark)}
+.btn.sec{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.sec:hover{background:var(--tint)}
+.btn.klein{min-height:34px;padding:4px 10px;font-size:.86rem}
+.btn:disabled{opacity:.5;cursor:default}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{padding:10px 12px;border-radius:10px;background:#FDECEA;color:#8A1C1C;margin:10px 0 0;font-size:.9rem}
+.msg.ok{background:#EAF6EC;color:#1E5E2A}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:.84rem;padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.feld{display:grid;gap:10px}
+.gruppe{margin-bottom:14px}
+.gruppe h3{font-size:.98rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1.5px solid var(--line);margin-bottom:6px}
+.gruppe h3 .badge{font-size:.72rem;background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-weight:700}
+.gruppe h3 .sp{flex:1}
+.gruppe.alt{opacity:.6}
+.eintrag{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid #EEE}
+.eintrag .t{flex:1;white-space:pre-line;overflow-wrap:anywhere}
+.eintrag.w .t{font-weight:700}
+.eintrag.w .t::before{content:"!";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#000;color:#fff;font-size:.8rem;font-weight:900;margin-right:7px}
+.eintrag .tools{display:flex;gap:4px;flex-wrap:wrap}
+.eintrag .tools button{border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;height:34px;cursor:pointer;font:inherit;font-size:.86rem}
+.eintrag .tools button:hover{background:var(--tint)}
+.eintrag .tools button.del{color:#B00}
+.vorschau{background:#fff;border:3px solid #000;border-radius:10px;padding:10px 14px;color:#000;font-weight:600}
+.vorschau ul{margin:0;padding-left:20px}
+details summary{cursor:pointer;font-weight:600;color:var(--red)}
+.link{font-family:monospace;font-size:.86rem;background:#F1F1F1;border-radius:8px;padding:6px 9px;overflow-wrap:anywhere;flex:1 1 260px}
+footer{text-align:center;color:var(--muted);font-size:.76rem;padding:6px 16px 22px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <img src="../img/logo.png" alt="PAGS Külsheim" width="72" height="36">
+  <div class="sp"><h1>Tagesinfo für den Beamer</h1><p>Lehrerbereich</p></div>
+  <button id="abmelden" class="hidden" type="button">Abmelden</button>
+</div></header>
+
+<main>
+  <section id="tor" class="card">
+    <h2>Lehrerzugang</h2>
+    <p class="muted">Gib den Zugangsschlüssel für die Tagesinfo ein.</p>
+    <form id="torform" class="reihe">
+      <input type="password" id="schluessel" autocomplete="current-password" placeholder="Zugangsschlüssel" required>
+      <button class="btn" type="submit">Anmelden</button>
+    </form>
+    <p style="margin-top:10px"><label class="cb"><input type="checkbox" id="merken"> Auf diesem Gerät angemeldet bleiben</label></p>
+    <div id="tormsg" class="msg hidden"></div>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="card">
+      <h2>Tafel</h2>
+      <p class="muted">Jede Tafel hat eigene Infos – z. B. eine für jede Klasse. „standard“ ist die Tafel ohne Zusatz im Link.</p>
+      <div class="reihe" style="margin-bottom:10px">
+        <select id="tafelwahl" aria-label="Tafel wählen"></select>
+        <input type="text" id="tafelneu" placeholder="Neue Tafel, z. B. 9a" maxlength="20" style="flex:0 1 180px">
+        <button class="btn sec klein" type="button" id="tafelneubtn">Anlegen</button>
+      </div>
+      <div class="reihe">
+        <span class="link" id="beamerlink"></span>
+        <a class="btn klein" id="beameroeffnen" target="_blank" rel="noopener">Beamer öffnen</a>
+        <button class="btn sec klein" type="button" id="kopierlink">Link kopieren</button>
+      </div>
+    </section>
+
+    <section class="card" id="formkarte">
+      <h2 id="formtitel">Neue Info</h2>
+      <form id="form" class="feld">
+        <div class="reihe">
+          <input type="date" id="datum" aria-label="Datum">
+          <div class="chips" id="schnell">
+            <button type="button" data-tag="0">Heute</button>
+            <button type="button" data-tag="1">Morgen</button>
+            <button type="button" data-tag="naechster">Nächster Schultag</button>
+          </div>
+        </div>
+        <label class="cb"><input type="checkbox" id="jeden"> Jeden Tag anzeigen (ständige Info)</label>
+        <textarea id="text" maxlength="600" placeholder="z. B. 3. Stunde: Vertretung – Arbeitsblatt im Fach bearbeiten" required></textarea>
+        <div class="reihe">
+          <label class="cb"><input type="checkbox" id="wichtig"> Wichtig (fett mit Ausrufezeichen)</label>
+          <span class="sp" style="flex:1"></span>
+          <span class="muted" id="zeichen">0 / 600</span>
+        </div>
+        <div class="reihe">
+          <button class="btn" type="submit" id="speichern">Speichern</button>
+          <button class="btn sec hidden" type="button" id="abbrechen">Abbrechen</button>
+        </div>
+        <div id="formmsg" class="msg hidden"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Heute auf dem Beamer</h2>
+      <div class="vorschau" id="vorschau"></div>
+    </section>
+
+    <section class="card">
+      <h2>Alle Infos</h2>
+      <div id="liste"></div>
+      <details id="altbox" class="hidden" style="margin-top:6px"><summary>Vergangene Tage (letzte 14 Tage)</summary><div id="altliste" style="margin-top:8px"></div></details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Zugangsschlüssel ändern</summary>
+        <form id="neuform" class="reihe" style="margin-top:10px">
+          <input type="password" id="neuschl" autocomplete="new-password" placeholder="Neuer Schlüssel (mind. 6 Zeichen)" minlength="6" required>
+          <button class="btn sec" type="submit">Ändern</button>
+        </form>
+        <div id="neumsg" class="msg hidden"></div>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>Pater-Alois-Grimm-Schule Külsheim · Entwickelt von Thorsten von Plotho-Kettner</footer>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const C = window.PAGS_CONFIG || {};
+const SK = 'pags_tagesinfo_schluessel';
+const BASIS = new URL('./', location.href).href;
+let KEY = '', TAFEL = 'standard', HEUTE = '', E = [], TAFELN = [], EDIT = null;
+
+const par = new URLSearchParams(location.search);
+TAFEL = norm(par.get('t') || 'standard');
+
+function norm(s) { return (String(s || '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 20)) || 'standard'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function zeige(el, text, ok) { el.textContent = text; el.classList.toggle('ok', !!ok); el.classList.remove('hidden'); }
+
+async function rpc(fn, body) {
+  const r = await fetch(C.supabaseUrl + '/rest/v1/rpc/' + fn, {method: 'POST',
+    headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey},
+    body: JSON.stringify(body)});
+  if (!r.ok) throw new Error('Keine Verbindung zum Server (' + r.status + ').');
+  return r.json();
+}
+
+// ---------- Datum ----------
+function isoPlus(iso, tage) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + tage); return d.toISOString().slice(0, 10); }
+function naechsterSchultag(iso) { let d = isoPlus(iso, 1); while ([0, 6].includes(new Date(d + 'T12:00:00Z').getUTCDay())) d = isoPlus(d, 1); return d; }
+const fmtLang = new Intl.DateTimeFormat('de-DE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+function lang(iso) { return fmtLang.format(new Date(iso + 'T12:00:00Z')); }
+
+// ---------- Anmeldung ----------
+async function oeffnen(k) {
+  try {
+    const d = await rpc('tafel_liste', {schluessel: k, p_tafel: TAFEL});
+    if (!d.ok) { sessionStorage.removeItem(SK); localStorage.removeItem(SK); throw new Error('Der Zugangsschlüssel stimmt nicht (nach mehreren Fehlversuchen 10 Minuten gesperrt).'); }
+    KEY = k; sessionStorage.setItem(SK, k);
+    if ($('merken').checked) localStorage.setItem(SK, k);
+    $('tor').classList.add('hidden'); $('app').classList.remove('hidden'); $('abmelden').classList.remove('hidden');
+    uebernehmen(d);
+    $('datum').value = HEUTE;
+  } catch (e) { zeige($('tormsg'), e.message); }
+}
+$('torform').onsubmit = e => { e.preventDefault(); oeffnen($('schluessel').value.trim()); };
+$('abmelden').onclick = () => { sessionStorage.removeItem(SK); localStorage.removeItem(SK); location.href = location.pathname; };
+
+function uebernehmen(d) {
+  HEUTE = d.heute; E = d.eintraege || [];
+  TAFELN = Array.from(new Set(['standard', TAFEL].concat(d.tafeln || []))).sort((a, b) => a === 'standard' ? -1 : b === 'standard' ? 1 : a.localeCompare(b, 'de', {numeric: true}));
+  zeichneTafel(); zeichneListe();
+}
+
+async function neuLaden() {
+  const d = await rpc('tafel_liste', {schluessel: KEY, p_tafel: TAFEL});
+  if (!d.ok) { location.reload(); return; }
+  uebernehmen(d);
+}
+
+// ---------- Tafel ----------
+function beamerUrl() { return BASIS + (TAFEL === 'standard' ? '' : '?t=' + encodeURIComponent(TAFEL)); }
+function zeichneTafel() {
+  $('tafelwahl').innerHTML = TAFELN.map(t => '<option value="' + esc(t) + '"' + (t === TAFEL ? ' selected' : '') + '>' + esc(t === 'standard' ? 'standard' : t.toUpperCase()) + '</option>').join('');
+  $('beamerlink').textContent = beamerUrl();
+  $('beameroeffnen').href = beamerUrl();
+  history.replaceState(null, '', TAFEL === 'standard' ? location.pathname : '?t=' + encodeURIComponent(TAFEL));
+}
+async function wechsle(t) { TAFEL = norm(t); abbrechen(); await neuLaden(); }
+$('tafelwahl').onchange = e => wechsle(e.target.value);
+$('tafelneubtn').onclick = () => { const v = $('tafelneu').value; if (!v.trim()) return; $('tafelneu').value = ''; wechsle(v); };
+$('kopierlink').onclick = async () => { try { await navigator.clipboard.writeText(beamerUrl()); $('kopierlink').textContent = 'Kopiert ✓'; setTimeout(() => $('kopierlink').textContent = 'Link kopieren', 1800); } catch (e) {} };
+
+// ---------- Liste ----------
+function gruppen() {
+  const g = new Map();
+  E.forEach(e => { const k = e.datum || 'jeden'; if (!g.has(k)) g.set(k, []); g.get(k).push(e); });
+  g.forEach(l => l.sort((a, b) => a.pos - b.pos));
+  return g;
+}
+function eintragHtml(e, i, n) {
+  return '<div class="eintrag' + (e.wichtig ? ' w' : '') + '"><div class="t">' + esc(e.text) + '</div><div class="tools">' +
+    '<button type="button" data-a="hoch" data-id="' + e.id + '" title="Nach oben"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+    '<button type="button" data-a="runter" data-id="' + e.id + '" title="Nach unten"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+    '<button type="button" data-a="edit" data-id="' + e.id + '" title="Bearbeiten">✎</button>' +
+    '<button type="button" data-a="del" data-id="' + e.id + '" class="del" title="Löschen">✕</button></div></div>';
+}
+function gruppeHtml(k, l, alt) {
+  const titel = k === 'jeden' ? 'Jeden Tag' : lang(k);
+  const badge = k === HEUTE ? '<span class="badge">heute</span>' : '';
+  const kopie = k === 'jeden' ? '' : '<span class="sp"></span><span class="reihe"><input type="date" data-von="' + k + '" aria-label="Zieldatum"><button type="button" class="btn sec klein" data-a="kopie" data-von="' + k + '">Kopieren</button></span>';
+  return '<div class="gruppe' + (alt ? ' alt' : '') + '"><h3>' + esc(titel) + badge + kopie + '</h3>' + l.map((e, i) => eintragHtml(e, i, l.length)).join('') + '</div>';
+}
+function zeichneListe() {
+  const g = gruppen();
+  const schl = Array.from(g.keys());
+  const aktiv = schl.filter(k => k === 'jeden' || k >= HEUTE).sort((a, b) => a === 'jeden' ? -1 : b === 'jeden' ? 1 : a.localeCompare(b));
+  const alt = schl.filter(k => k !== 'jeden' && k < HEUTE).sort().reverse();
+  $('liste').innerHTML = aktiv.length ? aktiv.map(k => gruppeHtml(k, g.get(k), false)).join('') : '<p class="muted">Noch keine Infos für heute oder später.</p>';
+  $('altbox').classList.toggle('hidden', !alt.length);
+  $('altliste').innerHTML = alt.map(k => gruppeHtml(k, g.get(k), true)).join('');
+  // Vorschau
+  const heute = (g.get(HEUTE) || []).concat(g.get('jeden') || []);
+  $('vorschau').innerHTML = heute.length ? '<ul>' + heute.map(e => '<li style="white-space:pre-line;' + (e.wichtig ? 'font-weight:800' : '') + '">' + (e.wichtig ? '<b>!</b> ' : '') + esc(e.text) + '</li>').join('') + '</ul>' : '<span>Heute gibt es keine besonderen Infos.</span>';
+}
+
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  try {
+    if (a === 'kopie') {
+      const ziel = document.querySelector('input[data-von="' + b.dataset.von + '"]').value;
+      if (!ziel) { alert('Bitte zuerst ein Zieldatum wählen.'); return; }
+      const d = await rpc('tafel_kopieren', {schluessel: KEY, p_tafel: TAFEL, p_von: b.dataset.von, p_nach: ziel});
+      if (!d.ok) throw new Error('Kopieren ging nicht.');
+      await neuLaden(); return;
+    }
+    const e = E.find(x => x.id === b.dataset.id); if (!e) return;
+    if (a === 'edit') { bearbeiten(e); return; }
+    if (a === 'del') {
+      if (!confirm('Diese Info löschen?\n\n' + e.text)) return;
+      await rpc('tafel_loeschen', {schluessel: KEY, p_id: e.id}); await neuLaden(); return;
+    }
+    if (a === 'hoch' || a === 'runter') {
+      const l = gruppen().get(e.datum || 'jeden');
+      const i = l.indexOf(e), j = a === 'hoch' ? i - 1 : i + 1;
+      if (j < 0 || j >= l.length) return;
+      [l[i], l[j]] = [l[j], l[i]];
+      b.disabled = true;
+      for (let k = 0; k < l.length; k++) {
+        if (l[k].pos !== k + 1) await rpc('tafel_speichern', {schluessel: KEY, p_id: l[k].id, p_tafel: TAFEL, p_datum: l[k].datum, p_text: l[k].text, p_wichtig: l[k].wichtig, p_pos: k + 1});
+      }
+      await neuLaden();
+    }
+  } catch (err) { alert(err.message); }
+});
+
+// ---------- Formular ----------
+$('schnell').onclick = ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  $('jeden').checked = false; $('datum').disabled = false;
+  $('datum').value = b.dataset.tag === 'naechster' ? naechsterSchultag(HEUTE) : isoPlus(HEUTE, +b.dataset.tag);
+};
+$('jeden').onchange = () => { $('datum').disabled = $('jeden').checked; };
+$('text').oninput = () => { $('zeichen').textContent = $('text').value.length + ' / 600'; };
+
+function bearbeiten(e) {
+  EDIT = e;
+  $('formtitel').textContent = 'Info bearbeiten';
+  $('jeden').checked = !e.datum; $('datum').disabled = !e.datum; $('datum').value = e.datum || HEUTE;
+  $('text').value = e.text; $('wichtig').checked = e.wichtig; $('text').oninput();
+  $('speichern').textContent = 'Änderungen speichern'; $('abbrechen').classList.remove('hidden');
+  $('formkarte').scrollIntoView({behavior: 'smooth'}); $('text').focus();
+}
+function abbrechen() {
+  EDIT = null; $('formtitel').textContent = 'Neue Info';
+  $('text').value = ''; $('wichtig').checked = false; $('text').oninput();
+  $('speichern').textContent = 'Speichern'; $('abbrechen').classList.add('hidden');
+}
+$('abbrechen').onclick = abbrechen;
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  const text = $('text').value.trim();
+  if (!text) return;
+  const jeden = $('jeden').checked, datum = $('datum').value;
+  if (!jeden && !datum) { zeige($('formmsg'), 'Bitte ein Datum wählen.'); return; }
+  $('speichern').disabled = true;
+  try {
+    const gleicheGruppe = EDIT && (EDIT.datum || null) === (jeden ? null : datum);
+    const d = await rpc('tafel_speichern', {schluessel: KEY, p_id: EDIT ? EDIT.id : null, p_tafel: TAFEL, p_datum: jeden ? null : datum,
+      p_text: text, p_wichtig: $('wichtig').checked, p_pos: EDIT && gleicheGruppe ? EDIT.pos : null});
+    if (!d.ok) throw new Error({schluessel: 'Zugangsschlüssel ungültig – bitte neu anmelden.', text: 'Der Text ist leer oder zu lang.', tafel: 'Ungültiger Tafelname.', voll: 'Speicher voll.'}[d.grund] || 'Speichern ging nicht.');
+    const war = EDIT ? 'Geändert.' : 'Gespeichert – der Beamer zeigt es spätestens in 30 Sekunden.';
+    abbrechen(); await neuLaden();
+    zeige($('formmsg'), war, true); setTimeout(() => $('formmsg').classList.add('hidden'), 4000);
+  } catch (e) { zeige($('formmsg'), e.message); }
+  $('speichern').disabled = false;
+};
+
+$('neuform').onsubmit = async ev => {
+  ev.preventDefault();
+  const neu = $('neuschl').value;
+  try {
+    const d = await rpc('tafel_schluessel_aendern', {schluessel: KEY, p_neu: neu});
+    if (!d.ok) throw new Error(d.grund === 'kurz' ? 'Mindestens 6 Zeichen.' : 'Ändern ging nicht.');
+    KEY = neu; sessionStorage.setItem(SK, neu); if (localStorage.getItem(SK)) localStorage.setItem(SK, neu);
+    $('neuschl').value = ''; zeige($('neumsg'), 'Neuer Zugangsschlüssel gespeichert.', true);
+  } catch (e) { zeige($('neumsg'), e.message); }
+};
+
+const gemerkt = sessionStorage.getItem(SK) || localStorage.getItem(SK);
+if (localStorage.getItem(SK)) $('merken').checked = true;
+if (gemerkt) oeffnen(gemerkt);
+</script>
+</body>
+</html>
