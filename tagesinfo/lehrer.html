@@ -89,7 +89,7 @@ footer{text-align:center;color:var(--muted);font-size:.76rem;padding:6px 16px 22
       <p class="muted">Jede Tafel hat eigene Infos – z. B. eine für jede Klasse. „standard“ ist die Tafel ohne Zusatz im Link.</p>
       <div class="reihe" style="margin-bottom:10px">
         <select id="tafelwahl" aria-label="Tafel wählen"></select>
-        <input type="text" id="tafelneu" placeholder="Neue Tafel, z. B. 9a" maxlength="20" style="flex:0 1 180px">
+        <input type="text" id="tafelneu" placeholder="Name neue Tafel, z. B. 9a" maxlength="20" style="flex:0 1 180px">
         <button class="btn sec klein" type="button" id="tafelneubtn">Anlegen</button>
       </div>
       <div class="reihe">
@@ -101,6 +101,7 @@ footer{text-align:center;color:var(--muted);font-size:.76rem;padding:6px 16px 22
 
     <section class="card" id="formkarte">
       <h2 id="formtitel">Neue Info</h2>
+      <p class="muted" id="tafelhinweis"></p>
       <form id="form" class="feld">
         <div class="reihe">
           <input type="date" id="datum" aria-label="Datum">
@@ -126,7 +127,7 @@ footer{text-align:center;color:var(--muted);font-size:.76rem;padding:6px 16px 22
     </section>
 
     <section class="card">
-      <h2>Heute auf dem Beamer</h2>
+      <h2 id="vorschautitel">Heute auf dem Beamer</h2>
       <div class="vorschau" id="vorschau"></div>
     </section>
 
@@ -212,11 +213,15 @@ function zeichneTafel() {
   $('tafelwahl').innerHTML = TAFELN.map(t => '<option value="' + esc(t) + '"' + (t === TAFEL ? ' selected' : '') + '>' + esc(t === 'standard' ? 'standard' : t.toUpperCase()) + '</option>').join('');
   $('beamerlink').textContent = beamerUrl();
   $('beameroeffnen').href = beamerUrl();
+  const name = TAFEL === 'standard' ? 'standard' : TAFEL.toUpperCase();
+  $('tafelhinweis').innerHTML = 'Wird eingetragen auf Tafel <b>' + esc(name) + '</b>' + (TAFEL === 'standard' ? ' (Beamer-Link ohne Zusatz).' : ' – zu sehen nur unter dem Link mit <b>?t=' + esc(TAFEL) + '</b>.');
+  $('vorschautitel').textContent = 'Heute auf dem Beamer (Tafel ' + name + ')';
   history.replaceState(null, '', TAFEL === 'standard' ? location.pathname : '?t=' + encodeURIComponent(TAFEL));
 }
 async function wechsle(t) { TAFEL = norm(t); abbrechen(); await neuLaden(); }
 $('tafelwahl').onchange = e => wechsle(e.target.value);
-$('tafelneubtn').onclick = () => { const v = $('tafelneu').value; if (!v.trim()) return; $('tafelneu').value = ''; wechsle(v); };
+$('tafelneubtn').onclick = () => { const v = $('tafelneu').value; if (!v.trim()) return;
+  if (!confirm('Neue Tafel „' + norm(v).toUpperCase() + '“ anlegen?\n\nInfos darauf erscheinen nur auf dem Beamer-Link mit ?t=' + norm(v) + ', nicht auf der normalen Beamer-Seite.')) return; $('tafelneu').value = ''; wechsle(v); };
 $('kopierlink').onclick = async () => { try { await navigator.clipboard.writeText(beamerUrl()); $('kopierlink').textContent = 'Kopiert ✓'; setTimeout(() => $('kopierlink').textContent = 'Link kopieren', 1800); } catch (e) {} };
 
 // ---------- Liste ----------
