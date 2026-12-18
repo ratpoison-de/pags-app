@@ -20,7 +20,7 @@ body.ruhe{cursor:none}
 #datum{text-align:right;line-height:1.12}
 #datum b{display:block;font-size:7vh;font-weight:800}
 #datum span{display:block;font-size:6vh;font-weight:600}
-.feld{flex:1 1 auto;min-height:0;margin:3.2vh 0 2vh;border:.7vh solid #000;border-radius:2.4vh;padding:3vh 3vw;display:flex;flex-direction:column}
+.feld{flex:1 1 auto;min-height:0;margin:3.2vh 0 1.4vh;border:.7vh solid #000;border-radius:2.4vh;padding:3vh 3vw;display:flex;flex-direction:column}
 .feld .titel{margin:0 0 1.6vh;font-size:4.6vh;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-bottom:.35vh solid #000;padding-bottom:1vh;flex:0 0 auto}
 #infos{flex:1 1 auto;min-height:0;overflow:hidden;font-size:7vh;line-height:1.25}
 #infos ul{list-style:none;margin:0;padding:0}
@@ -35,6 +35,8 @@ body.ruhe{cursor:none}
 #infos .leer{font-weight:600;opacity:.7}
 .fuss{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;font-size:2vh;color:#000}
 .fuss .grau{opacity:.6}
+.fuss .logo{display:flex;align-items:center;gap:1.2vw}
+.fuss .logo img{height:8.5vh;width:auto;display:block}
 #stand::before{content:"";display:inline-block;width:1.1vh;height:1.1vh;border-radius:50%;background:#000;margin-right:.6em;vertical-align:.05em}
 #stand.aus::before{background:#fff;border:.25vh solid #000}
 .steuer{position:fixed;left:50%;top:2.4vh;transform:translateX(-50%);display:flex;gap:.6vw;opacity:0;transition:opacity .3s}
@@ -54,7 +56,7 @@ body:not(.ruhe) .steuer{opacity:1}
   <div id="infos"><p class="leer">Infos werden geladen …</p></div>
 </section>
 <div class="fuss">
-  <span class="grau" id="ort">Pater-Alois-Grimm-Schule Külsheim</span>
+  <span class="logo"><img src="../img/logo.png" alt="Pater-Alois-Grimm-Schule Külsheim"><span class="grau" id="ort"></span></span>
   <span class="grau" id="stand">Verbinde …</span>
 </div>
 <div class="steuer">
@@ -70,7 +72,7 @@ body:not(.ruhe) .steuer{opacity:1}
   const par = new URLSearchParams(location.search);
   const TAFEL = ((par.get('t') || par.get('tafel') || 'standard').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)) || 'standard';
   if (TAFEL !== 'standard') {
-    document.getElementById('ort').textContent = 'Pater-Alois-Grimm-Schule Külsheim · ' + TAFEL.toUpperCase();
+    document.getElementById('ort').textContent = 'Tafel ' + TAFEL.toUpperCase();
     document.getElementById('lehrerlink').href = 'lehrer.html?t=' + encodeURIComponent(TAFEL);
   }
 
