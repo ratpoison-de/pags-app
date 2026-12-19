@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2a6f">
+<title>Übungsklausur Elektrotechnik – Technik Klasse 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0b2a6f;--gold:#ffcc00;--ink:#14182b;--muted:#5d6480;--bg:#f4f5fa;--line:#e1e4ef;--ok:#1d8f5a;--okbg:#e3f6ec;--bad:#c23a3a;--badbg:#fbe7e7;--part:#fff4d6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+h1,h2{font-family:"Bricolage Grotesque",Inter,sans-serif;line-height:1.15;margin:0}
+.top{background:var(--blue);color:#fff;padding:18px 18px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0003}
+.top .in{max-width:820px;margin:0 auto}
+.top h1{font-size:24px}
+.top .meta{font-size:13px;opacity:.85}
+.bar{margin-top:10px;background:rgba(255,255,255,.18);border-radius:99px;height:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.intro h2{font-size:26px;color:var(--blue);margin-bottom:6px}
+.intro ul{padding-left:20px;margin:8px 0}
+.field{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.field input{flex:1;min-width:200px;padding:11px 14px;border:2px solid var(--line);border-radius:12px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:600}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.sec{font-family:"Bricolage Grotesque";font-size:20px;color:var(--blue);margin:24px 0 10px;padding-left:10px;border-left:5px solid var(--gold)}
+.task .hd{display:flex;gap:10px;align-items:baseline}
+.task .nr{background:var(--blue);color:#fff;border-radius:8px;padding:1px 8px;font-weight:700;font-size:14px;flex:none}
+.task .pt{margin-left:auto;font-size:12px;color:var(--muted);flex:none}
+.task .q{font-weight:600;margin:4px 0 10px}
+.task img{max-width:100%;max-height:220px;display:block;margin:8px 0;border-radius:8px}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.opt input{margin-top:4px}
+.opt.sel{border-color:var(--blue);background:#f1f4fd}
+.tf{display:flex;gap:8px}
+.tf .opt{flex:1;justify-content:center}
+.num{display:flex;gap:8px;align-items:center}
+.num input{width:160px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-size:17px}
+.mt{display:grid;gap:8px}
+.mt .m{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mt .m span{flex:1;min-width:160px}
+.mt select{padding:8px 10px;border:2px solid var(--line);border-radius:10px;min-width:180px;background:#fff}
+table.tt{border-collapse:collapse;margin:6px 0}
+table.tt th,table.tt td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+table.tt th{background:var(--blue);color:#fff}
+table.tt td button{min-width:38px;border:2px solid var(--line);background:#fff;border-radius:8px;padding:3px 0;font-weight:700}
+table.tt td button.set{border-color:var(--blue);background:#f1f4fd}
+.res{display:block;width:min(100%,320px);margin:6px 0}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px}
+.fb.ok{background:var(--okbg);color:#135b39}
+.fb.bad{background:var(--badbg);color:#7c1f1f}
+.fb.part{background:var(--part);color:#6b4a00}
+.task.ok{border-left:6px solid var(--ok)}
+.task.bad{border-left:6px solid var(--bad)}
+.task.part{border-left:6px solid #e8a400}
+.ok-in{border-color:var(--ok)!important;background:var(--okbg)!important}
+.bad-in{border-color:var(--bad)!important;background:var(--badbg)!important}
+.score{font-family:"Bricolage Grotesque";font-size:56px;font-weight:800;color:var(--blue);line-height:1}
+.note{font-size:20px}
+table.sum{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+table.sum td,table.sum th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.hint{font-size:13px;color:var(--muted)}
+.hidden{display:none}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:20px 16px 40px}
+@media print{.top{position:static}.noprint{display:none!important}.task{break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="row"><h1>⚡ Übungsklausur Elektrotechnik</h1><span class="sp"></span><a href="../" style="color:#fff;font-size:13px" class="noprint">← Strom-Check</a></div>
+  <div class="meta" id="meta">Technik Klasse 9 · 60 Aufgaben</div>
+  <div class="bar"><i id="bar"></i></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="foot"><b style="color:var(--blue)">Erstellt von Thorsten von Plotho-Kettner</b> · Pater-Alois-Grimm-Schule Külsheim<br>Deine Antworten werden nur in diesem Browser zwischengespeichert.</div>
+<script>
+/* ---------- Hilfen ---------- */
+const FC=[['schwarz','#111'],['braun','#7a4a1e'],['rot','#e03131'],['orange','#f76707'],['gelb','#fcc419'],['grün','#2f9e44'],['blau','#1971c2'],['violett','#7048e8'],['grau','#868e96'],['weiß','#f8f9fa']];
+function ring(a,b,m){const col=[FC[a][1],FC[b][1],FC[m][1],'#c9a227'],xs=[95,130,165,235];
+ return `<svg class="res" viewBox="0 0 330 90"><line x1="0" y1="45" x2="330" y2="45" stroke="#888" stroke-width="6"/><rect x="65" y="12" width="200" height="66" rx="26" fill="#e9d8a6" stroke="#8a7a50" stroke-width="2"/>${col.map((c,i)=>`<rect x="${xs[i]-9}" y="12" width="18" height="66" fill="${c}" stroke="#0003"/>`).join('')}</svg>`}
+const img=n=>`<img src="../img/${n}.jpg" alt="">`;
+const fmt=x=>(+x.toFixed(4)).toString().replace('.',',');
+const parse=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-]/g,'');return s===''?NaN:parseFloat(s)};
+const near=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*0.01,1e-9);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const store={get(k,d){try{const v=localStorage.getItem('uek-elektro-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('uek-elektro-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('uek-elektro-'+k)}catch(e){}}};
+
+/* ---------- Aufgaben ----------
+ mc: o = Optionen, a = Index richtig · tf: a = true/false · num: a = Zahl, u = Einheit
+ mt: p = [[links, rechts],...] · tt: sw = Schalterzeilen, l = [[Name,[Werte]]]  · p = Punkte · e = Erklärung */
+const SEC=[
+['A','Stromkreis und Schaltzeichen',[
+{t:'mc',q:'Wann fließt in einem Stromkreis elektrischer Strom?',o:['Nur wenn der Stromkreis geschlossen ist','Sobald eine Batterie in der Nähe ist','Nur wenn der Schalter offen ist','Immer, wenn Leitungen vorhanden sind'],a:0,e:'Strom fließt nur im geschlossenen Stromkreis. Ein offener Schalter unterbricht ihn.'},
+{t:'mc',q:'Welcher Kennbuchstabe steht im Schaltplan für die Spannungsquelle?',o:['S','G','E','U'],a:1,e:'G = Spannungsquelle (Generator, Batterie).'},
+{t:'mc',q:'Welcher Kennbuchstabe steht für einen Widerstand?',o:['W','R','K','M'],a:1,e:'R = Widerstand (engl. resistor).'},
+{t:'mt',q:'Ordne jedem Bauteil den richtigen Kennbuchstaben zu.',p:[['Lampe','E'],['Schalter','S'],['Motor','M'],['Relais','K']],e:'Lampe E · Schalter S · Motor M · Relais K'},
+{t:'tf',q:'In einem Schaltplan verwendet man genormte Schaltzeichen.',a:true,e:'Richtig – so versteht jeder den Plan gleich.'},
+{t:'mc',q:'Welches Bauteil zeigt dieses Schaltzeichen?'+img('led-symbol'),o:['Glühlampe','Leuchtdiode (LED)','Sicherung','Widerstand'],a:1,e:'Dreieck mit Strich und zwei Pfeilen nach außen = Leuchtdiode (LED).'},
+{t:'mc',q:'Was braucht ein einfacher Stromkreis mindestens?',o:['Spannungsquelle, Verbraucher und Verbindungsleitungen','Nur einen Schalter und eine Lampe','Ein Messgerät und eine Batterie','Einen Widerstand und ein Relais'],a:0,e:'Spannungsquelle + Verbraucher + Leitungen (meist noch ein Schalter).'},
+]],
+['B','Elektrische Größen und Einheiten',[
+{t:'mt',q:'Ordne jeder Größe ihr Formelzeichen zu.',p:[['Spannung','U'],['Stromstärke','I'],['Widerstand','R']],e:'Spannung U · Stromstärke I · Widerstand R'},
+{t:'mt',q:'Ordne jeder Größe ihre Einheit zu.',p:[['Spannung','Volt (V)'],['Stromstärke','Ampere (A)'],['Widerstand','Ohm (Ω)']],e:'Spannung in Volt · Stromstärke in Ampere · Widerstand in Ohm'},
+{t:'tf',q:'„Ampere“ ist das Formelzeichen der Stromstärke.',a:false,e:'Falsch: Ampere ist die Einheit. Das Formelzeichen ist I.'},
+{t:'num',q:'Rechne um: 25 mA = ? A',a:0.025,u:'A',e:'25 : 1000 = 0,025 A'},
+{t:'num',q:'Rechne um: 0,4 A = ? mA',a:400,u:'mA',e:'0,4 · 1000 = 400 mA'},
+{t:'num',q:'Rechne um: 2,2 kΩ = ? Ω',a:2200,u:'Ω',e:'2,2 · 1000 = 2200 Ω'},
+{t:'num',q:'Rechne um: 4700 Ω = ? kΩ',a:4.7,u:'kΩ',e:'4700 : 1000 = 4,7 kΩ'},
+{t:'mc',q:'Was gibt die elektrische Spannung an?',o:['Wie stark die Elektronen angetrieben werden','Wie lang die Leitung ist','Wie stark der Strom gebremst wird','Wie viel Energie eine Lampe verbraucht'],a:0,e:'Die Spannung ist der „Antrieb“ (Druck) für die Elektronen.'},
+]],
+['C','Spannungsquellen',[
+{t:'mc',q:'Welche Spannung hat eine Blockbatterie?',o:['1,5 V','4,5 V','9 V','12 V'],a:2,e:'Blockbatterie = 9 V (Flachbatterie 4,5 V, Mignon 1,5 V).'},
+{t:'mc',q:'Was liefert eine Steckdose?',o:['Gleichspannung mit 230 V','Wechselspannung mit 230 V','Gleichspannung mit 12 V','Wechselspannung mit 9 V'],a:1,e:'Steckdose: Wechselspannung 230 V. Batterie: Gleichspannung.'},
+{t:'num',q:'Drei Flachbatterien mit je 4,5 V werden in Reihe geschaltet. Wie groß ist die Gesamtspannung?',a:13.5,u:'V',e:'In Reihe addieren sich die Spannungen: 3 · 4,5 V = 13,5 V'},
+{t:'num',q:'Zwei 9-V-Blockbatterien werden parallel geschaltet. Wie groß ist die Gesamtspannung?',a:9,u:'V',e:'Parallel bleibt die Spannung gleich: 9 V'},
+{t:'mc',q:'Vier Monozellen (je 1,5 V) sollen 6 V liefern. Wie musst du sie schalten?',o:['In Reihe, immer Plus an Minus','Parallel, Plus an Plus','In Reihe, Plus an Plus','Das geht nicht'],a:0,e:'4 · 1,5 V = 6 V nur in Reihe mit richtiger Polung (+ an –). Plus an Plus heben sich die Spannungen auf.'},
+{t:'mt',q:'Ordne jedem Akku-Typ eine typische Anwendung zu.',p:[['Lithium-Ionen-Akku','Handy'],['Blei-Akku','Starterbatterie im Auto'],['NiMH-Akku','wiederaufladbare AA-Batterie']],e:'Li-Ion: Handy, Laptop, E-Auto · Blei: Auto · NiMH: AA/AAA-Akkus'},
+]],
+['D','Messen mit dem Multimeter',[
+{t:'mc',q:'Wie wird ein Amperemeter (Strommessgerät) angeschlossen?',o:['parallel zum Bauteil','in Reihe zum Bauteil','direkt an die Batteriepole','ohne Spannung'],a:1,e:'Strom misst man in Reihe – der Strom muss durch das Messgerät fließen.'},
+{t:'mc',q:'Wie wird ein Voltmeter (Spannungsmessgerät) angeschlossen?',o:['in Reihe zum Bauteil','parallel zum Bauteil','nur an den Schalter','zwischen zwei Batterien'],a:1,e:'Spannung misst man parallel zum Bauteil.'},
+{t:'mc',q:'Wie misst man den Wert eines Widerstands richtig?',o:['Während Strom fließt','Ohne Spannung, direkt am Bauteil','Parallel zur Steckdose','In Reihe mit einer Lampe'],a:1,e:'Widerstände misst man nur ohne Spannung, am besten ausgebaut.'},
+{t:'mc',q:'Welchen Messbereich stellst du zuerst ein?',o:['den kleinsten','den größten','einen mittleren','ist egal'],a:1,e:'Immer mit dem größten Messbereich beginnen, dann stufenweise kleiner.'},
+{t:'tf',q:'Bevor man das Netzgerät einschaltet, stellt man den Drehregler auf 0 V.',a:true,e:'Richtig – so ist man sicher und nichts wird beschädigt.'},
+{t:'mc',q:'Welche Buchsen nutzt du am Multimeter für die Spannungsmessung?',o:['COM und VΩ','COM und 20 A','mA und 20 A','nur VΩ'],a:0,e:'Spannung (und Widerstand): COM (schwarz) und VΩ (rot).'},
+]],
+['E','Widerstand und Farbcode',[
+{t:'mc',q:'Wovon hängt der Widerstand eines Leiters ab?',o:['Material, Länge und Durchmesser','Nur von der Farbe','Von der Spannung der Batterie','Von der Anzahl der Schalter'],a:0,e:'Material, Länge und Durchmesser (Querschnitt) bestimmen den Widerstand.'},
+{t:'tf',q:'Je größer der Widerstand, desto größer der Strom (bei gleicher Spannung).',a:false,e:'Falsch: Je größer der Widerstand, desto kleiner der Strom.'},
+{t:'num',q:'Welchen Wert hat dieser Widerstand (braun – schwarz – rot – gold)?'+ring(1,0,2),a:1000,u:'Ω',e:'1 | 0 | × 100 = 1000 Ω = 1 kΩ'},
+{t:'num',q:'Welchen Wert hat dieser Widerstand (gelb – violett – braun – gold)?'+ring(4,7,1),a:470,u:'Ω',e:'4 | 7 | × 10 = 470 Ω'},
+{t:'num',q:'Welchen Wert hat dieser Widerstand (orange – orange – braun – gold)?'+ring(3,3,1),a:330,u:'Ω',e:'3 | 3 | × 10 = 330 Ω'},
+{t:'num',q:'Welchen Wert hat dieser Widerstand (rot – rot – orange – gold)?'+ring(2,2,3),a:22000,u:'Ω',e:'2 | 2 | × 1000 = 22 000 Ω = 22 kΩ'},
+{t:'num',q:'Welchen Wert hat dieser Widerstand (grün – blau – rot – gold)?'+ring(5,6,2),a:5600,u:'Ω',e:'5 | 6 | × 100 = 5600 Ω = 5,6 kΩ'},
+{t:'mc',q:'Welche ersten drei Farbringe hat ein Widerstand mit 4,7 kΩ?',o:['gelb – violett – rot','gelb – violett – orange','violett – gelb – rot','gelb – violett – braun'],a:0,e:'4700 Ω = 47 · 100 → gelb (4), violett (7), rot (× 100)'},
+{t:'mc',q:'Was bedeutet ein goldener 4. Ring?',o:['Toleranz ± 5 %','Toleranz ± 10 %','Multiplikator × 1000','Der Widerstand ist defekt'],a:0,e:'Gold = ± 5 %, Silber = ± 10 %, farblos = ± 20 %'},
+]],
+['F','Das Ohm’sche Gesetz',[
+{t:'mc',q:'Mit welcher Formel berechnest du die Stromstärke?',o:['I = U · R','I = U : R','I = R : U','I = U + R'],a:1,e:'URI-Dreieck: I zuhalten → U geteilt durch R.'},
+{t:'mc',q:'Mit welcher Formel berechnest du die Spannung?',o:['U = R : I','U = I : R','U = R · I','U = R − I'],a:2,e:'U = R · I'},
+{t:'num',q:'Durch einen Widerstand von 100 Ω fließen 0,05 A. Berechne die Spannung.',a:5,u:'V',e:'U = R · I = 100 Ω · 0,05 A = 5 V'},
+{t:'num',q:'An einer Lampe liegen 12 V, es fließen 0,5 A. Berechne den Widerstand.',a:24,u:'Ω',e:'R = U : I = 12 V : 0,5 A = 24 Ω'},
+{t:'num',q:'Ein Widerstand von 450 Ω liegt an 9 V. Berechne die Stromstärke in mA.',a:20,u:'mA',e:'I = U : R = 9 V : 450 Ω = 0,02 A = 20 mA'},
+{t:'num',q:'Ein Widerstand von 1,5 kΩ liegt an 3 V. Berechne die Stromstärke in mA.',a:2,u:'mA',e:'R = 1500 Ω · I = 3 V : 1500 Ω = 0,002 A = 2 mA'},
+{t:'num',q:'Durch einen Widerstand von 330 Ω fließen 15 mA. Berechne die Spannung.',a:4.95,u:'V',e:'I = 0,015 A · U = 330 Ω · 0,015 A = 4,95 V'},
+{t:'num',q:'An einem Widerstand liegen 6,75 V, es fließen 25 mA. Berechne den Widerstand.',a:270,u:'Ω',e:'I = 0,025 A · R = 6,75 V : 0,025 A = 270 Ω'},
+{t:'num',q:'Ein Wasserkocher wird an 230 V betrieben. Es fließen 0,5 A. Wie groß ist sein Widerstand?',a:460,u:'Ω',e:'R = 230 V : 0,5 A = 460 Ω'},
+{t:'num',q:'An einer Steckdose (230 V) hängen Geräte mit zusammen 10 Ω. Berechne die Stromstärke.',a:23,u:'A',e:'I = 230 V : 10 Ω = 23 A'},
+{t:'mc',q:'Die Steckdose aus der letzten Aufgabe ist mit 16 A abgesichert. Was passiert?',o:['Die Sicherung löst aus, weil 23 A mehr als 16 A sind','Nichts, weil 23 A weniger als 16 A sind','Die Spannung steigt auf 460 V','Die Geräte laufen doppelt so schnell'],a:0,e:'23 A > 16 A → der Sicherungsautomat unterbricht den Stromkreis und schützt die Leitungen vor Überhitzung.'},
+{t:'tf',q:'Verdoppelt sich die Spannung, verdoppelt sich auch die Stromstärke (bei gleichem Widerstand).',a:true,e:'Richtig – Spannung und Stromstärke sind proportional.'},
+]],
+['G','LED und Vorwiderstand',[
+{t:'mc',q:'Woran erkennst du den Pluspol (Anode) einer LED?',o:['am langen Beinchen','am kurzen Beinchen','an der abgeflachten Seite','am großen Teil im Inneren'],a:0,e:'Plus = langes Bein.'},
+{t:'mc',q:'Woran erkennst du den Minuspol einer LED NICHT?',o:['am kurzen Beinchen','an der abgeflachten Gehäuseseite','am großen Teil („Nase“) im Inneren','am langen Beinchen'],a:3,e:'Das lange Bein ist der Pluspol. Minus: kurzes Bein, abgeflachte Seite, großes Teil innen.'},
+{t:'mc',q:'Warum braucht eine LED einen Vorwiderstand?',o:['Er begrenzt den Strom, sonst wird die LED zerstört','Er macht das Licht farbig','Er erhöht die Spannung','Er ersetzt den Schalter'],a:0,e:'Ohne Vorwiderstand fließt ein zu großer Strom – die LED geht kaputt.'},
+{t:'mc',q:'Wie wird der Vorwiderstand geschaltet?',o:['in Reihe zur LED','parallel zur LED','parallel zur Batterie','gar nicht – er liegt neben der Schaltung'],a:0,e:'In Reihe – an ihm fällt die überschüssige Spannung ab.'},
+{t:'num',q:'Eine rote LED (2 V / 20 mA) soll an 6 V betrieben werden. Berechne den Vorwiderstand.',a:200,u:'Ω',e:'U_R = 6 V − 2 V = 4 V · R_V = 4 V : 0,02 A = 200 Ω'},
+{t:'num',q:'Eine blaue LED (3 V / 50 mA) soll an 9 V betrieben werden. Berechne den Vorwiderstand.',a:120,u:'Ω',e:'U_R = 9 V − 3 V = 6 V · R_V = 6 V : 0,05 A = 120 Ω'},
+]],
+['H','Schalter und Relais',[
+{t:'mt',q:'Ordne jeder Schalterart die richtige Beschreibung zu.',p:[['Schließer','schließt beim Betätigen den Stromkreis'],['Öffner','unterbricht beim Betätigen den Stromkreis'],['Wechsler','schaltet zwischen zwei Leitungen um']],e:'Schließer schließt · Öffner öffnet · Wechsler schaltet um'},
+{t:'mc',q:'Welcher Schalter ist ein Taster?',o:['Der Klingelknopf an der Haustür','Der Lichtschalter im Zimmer','Der Schiebeschalter der Taschenlampe','Der Hauptschalter im Sicherungskasten'],a:0,e:'Ein Taster springt nach dem Loslassen zurück – wie der Klingelknopf. Die anderen sind Stellschalter.'},
+{t:'mc',q:'Wozu dient ein Relais?',o:['Mit einem kleinen Steuerstrom einen großen Arbeitsstrom schalten','Spannung messen','Strom speichern','Licht erzeugen'],a:0,e:'Relais = elektromagnetischer Schalter mit Steuerstromkreis (Spule) und Arbeitsstromkreis.'},
+]],
+['I','Grundschaltungen',[
+{t:'tt',q:'UND-Schaltung: Die Schalter S1 und S2 liegen in Reihe mit der Lampe. Fülle die Zeile der Lampe aus (0 = aus, 1 = an).'+img('und'),sw:[['S1',[0,0,1,1]],['S2',[0,1,0,1]]],l:[['L1',[0,0,0,1]]],pts:2,e:'Nur wenn S1 UND S2 geschlossen sind, leuchtet die Lampe.'},
+{t:'tt',q:'„Kurzschluss“-Schaltung: Fülle die Tabelle für L1 und L2 aus.'+img('kurzschluss'),sw:[['S1',[0,0,1,1]],['S2',[0,1,0,1]]],l:[['L1',[0,0,1,1]],['L2',[0,0,1,0]]],pts:4,e:'S2 liegt parallel zu L2. Ist S2 geschlossen, wird L2 überbrückt und geht aus. L1 leuchtet, sobald S1 geschlossen ist.'},
+{t:'tt',q:'Wechselschaltung: 0 und 1 geben die Stellung der Wechselschalter an. Fülle die Tabelle aus.'+img('wechselschaltung'),sw:[['S1',[0,0,1,1]],['S2',[0,1,0,1]]],l:[['L1',[1,0,0,0]],['L2',[1,0,0,1]]],pts:4,e:'Beide auf 0: Strom fließt durch L1 und L2. Beide auf 1: obere Leitung, nur L2. Verschiedene Stellung: unterbrochen.'},
+]],
+];
+
+/* Aufgaben flach mit Nummern, Punkte festlegen */
+let TASKS=[];SEC.forEach(([k,title,list])=>list.forEach(t=>{t.sec=k;t.p=t.t==='mt'?t.p:t.p;t.pts=t.pts||(t.t==='num'?2:t.t==='mt'?t.p.length:1);TASKS.push(t)}));
+TASKS.forEach((t,i)=>t.n=i+1);
+const MAX=TASKS.reduce((s,t)=>s+t.pts,0);
+
+/* Optionsreihenfolge pro Versuch fest */
+let state=store.get('state',null);
+function newState(){const s={name:'',started:false,done:false,ans:{},ord:{},start:null};
+ TASKS.forEach(t=>{if(t.t==='mc')s.ord[t.n]=shuffle(t.o.map((_,i)=>i));if(t.t==='mt')s.ord[t.n]=shuffle(t.p.map(x=>x[1]))});return s}
+if(!state||!state.ord||Object.keys(state.ord).length===0)state=newState();
+const save=()=>store.set('state',state);
+const app=document.getElementById('app');
+
+function answered(t){const a=state.ans[t.n];if(a==null)return false;
+ if(t.t==='mt')return t.p.every((_,i)=>a[i]);
+ if(t.t==='tt')return t.l.every((_,j)=>t.sw[0][1].every((_,i)=>a[j+'-'+i]!=null));
+ if(t.t==='num')return String(a).trim()!=='';return true}
+function progress(){const n=TASKS.filter(answered).length;document.getElementById('bar').style.width=(n/TASKS.length*100)+'%';
+ document.getElementById('meta').textContent=state.done?`Ausgewertet · ${state.name||''}`:`Technik Klasse 9 · ${n} von ${TASKS.length} Aufgaben beantwortet · ${MAX} Punkte`;return n}
+
+/* ---------- Bewertung ---------- */
+function grade(t){const a=state.ans[t.n];
+ if(t.t==='mc')return a===t.a?t.pts:0;
+ if(t.t==='tf')return a===t.a?1:0;
+ if(t.t==='num'){const x=parse(a);return !isNaN(x)&&near(x,t.a)?t.pts:0}
+ if(t.t==='mt'){let r=0;t.p.forEach((p,i)=>{if(a&&a[i]===p[1])r++});return r}
+ if(t.t==='tt'){let r=0,tot=0;t.l.forEach((l,j)=>l[1].forEach((v,i)=>{tot++;if(a&&a[j+'-'+i]===v)r++}));return Math.round(r/tot*t.pts*2)/2}
+ return 0}
+const NOTE=p=>p>=87?['1','sehr gut']:p>=73?['2','gut']:p>=59?['3','befriedigend']:p>=45?['4','ausreichend']:p>=18?['5','mangelhaft']:['6','ungenügend'];
+
+/* ---------- Darstellung ---------- */
+function taskHTML(t){
+ const a=state.ans[t.n],dis=state.done?'disabled':'';let body='';
+ if(t.t==='mc')body=`<div class="opts">${state.ord[t.n].map(i=>`<label class="opt ${a===i?'sel':''}"><input type="radio" name="t${t.n}" value="${i}" ${a===i?'checked':''} ${dis}> <span>${t.o[i]}</span></label>`).join('')}</div>`;
+ if(t.t==='tf')body=`<div class="tf">${[[true,'richtig'],[false,'falsch']].map(([v,l])=>`<label class="opt ${a===v?'sel':''}"><input type="radio" name="t${t.n}" value="${v}" ${a===v?'checked':''} ${dis}> ${l}</label>`).join('')}</div>`;
+ if(t.t==='num')body=`<div class="num"><input data-n="${t.n}" inputmode="decimal" autocomplete="off" placeholder="Ergebnis" value="${a!=null?String(a).replace(/"/g,''):''}" ${dis}> <b>${t.u}</b></div>`;
+ if(t.t==='mt')body=`<div class="mt">${t.p.map((p,i)=>`<div class="m"><span>${p[0]}</span><select data-n="${t.n}" data-i="${i}" ${dis}><option value="">– wählen –</option>${state.ord[t.n].map(o=>`<option ${a&&a[i]===o?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div>`;
+ if(t.t==='tt'){const cols=t.sw[0][1].length;
+  body=`<table class="tt"><tr><th></th>${Array.from({length:cols},(_,i)=>`<th>${i+1}</th>`).join('')}</tr>${t.sw.map(s=>`<tr><th>${s[0]}</th>${s[1].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
+  ${t.l.map((l,j)=>`<tr><th>${l[0]}</th>${l[1].map((v,i)=>{const cur=a?a[j+'-'+i]:null;return `<td><button class="${cur!=null?'set':''}" data-n="${t.n}" data-k="${j}-${i}" ${dis}>${cur==null?'?':cur}</button></td>`}).join('')}</tr>`).join('')}</table><div class="hint">Tippe auf ein Feld: ? → 1 → 0</div>`}
+ return `<div class="card task" id="t${t.n}"><div class="hd"><span class="nr">${t.n}</span><span class="pt">${t.pts} ${t.pts===1?'Punkt':'Punkte'}</span></div><div class="q">${t.q}</div>${body}<div class="fbx"></div></div>`}
+
+function render(){
+ if(!state.started){
+  app.innerHTML=`<div class="card intro"><h2>Übungsklausur Elektrotechnik</h2>
+  <p>Technik Klasse 9 · <b>60 Aufgaben</b> · <b>${MAX} Punkte</b> · empfohlene Zeit: 90 Minuten</p>
+  <ul><li>Themen: Stromkreis, Größen und Einheiten, Spannungsquellen, Messen, Farbcode, Ohm’sches Gesetz, LED und Vorwiderstand, Schalter, Grundschaltungen</li>
+  <li>Rechenaufgaben: nur die Zahl eingeben, Komma oder Punkt ist egal. Ein Taschenrechner ist erlaubt.</li>
+  <li>Deine Antworten werden automatisch zwischengespeichert. Du kannst also eine Pause machen.</li>
+  <li>Am Ende auf <b>„Abgeben und auswerten“</b> tippen. Dann siehst du Punkte, Note und zu jeder Aufgabe die Lösung.</li></ul>
+  <div class="field"><input id="nm" placeholder="Dein Name (für den Ausdruck)" value="${state.name||''}"><button class="btn gold" id="go">Klausur starten</button></div></div>`;
+  document.getElementById('go').onclick=()=>{state.name=document.getElementById('nm').value.trim();state.started=true;state.start=Date.now();save();render()};
+  progress();return}
+ let h='';
+ if(state.done)h+=resultHTML();
+ SEC.forEach(([k,title])=>{h+=`<div class="sec">${k} · ${title}</div>`+TASKS.filter(t=>t.sec===k).map(taskHTML).join('')});
+ if(!state.done)h+=`<div class="card noprint"><div class="row"><span id="cnt" class="hint"></span><span class="sp"></span><button class="btn gold" id="abg">Abgeben und auswerten</button></div></div>`;
+ else h+=`<div class="row noprint" style="margin-top:10px"><button class="btn" onclick="window.print()">Ergebnis drucken / als PDF speichern</button><button class="btn alt" id="neu">Neu beginnen</button></div>`;
+ app.innerHTML=h;bind();progress();
+ if(state.done)showFeedback();
+}
+function resultHTML(){
+ let tot=0;const per={};TASKS.forEach(t=>{const g=grade(t);tot+=g;per[t.sec]=per[t.sec]||[0,0];per[t.sec][0]+=g;per[t.sec][1]+=t.pts});
+ const pct=tot/MAX*100,[n,w]=NOTE(pct);
+ const mins=state.start&&state.end?Math.round((state.end-state.start)/60000):null;
+ return `<div class="card" style="text-align:center"><div class="hint">${state.name?state.name+' · ':''}Übungsklausur Elektrotechnik${mins!=null?' · Bearbeitungszeit '+mins+' Min.':''}</div>
+ <div class="score">${fmt(tot)} / ${MAX}</div><div class="note">Punkte · ${Math.round(pct)} % · Note <b>${n}</b> (${w})</div>
+ <table class="sum">${SEC.map(([k,title])=>`<tr><td>${k} · ${title}</td><td style="text-align:right"><b>${fmt(per[k][0])}</b> / ${per[k][1]}</td></tr>`).join('')}</table>
+ <div class="row noprint" style="justify-content:center;margin-top:12px"><button class="btn alt" id="onlybad">Nur Fehler anzeigen</button></div>
+ <p class="hint">Notenschlüssel: ab 87 % → 1 · ab 73 % → 2 · ab 59 % → 3 · ab 45 % → 4 · ab 18 % → 5. Unter jeder Aufgabe stehen die Lösung und die Erklärung.</p></div>`}
+function solText(t){
+ if(t.t==='mc')return t.o[t.a];if(t.t==='tf')return t.a?'richtig':'falsch';if(t.t==='num')return fmt(t.a)+' '+t.u;
+ if(t.t==='mt')return t.p.map(p=>p[0]+' → '+p[1]).join(' · ');
+ if(t.t==='tt')return t.l.map(l=>l[0]+': '+l[1].join(' ')).join(' · ')}
+function showFeedback(){
+ TASKS.forEach(t=>{const g=grade(t),el=document.getElementById('t'+t.n),cls=g>=t.pts?'ok':g>0?'part':'bad';el.classList.add(cls);
+  el.querySelector('.fbx').innerHTML=`<div class="fb ${cls}"><b>${g>=t.pts?'Richtig ✓':g>0?'Teilweise richtig':'Leider falsch'}</b> · ${fmt(g)} / ${t.pts} P.<br>${g>=t.pts?'':'Lösung: <b>'+solText(t)+'</b><br>'}${t.e}</div>`;
+  const a=state.ans[t.n];
+  if(t.t==='num'){el.querySelector('input').classList.add(g?'ok-in':'bad-in')}
+  if(t.t==='mt')el.querySelectorAll('select').forEach((s,i)=>s.classList.add(a&&a[i]===t.p[i][1]?'ok-in':'bad-in'));
+  if(t.t==='tt')el.querySelectorAll('button[data-k]').forEach(b=>{const [j,i]=b.dataset.k.split('-').map(Number);b.classList.add(a&&a[b.dataset.k]===t.l[j][1][i]?'ok-in':'bad-in')});
+  if(t.t==='mc'||t.t==='tf'){el.querySelectorAll('input').forEach(inp=>{const v=t.t==='tf'?inp.value==='true':+inp.value;const lab=inp.closest('.opt');if(v===t.a)lab.classList.add('ok-in');else if(inp.checked)lab.classList.add('bad-in')})}
+ });
+ const ob=document.getElementById('onlybad');let only=false;
+ if(ob)ob.onclick=()=>{only=!only;ob.textContent=only?'Alle Aufgaben anzeigen':'Nur Fehler anzeigen';TASKS.forEach(t=>{document.getElementById('t'+t.n).classList.toggle('hidden',only&&grade(t)>=t.pts)});document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('hidden',only))};
+}
+function bind(){
+ app.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{const n=+r.name.slice(1),t=TASKS[n-1];state.ans[n]=t.t==='tf'?r.value==='true':+r.value;save();
+  document.querySelectorAll(`input[name=t${n}]`).forEach(x=>x.closest('.opt').classList.toggle('sel',x.checked));upd()});
+ app.querySelectorAll('.num input').forEach(i=>i.oninput=()=>{state.ans[+i.dataset.n]=i.value;save();upd()});
+ app.querySelectorAll('.mt select').forEach(s=>s.onchange=()=>{const n=+s.dataset.n;state.ans[n]=state.ans[n]||{};state.ans[n][+s.dataset.i]=s.value;save();upd()});
+ app.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;state.ans[n]=state.ans[n]||{};const cur=state.ans[n][b.dataset.k];const nx=cur==null?1:cur===1?0:1;state.ans[n][b.dataset.k]=nx;b.textContent=nx;b.classList.add('set');save();upd()});
+ const abg=document.getElementById('abg');
+ if(abg)abg.onclick=()=>{const open=TASKS.filter(t=>!answered(t));
+  if(open.length&&!confirm(`Noch ${open.length} Aufgabe(n) offen (Nr. ${open.slice(0,12).map(t=>t.n).join(', ')}${open.length>12?' …':''}). Trotzdem abgeben?`))return;
+  state.done=true;state.end=Date.now();save();render();window.scrollTo(0,0)};
+ const neu=document.getElementById('neu');
+ if(neu)neu.onclick=()=>{if(!confirm('Alle Antworten löschen und neu beginnen?'))return;const nm=state.name;state=newState();state.name=nm;save();render();window.scrollTo(0,0)};
+ upd();
+}
+function upd(){const n=progress(),c=document.getElementById('cnt');if(c)c.textContent=`${n} von ${TASKS.length} beantwortet`}
+render();
+</script>
+</body>
+</html>

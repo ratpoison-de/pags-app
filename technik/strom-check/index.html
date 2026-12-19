@@ -231,7 +231,8 @@ const MODS=[
 {id:'farb',grp:'Üben',ic:'🌈',t:'Farbcode-Trainer',d:'Ringe lesen und Ringe einstellen.'},
 {id:'led',grp:'Üben',ic:'💡',t:'Vorwiderstand-Trainer',d:'LED-Aufgaben mit Lösungsweg.'},
 {id:'schalt',grp:'Üben',ic:'🔀',t:'Schaltungs-Labor',d:'Schalter klicken und sehen, welche Lampen leuchten.'},
-{id:'probe',grp:'Test',ic:'📝',t:'Probe-Klassenarbeit',d:'20 gemischte Aufgaben mit Note.',big:true},
+{id:'probe',grp:'Test',ic:'📝',t:'Probe-Klassenarbeit',d:'20 gemischte Aufgaben mit Note – jedes Mal neu gemischt.'},
+{id:'klausur',grp:'Test',ic:'🎓',t:'Übungsklausur (60 Aufgaben)',d:'Die große Übungsklausur mit 99 Punkten, Note und Lösungen – wie eine echte Klassenarbeit.',big:true},
 ];
 
 function header(t,s){$('#ttl').textContent=t;$('#sub').textContent=s||'';$('#back').classList.toggle('show',t!=='⚡ Strom-Check');window.scrollTo(0,0)}
@@ -246,7 +247,7 @@ function home(){
     for(const m of MODS.filter(m=>m.grp===grp)){const d=done[m.id];h+=`<button class="tile ${m.big?'big':''}" data-m="${m.id}"><div class="ic">${m.ic}</div><div><b>${m.t}</b><span>${m.d}</span>${d!=null?`<div class="done" style="${m.big?'color:var(--gold)':''}">Bestwert: ${Math.round(d)} %</div>`:''}</div></button>`}
     h+='</div>';
   }
-  h+=`<div class="sec">Tipp</div><div class="note">So lernst du am besten: <b>Video</b> anschauen → <b>Lernkarten</b> → <b>Ohm-Trainer</b> und <b>Farbcode</b> üben, bis du sicher bist → <b>Schaltungs-Labor</b> → zum Schluss die <b>Probe-Klassenarbeit</b>. Fehler im Lernheft nachschlagen.</div>`;
+  h+=`<div class="sec">Tipp</div><div class="note">So lernst du am besten: <b>Video</b> anschauen → <b>Lernkarten</b> → <b>Ohm-Trainer</b> und <b>Farbcode</b> üben, bis du sicher bist → <b>Schaltungs-Labor</b> → zum Schluss die <b>Übungsklausur mit 60 Aufgaben</b>. Fehler im Lernheft nachschlagen.</div>`;
   app.innerHTML=h;
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>VIEWS[b.dataset.m]());
 }
@@ -466,7 +467,7 @@ function viewProbe(){
     $('#erg').innerHTML=`<div class="card" style="text-align:center;margin-top:12px"><div class="score">${r}/${list.length}</div><p>Note etwa: <b style="font-size:22px">${note}</b></p><button class="btn" id="re">Neue Probe-Arbeit</button></div>`;$('#re').onclick=viewProbe;$('#abg').disabled=true;$('#erg').scrollIntoView({behavior:'smooth'})};
 }
 
-const VIEWS={karten:viewKarten,quiz:viewQuiz,ohm:viewOhm,farb:viewFarb,led:viewLed,schalt:viewSchalt,probe:viewProbe,video:viewVideo,material:viewMaterial};
+const VIEWS={klausur:()=>{location.href='uebungsklausur/'},karten:viewKarten,quiz:viewQuiz,ohm:viewOhm,farb:viewFarb,led:viewLed,schalt:viewSchalt,probe:viewProbe,video:viewVideo,material:viewMaterial};
 home();
 </script>
 </body>
