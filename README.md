@@ -155,6 +155,8 @@ Trainer für die 98 unregelmäßigen Verben aus der „List of irregular verbs�
 
 Alle Web-Apps für die PAGS auf einer Seite, getrennt nach **Schülern**, **Lehrkräften** und **Eltern** (auch die Apps aus `pags-lernplaner`, `lerntagebuch`, `unterrichtsplaner` und `tag-der-berufe`). Jede Karte hat „Öffnen“, wo vorhanden „Anleitung“ und einen QR-Code zum Zeigen über das Apple TV (`apps/qr/*.png`). Mit Suchfeld.
 
+**Bilder** (Dezember 2026): Jede Karte zeigt eine Vorschau (`apps/img/vorschau/<name>.webp`, 880 × 550, gleicher Name wie der QR-Code; Tippen öffnet die App). Apps mit Anmeldung sind mit erfundenen Beispieldaten aufgenommen, ohne Zugriff auf die Datenbank. Dazu die Geräte-Collage im Kopf (`apps/img/hero-geraete.webp`) und drei Zeichnungen für die Bereiche (`apps/img/bereich-*.svg`). Neue Karte: Bild mit demselben Namen ablegen und den `<a class="shot">`-Block kopieren.
+
 **Assistent-Figur** (`apps/buddy.js`, aus der Assistent-App wie bei den Bildungswegen): Klementine, Bit oder Olli begleiten durch die Seite. App-Finder (erst Schüler/Lehrkraft/Eltern, dann wofür → die passende Karte leuchtet auf, mit Öffnen und QR-Code), Fragen zu Anmeldung, QR-Codes im Unterricht, Home-Bildschirm und Datenschutz, Tipps, Hinweise je Bereich (einmal pro Gerät), Hilfe bei erfolgloser Suche. Frei verschiebbar; Auswahl oder „Aus“ im Seitenfuß.
 
 ## Stimmabgabe Ausbildungsberufe 2026/27

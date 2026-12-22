@@ -35,21 +35,23 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .topnav a{text-decoration:none;font-weight:700;font-size:15px;color:var(--mute);padding:8px 12px;border-radius:8px}
 .topnav a:hover{background:var(--chip);color:var(--ink)}
 
-.hero{padding-block:44px 30px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
+.hero{padding-block:36px 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;align-items:center}
+.heroart img{width:100%;height:auto}
 .kicker{font-family:var(--f-display);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
-h1{font-family:var(--f-display);font-weight:900;font-size:clamp(34px,6vw,60px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;margin:10px 0 16px;text-wrap:balance}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(34px,5.2vw,60px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;margin:10px 0 16px;text-wrap:balance}
 .lead{font-size:clamp(18px,2.2vw,21px);color:var(--mute);max-width:60ch;margin:0}
 .dots{height:6px;margin-top:26px;background:radial-gradient(circle,var(--ink) 2px,transparent 2.5px) 0 50%/11px 6px repeat-x;opacity:.75;max-width:420px}
-.heroqr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px;text-align:center;width:200px}
-.heroqr img{width:168px;height:168px;margin:0 auto}
-.heroqr b{display:block;font-family:var(--f-display);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
-.heroqr span{font-size:13px;color:var(--mute)}
+.heroqr{display:inline-flex;align-items:center;gap:14px;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 18px 10px 10px}
+.heroqr img{width:104px;height:104px}
+.heroqr b{display:block;font-family:var(--f-display);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.heroqr span{font-size:14px;color:var(--mute)}
 
 /* Zielgruppen-Kacheln */
 .aud{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
-.aud a{--c:var(--red);display:flex;align-items:center;gap:14px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:16px 18px}
+.aud a{--c:var(--red);display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-bottom:6px solid var(--c);border-radius:16px;overflow:hidden}
 .aud a:hover{border-color:var(--c)}
-.aud svg{width:30px;height:30px;flex:none;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aud .ill{width:100%;height:auto}
+.aud span{display:block;padding:12px 18px 13px}
 .aud b{display:block;font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.01em}
 .aud small{color:var(--mute);font-size:14px}
 
@@ -70,8 +72,12 @@ section.group{padding-block:40px 6px;scroll-margin-top:80px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:62px 1fr;min-width:0;overflow:hidden}
 .card.hide{display:none}
+.card{grid-template-rows:auto 1fr}
+.shot{grid-column:1/-1;display:block;overflow:hidden;background:var(--chip);border-bottom:1px solid var(--line);aspect-ratio:16/10}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top}
 .ico{background:var(--c);display:flex;justify-content:center;padding-top:20px}
 .ico svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.shot img{transition:transform .35s ease}.card:hover .shot img{transform:scale(1.03)}}
 .body{padding:16px 18px 16px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--chip);color:var(--mute)}
@@ -114,7 +120,10 @@ dialog .actions{justify-content:center;--c:var(--red)}
 @media (max-width:820px){
   .hero{grid-template-columns:1fr}
   .heroqr{display:none}
+  .heroart{max-width:520px}
   .aud{grid-template-columns:1fr}
+  .aud a{display:grid;grid-template-columns:42% 1fr;align-items:center;border-bottom-width:1px;border-left:6px solid var(--c)}
+  .aud .ill{height:100%;min-height:92px;object-fit:cover}
 }
 @media (max-width:560px){
   .body{padding:14px}
@@ -129,7 +138,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
 }
 @media print{
   header.top{position:static}
-  .tools,.actions,.aud,dialog,.bud,.bub,.budctl{display:none!important}
+  .tools,.actions,.aud,.shot,.heroart,dialog,.bud,.bub,.budctl{display:none!important}
   .card{break-inside:avoid}
 }
 </style>
@@ -150,16 +159,17 @@ dialog .actions{justify-content:center;--c:var(--red)}
     <div>
       <div class="kicker">Pater-Alois-Grimm-Schule Külsheim</div>
       <h1>Apps für die PAGS</h1>
-      <p class="lead">26 Web-Apps an einem Ort – zum Lernen, Organisieren und Informieren. Sortiert nach Schülern, Lehrkräften und Eltern. Alles läuft im Browser auf iPad, Handy und Computer.</p>
+      <p class="lead">42 Apps und Angebote an einem Ort – zum Lernen, Organisieren und Informieren. Sortiert nach Schülern, Lehrkräften und Eltern. Alles läuft im Browser auf iPad, Handy und Computer.</p>
       <div class="dots" aria-hidden="true"></div>
+      <div class="heroqr"><img src="qr/landing.png" alt="QR-Code zu dieser Seite" width="168" height="168"><div><b>Diese Seite</b><span>scannen und mitnehmen</span></div></div>
     </div>
-    <div class="heroqr"><img src="qr/landing.png" alt="QR-Code zu dieser Seite" width="168" height="168"><b>Diese Seite</b><span>scannen und mitnehmen</span></div>
+    <div class="heroart"><img src="img/hero-geraete.webp" alt="Drei Beispiele aus den PAGS-Apps auf Tablet und Handy: Kloster-Adventure, Verbtrainer und Lernplaner" width="1120" height="760" fetchpriority="high"></div>
   </div>
 
   <nav class="aud" aria-label="Zielgruppen">
-    <a href="#schueler" style="--c:var(--red)"><svg viewBox="0 0 24 24"><path d="M22 9 12 4 2 9l10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><span><b>Schüler</b><small>11 Apps zum Planen und Üben</small></span></a>
-    <a href="#lehrer" style="--c:var(--navy)"><svg viewBox="0 0 24 24"><path d="M2 4h20v12H2z"/><path d="M8 20h8M12 16v4M6 8h6M6 12h9"/></svg><span><b>Lehrkräfte</b><small>23 Werkzeuge und Lehrerbereiche</small></span></a>
-    <a href="#eltern" style="--c:var(--green)"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><circle cx="18" cy="10" r="2.5"/><path d="M16.5 15H18a4 4 0 0 1 4 4v2"/></svg><span><b>Eltern</b><small>5 Angebote für Familien</small></span></a>
+    <a href="#schueler" style="--c:var(--red)"><img class="ill" src="img/bereich-schueler.svg" alt="" width="320" height="150"><span><b>Schüler</b><small>13 Apps zum Planen und Üben</small></span></a>
+    <a href="#lehrer" style="--c:var(--navy)"><img class="ill" src="img/bereich-lehrer.svg" alt="" width="320" height="150"><span><b>Lehrkräfte</b><small>23 Werkzeuge und Lehrerbereiche</small></span></a>
+    <a href="#eltern" style="--c:var(--green)"><img class="ill" src="img/bereich-eltern.svg" alt="" width="320" height="150"><span><b>Eltern</b><small>6 Angebote für Familien</small></span></a>
   </nav>
 
   <div class="tools">
@@ -168,9 +178,10 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 
 <section class="group" id="schueler" style="--c:var(--red)">
-  <div class="ghead"><span class="gbar"></span><h2>Für Schülerinnen und Schüler</h2><p>Planen, lernen, üben – auf dem iPad oder Handy</p><a class="mini" style="--c:var(--red)" href="../schueler/">Nach Klasse und Fach sortiert →</a><span class="cnt">12 Apps</span></div>
+  <div class="ghead"><span class="gbar"></span><h2>Für Schülerinnen und Schüler</h2><p>Planen, lernen, üben – auf dem iPad oder Handy</p><a class="mini" style="--c:var(--red)" href="../schueler/">Nach Klasse und Fach sortiert →</a><span class="cnt">13 Apps</span></div>
   <div class="grid">
 <article class="card" style="--c:var(--red)" data-s="pags lernplaner aufgaben, il-stunden und klassenarbeiten im blick: tag planen, woche verteilen, lernplan für arbeiten. mit anmeldung handy">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-lernplaner/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/lernplaner.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Mit Anmeldung</span><span class="tag">Handy</span></div>
@@ -183,6 +194,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="wochenstapel die nächsten sieben tage untereinander: aufgaben abhaken, verschieben, wiederholen. gleiches konto wie der lernplaner. mit anmeldung">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-lernplaner/wochenstapel/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/wochenstapel.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Mit Anmeldung</span></div>
@@ -195,6 +207,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="lerntagebuch das lerntagebuch der pags digital: wochenplanung, ziele und rückblick wie im gedruckten planer. handy tablet">
+  <a class="shot" href="https://ratpoison-de.github.io/lerntagebuch/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/lerntagebuch.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M9 7h7M9 11h5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Handy</span><span class="tag">Tablet</span></div>
@@ -207,6 +220,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="graduierung – selbstbewertung wöchentliche selbsteinschätzung für walker, hiker, climber und freeclimber. punkte wählen und abgeben. wöchentlich">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/graduierung/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/graduierung.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="m3 20 6.5-11 4 6.5L16 12l5 8z"/><path d="m8 11.5 1.5 1.5 1.5-1.5"/><circle cx="17.5" cy="5.5" r="1.8"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Wöchentlich</span></div>
@@ -219,6 +233,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="vokabeltrainer buchseite fotografieren, vokabeln erkennen lassen und mit dem 5-fächer-system lernen. mit sprachausgabe. daten nur im gerät">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-lernplaner/vokabeln/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/vokabeln.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="15" rx="2"/><path d="M6 2h14a2 2 0 0 1 2 2v13"/><path d="M6 12h6M6 16h4"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Daten nur im Gerät</span></div>
@@ -231,6 +246,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="irregular verbs trainer alle unregelmäßigen verben aus dem englischbuch: karteikarten, lückensätze, schnellquiz und probetest mit note. englisch mit anmeldung">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/englisch/irregular-verbs/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/verbs.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h10M9 6v12M17 10l-3 8M17 10l3 8M15 15h4"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Englisch</span><span class="tag login">Mit Anmeldung</span></div>
@@ -243,6 +259,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="english 9 · unit 1 modal verbs, comparison und letter of application – üben in kleinen schritten. englisch klasse 9">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/englisch/unit1.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/unit1.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M2 4h20v12H2z"/><path d="M8 20h8M12 16v4M6 8h6M6 12h9"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Englisch</span><span class="tag">Klasse 9</span></div>
@@ -255,6 +272,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="kurz und knapp der fall lektron kurzgeschichte borchert nachts schlafen die ratten doch grafikadventure deutsch klasse 9a merkmale operatoren zitieren erzählperspektive login spielstände">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/deutsch/kurzgeschichte/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/kurzgeschichte.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14h7M9 17h4"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Deutsch · Klasse 9a</span><span class="tag">Spiel</span><span class="tag">Login</span></div>
@@ -267,6 +285,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="decode – operation rhetorik agenten-adventure: in fünf zonen 30 stilmittel in echten texten aufspüren und die ki voxa besiegen. deutsch klasse 9 spiel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/deutsch/stilmittel.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/decode.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10M7 9h5M7 15h7"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Deutsch</span><span class="tag">Klasse 9</span><span class="tag">Spiel</span></div>
@@ -279,6 +298,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="villa kauderwelsch point-and-click-abenteuer zu rechtschreibung, wortarten, satzgliedern und kommas – passend zu „sprache untersuchen“. deutsch klasse 9 spiel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/deutsch/villa-kauderwelsch.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/villa.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12z"/><path d="M9 21v-6h6v6M11 9h2"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Deutsch</span><span class="tag">Klasse 9</span><span class="tag">Spiel</span></div>
@@ -291,6 +311,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="smv-pinnwand schülermitverantwortung treffen pinnwand karten notizblock protokoll gemeinsam live etherpad taskcards">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/smv/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/smv.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h6M3 14h6M13 8h5M13 12h5M13 16h3"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">SMV</span><span class="tag">Alle Klassen</span></div>
@@ -303,6 +324,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="mein praktikum vorbereiten, tagesberichte schreiben, betrieb erkunden – und daraus den praktikumsbericht erstellen. klasse 9 mit anmeldung">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/praktikum/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/praktikum.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 13h20M11 13v2h2v-2"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Klasse 9</span><span class="tag login">Mit Anmeldung</span></div>
@@ -315,6 +337,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--red)" data-s="tag der berufe digitaler laufzettel für den tag der berufe in hardheim. berufsorientierung">
+  <a class="shot" href="https://ratpoison-de.github.io/tag-der-berufe/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/tdb.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Berufsorientierung</span></div>
@@ -332,6 +355,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   <div class="ghead"><span class="gbar"></span><h2>Für Lehrkräfte</h2><p>Organisieren, auswerten, Kontakt zu Familien</p><span class="cnt">23 Apps</span></div>
   <div class="grid">
 <article class="card" style="--c:var(--navy)" data-s="tagesinfo beamer uhr datum infos des tages klassenzimmer anzeige tafel vollbild querformat">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/tagesinfo/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/tagesinfo.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="7" cy="9" r="2"/><path d="M7 8v1l.7.6M12 8h6M12 12h6"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Beamer</span></div>
@@ -344,6 +368,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="tagesinfo – lehrerbereich infos des tages für den beamer eintragen, vorausplanen, ständige infos, eigene tafel je klasse. zugangsschlüssel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/tagesinfo/lehrer.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/tagesinfo-lehrer.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m14.5 7.5 2 2L11 15H9v-2z"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Zugangsschlüssel</span></div>
@@ -356,6 +381,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="lernbegleiter mein tag in vier abschnitten: vorbereitung, drucken, einsammeln, erledigen. wichtiges mit stern. mit anmeldung">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-lernplaner/lernbegleiter/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/lernbegleiter.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Mit Anmeldung</span></div>
@@ -368,6 +394,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="korrekturtabelle punkte eintragen, noten und notenspiegel werden automatisch berechnet. klassenarbeiten">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-lernplaner/korrektur/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/korrektur.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Klassenarbeiten</span></div>
@@ -380,6 +407,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="unterrichtsplaner stunden und unterrichtseinheiten planen und im überblick behalten. planung">
+  <a class="shot" href="https://ratpoison-de.github.io/unterrichtsplaner/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/unterrichtsplaner.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Planung</span></div>
@@ -392,6 +420,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="fachschaften gemeinsame ablage für alle 23 fächer der pags: termine, beschlüsse, material, stoffverteilung. kollegium">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-lernplaner/fachschaft/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/fachschaften.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.5a3.5 3.5 0 0 1 0 7M18.5 14a6 6 0 0 1 3.5 5.5V21"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Kollegium</span></div>
@@ -404,6 +433,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="graduierung – lehrerbereich abgaben bewerten, bemerkungen ergänzen, bögen als pdf drucken und als csv exportieren. papierbögen per qr-code erfassen. zugangsschlüssel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/graduierung/lehrer.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/grad-lehrer.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="m3 20 6.5-11 4 6.5L16 12l5 8z"/><path d="m8 11.5 1.5 1.5 1.5-1.5"/><circle cx="17.5" cy="5.5" r="1.8"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Zugangsschlüssel</span></div>
@@ -416,6 +446,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="praktikum – lehrerbereich tagesberichte und praktikumsberichte aller schüler lesen, als pdf laden, drucken, kennwörter zurücksetzen. zugangsschlüssel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/praktikum/lehrer.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/prak-lehrer.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 13h20M11 13v2h2v-2"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Zugangsschlüssel</span></div>
@@ -428,6 +459,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="elternumfrage – auswertung schaubilder und kennzahlen, rückmeldungen an eltern, umfragen bearbeiten und als neue runde kopieren. zugangsschlüssel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/elternumfrage/lehrer.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/umfrage-lehrer.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Zugangsschlüssel</span></div>
@@ -440,6 +472,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="standortgespräche – sprechzeiten sprechzeiten in viertelstunden anlegen, buchungen und meldungen sehen, übersicht als pdf. zugangsschlüssel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/standortgespraech/lehrer.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/gespraech-lehrer.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Zugangsschlüssel</span></div>
@@ -452,6 +485,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="meine gesprächsvorbereitung standortgespräche vorbereitung je schüler ausfüllen pdf klassenlehrer zugangsschlüssel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/gespraechsvorbereitung/vorbereitung.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/vorbereitung-meine.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Zugangsschlüssel</span></div>
@@ -464,6 +498,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="standortgespräch vorbereiten – vorlagen gesprächsvorlage je schüler, zugangscodes, vergleich der bögen, leitfaden gesprächsführung, pdf. zugangsschlüssel">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/gespraechsvorbereitung/lehrer.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/vorbereitung-lehrer.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag login">Zugangsschlüssel</span></div>
@@ -476,6 +511,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="konten verwalten konten von lernplaner, wochenstapel und lernbegleiter: passwörter zurücksetzen, konten löschen. lehrkräfte">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-lernplaner/lehrkraft.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/lehrkraft.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Lehrkräfte</span></div>
@@ -488,6 +524,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="die verlorene regel ein tag im kloster grafikadventure religion klasse 9 benedikt stundengebet orden gelübde ora et labora login spielstände">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/religion/kloster/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/kloster.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21V10l9-7 9 7v11z"/><path d="M12 7v6M9.5 9.5h5M9 21v-5a3 3 0 0 1 6 0v5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Religion · Lerngruppe 9</span><span class="tag">Spiel</span><span class="tag">Login</span></div>
@@ -500,6 +537,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="der abt teil 2 kloster grafikadventure religion klasse 9 benedikt stundengebet orden gelübde ora et labora login spielstände">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/religion/kloster/abt/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/kloster-abt.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21V10l9-7 9 7v11z"/><path d="M12 7v6M9.5 9.5h5M9 21v-5a3 3 0 0 1 6 0v5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Religion · Lerngruppe 9</span><span class="tag">Spiel</span><span class="tag">Login</span></div>
@@ -512,7 +550,8 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="geographie klasse 5 orientierung kontinente ozeane gradnetz breitenkreise längenhalbkreise äquator nullmeridian karte luftbild maßstab himmelsrichtungen kompass sonne erde mond tag nacht mondphasen quiz test präsentation beamer">
-  <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/geographie/orientierung-5/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/geographie-orientierung-5.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
+  <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="#fff" stroke-width="1.6"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Geographie Kl. 5</span><span class="tag">Beamer</span></div>
     <h3>Sich auf der Erde orientieren</h3>
@@ -524,6 +563,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="weihnachts-rallye weihnachten advent rallye quiz religion klasse 4 teams punkte rückblick jesus-quiz wahr oder falsch pantomime knobelfrage siegerehrung letzte stunde vor den ferien">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/religion/weihnachts-rallye/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/weihnachts-rallye.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Religion Kl. 4</span><span class="tag">Beamer</span></div>
@@ -536,6 +576,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="weihnachts-rallye 2a weihnachten rallye quiz religion klasse 2 teams punkte advent st. martin nikolaus pantomime ich bin einmalig rückblick">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/religion/weihnachts-rallye-2a/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/weihnachts-rallye-2a.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="m12 2 2.6 6.4L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.6z"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Religion Kl. 2</span><span class="tag">iPad</span></div>
@@ -548,6 +589,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="das große jesus-quiz quizshow religion klasse 4 teams punkte wer wird millionär 1 2 oder 3 der große preis familien-duell sabbat synagoge pessach abba klassenarbeit">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/religion/jesus-quiz/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/jesus-quiz.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Religion Kl. 4</span><span class="tag">iPad</span></div>
@@ -560,6 +602,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="prompt-werkstatt workshop gutes prompting claude ki leitfaden claude im schulalltag kollegium fortbildung 45 minuten bausteine prompt-doktor baukasten datenschutz-ampel login speicherstände">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/werkstatt/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/werkstatt.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/><path d="m13 9 3 3M15 4l1-1M19 8l1-1M18 4l1.5-1.5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Kollegium</span><span class="tag">Workshop</span><span class="tag">Login</span></div>
@@ -572,6 +615,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="it-start für neue lehrkräfte checkliste: dienst-ipad, iserv, apple tv, datenschutz und medienkonzept schritt für schritt abhaken. kollegium">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/it-start/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/it-start.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9h3M14 15h3"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Kollegium</span></div>
@@ -584,6 +628,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="stoffverteilungspläne 2026/27 gesamtübersicht aller pläne mit zeitstrahl und fortschritt: deutsch, wbs, gemeinschaftskunde, geographie, bildende kunst, religion. jahresplanung unterricht">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/stoffverteilungsplaene/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/stoffverteilungsplaene.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M6 13h5M13 13h5M6 17h8"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Planung</span><span class="tag">2026/27</span></div>
@@ -596,6 +641,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--navy)" data-s="unterrichtsmaterial kw 50 kw 51 dezember lehrermaterial pptx schülermaterial pdf deutsch wbs gemeinschaftskunde geographie religion bildende kunst">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/material/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/material.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h6M8 8h4"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Material</span><span class="tag">KW 50/51</span></div>
@@ -610,9 +656,10 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </section>
 <section class="group" id="eltern" style="--c:var(--green)">
-  <div class="ghead"><span class="gbar"></span><h2>Für Eltern</h2><p>Informieren, Termine buchen, Rückmeldung geben</p><span class="cnt">5 Apps</span></div>
+  <div class="ghead"><span class="gbar"></span><h2>Für Eltern</h2><p>Informieren, Termine buchen, Rückmeldung geben</p><span class="cnt">6 Angebote</span></div>
   <div class="grid">
 <article class="card" style="--c:var(--green)" data-s="pags kennenlernen die schule auf einen blick: konzept, grundschule, sekundarstufe, abschlüsse, ganztag und anmeldung. für neue familien">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/kennenlernen.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/kennenlernen.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Für neue Familien</span></div>
@@ -625,6 +672,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--green)" data-s="pags im alltag sekretariat, krankmeldung, mensa, ferien und kontakte – dazu eigene termine und notizen. täglich">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/alltag.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/alltag.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15.5" r="2"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Täglich</span></div>
@@ -637,6 +685,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--green)" data-s="standortgespräche buchen freien termin antippen und buchen, später verlegen oder absagen. ein konto mit der elternumfrage. klasse 9a mit anmeldung">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/standortgespraech/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/standort.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Klasse 9a</span><span class="tag login">Mit Anmeldung</span></div>
@@ -649,6 +698,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--green)" data-s="standortgespräch vorbereiten eltern und schüler füllen ihren bogen aus und laden ein pdf zum mitbringen herunter. klasse 9a mit anmeldung zugangscode">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/gespraechsvorbereitung/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/vorbereitung.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Klasse 9a</span><span class="tag login">Mit Anmeldung</span></div>
@@ -661,6 +711,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--green)" data-s="elternumfrage rückmeldung zu den ersten wochen geben – mit namen oder anonym. freigegebene ergebnisse als schaubilder. klasse 9a mit anmeldung">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/elternumfrage/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/umfrage.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">Klasse 9a</span><span class="tag login">Mit Anmeldung</span></div>
@@ -673,6 +724,7 @@ dialog .actions{justify-content:center;--c:var(--red)}
   </div>
 </article>
 <article class="card" style="--c:var(--green)" data-s="elterninfo praktikums-app so begleitet die app ihr kind durchs betriebspraktikum – mit hinweisen zum datenschutz. pdf klasse 9">
+  <a class="shot" href="https://ratpoison-de.github.io/pags-app/praktikum/Elterninformation_Praktikums-App.pdf" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="img/vorschau/prak-eltern.webp" alt="" width="880" height="550" loading="lazy" decoding="async"></a>
   <div class="ico"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div>
   <div class="body">
     <div class="tags"><span class="tag">PDF</span><span class="tag">Klasse 9</span></div>
