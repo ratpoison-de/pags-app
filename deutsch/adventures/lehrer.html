@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lehrerbereich – Deutsch-Adventures der Klasse 9a</title>
+<meta name="robots" content="noindex">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<link rel="icon" href="icon.png">
+<style>
+:root{--rot:#8a3024;--linie:#cfd6e2;--matt:#5d6a80;--grund:#eef2f7}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 Arial,"Liberation Sans",sans-serif;background:var(--grund);color:#1c2230}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:25px;margin:0 0 2px;color:var(--rot)}h2{font-size:19px;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px}
+a{color:var(--rot)}
+.box{background:#fff;border:1px solid var(--linie);border-radius:10px;padding:14px 16px;margin:12px 0}
+input,select,textarea,button{font:inherit;padding:8px 11px;border-radius:7px;border:1px solid #98a4b8;background:#fff;color:inherit}
+textarea{width:100%;min-height:150px;line-height:1.5}
+button{background:var(--rot);color:#fff;border-color:var(--rot);cursor:pointer;min-height:40px}
+button.leise{background:#fff;color:var(--rot)}button.klein{padding:4px 9px;min-height:34px;font-size:14px}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e0a030;outline-offset:1px}
+.reiter{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}.reiter button{background:#fff;color:var(--rot)}.reiter button.an{background:var(--rot);color:#fff}
+.reihe{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}.reihe label{display:block}.reihe label>span,.feld>span{display:block;font-size:14px;color:var(--matt);margin-bottom:2px}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}@media(max-width:820px){.zwei{grid-template-columns:1fr}}
+.rolle{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:7px 8px;border-bottom:1px solid #dfe5ee;text-align:left;vertical-align:top}th{background:#e3e9f2;white-space:nowrap}
+.bar{height:8px;background:#dfe5ee;border-radius:4px;min-width:70px;margin-top:3px}.bar i{display:block;height:100%;background:#3f8a4a;border-radius:4px}.bar i.mittel{background:#d0962a}.bar i.tief{background:#c0503c}
+.matt{color:var(--matt);font-size:14px}.ok{color:#23703a;font-weight:700}.fehler{color:#a4301c;font-weight:700}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi div{background:#f6f8fc;border:1px solid var(--linie);border-radius:8px;padding:8px 14px}.kpi b{display:block;font-size:23px;color:var(--rot)}
+.text{border-left:5px solid #c8a050;background:#fffdf6;padding:8px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.text b{white-space:normal}
+.kw{font:700 17px/1.2 "Courier New",monospace;letter-spacing:.5px}
+.weg{display:none!important}
+.karten{display:none}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}.nodruck,.reiter{display:none!important}.box{border:0;padding:0}
+  body.kartendruck .wrap{display:none}body.kartendruck .karten{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .zk{border:1px dashed #888;padding:9mm 7mm;break-inside:avoid;display:grid;grid-template-columns:1fr 27mm;gap:5mm;min-height:52mm}.zk h3{font-size:15px;margin:0 0 2mm}.zk p{margin:0 0 1.5mm;font-size:13px}.zk img{width:27mm;height:27mm}.zk .kw{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Deutsch-Adventures · Lehrerbereich</h1>
+  <p class="matt" style="margin:0">Konten und Ergebnisse für „Der Fall LEKTRON“, „Das Geheimnis von Kap Kontra“, „Gleis 9a“ und „Das Foto“ · PAGS Külsheim · Entwickler: Thorsten von Plotho-Kettner · <a href="./">zu den Spielen</a></p>
+
+  <form class="box nodruck" id="fKey"><label class="feld"><span>Lehrer-Hauptschlüssel (derselbe wie bei Elternumfrage, Kloster-Adventure und LEKTRON)</span><input id="key" type="password" autocomplete="current-password" style="width:min(100%,340px)"></label> <button>Öffnen</button> <span class="fehler" id="fehler" role="alert"></span></form>
+
+  <div id="inhalt" class="weg">
+    <div class="reiter nodruck" id="reiter"></div>
+    <div class="box nodruck reihe"><label><span>Klasse</span><select id="fKlasse"></select></label><label id="lSpiel"><span>Spiel</span><select id="fSpiel"></select></label><button class="leise" id="bNeu" type="button">Aktualisieren</button><button class="leise" id="bCsv" type="button">Tabelle (CSV)</button><button class="leise" id="bDruck" type="button">Drucken</button><span class="matt" id="stand"></span></div>
+    <div id="seite"></div>
+    <p class="matt nodruck"><button class="leise klein" id="bZu" type="button">Lehrerbereich schließen</button></p>
+  </div>
+</div>
+<div class="karten" id="karten"></div>
+<script src="../../config.js"></script>
+<script src="daten.js?v=1"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SP = Object.assign({ kurzgeschichte: { titel: 'Der Fall LEKTRON', kapitel: 5, stuecke: 8, stueckName: 'Beweise', aufgaben: {} } }, window.DA_SPIELE), IDS = ['kurzgeschichte', 'eroerterung', 'lyrik', 'lektuere'];
+const KURZ = { kurzgeschichte: 'LEKTRON', eroerterung: 'Kap Kontra', lyrik: 'Gleis 9a', lektuere: 'Das Foto' }, HUB = 'https://ratpoison-de.github.io/pags-app/deutsch/adventures/';
+let KEY = '', R = [], TAB = 'konten', NEU = [];
+async function rpc(fn, d) { const c = window.PAGS_CONFIG, r = await fetch(c.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.supabaseAnonKey, Authorization: 'Bearer ' + c.supabaseAnonKey }, body: JSON.stringify(Object.assign({ schluessel: KEY }, d)) }); if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) { } throw new Error(m || 'Fehler ' + r.status); } const t = await r.text(); return t ? JSON.parse(t) : null; }
+const datum = t => t ? new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
+function norm(id, f) { if (!f) return null; if (id === 'kurzgeschichte') return { kap: f.kapitel || 1, kapMax: 5, p: f.punkte || 0, m: f.max || 0, st: f.seiten || 0, stMax: 8, min: f.spielzeit || 0, fertig: !!f.fertig, zuletzt: f.zuletzt || f.gespeichert, ant: {}, texte: {}, meinung: {} }; return f.kap ? Object.assign({ ant: {}, texte: {}, meinung: {} }, f, { zuletzt: f.zuletzt || f.gespeichert }) : null; }
+/* Punkte zählen nur für bearbeitete Aufgaben, sonst wirken Anfänger schwach */
+const quote = f => { let p = 0, m = 0; for (const k in f.ant) { p += f.ant[k][0]; m += f.ant[k][1]; } if (!m) { p = f.p; m = f.m; } return m ? Math.round(p / m * 100) : null; };
+const farbe = q => q >= 75 ? '' : q >= 50 ? 'mittel' : 'tief', bar = q => `<div class="bar"><i class="${farbe(q)}" style="width:${q}%"></i></div>`;
+
+/* gut lesbare Zufallskennwörter ohne verwechselbare Zeichen */
+const WORT = 'Anker Birke Comic Dachs Echse Falke Garten Hafen Insel Jacke Komet Laterne Magnet Nebel Orange Panda Quelle Regen Segel Tiger Ufer Vulkan Wolke Zebra Ampel Biene Drache Eule Feder Gitarre Hummel Igel Koffer Leiter Mond Nadel Ozean Pinsel Rakete Sonne Tunnel Wiese Zirkus Adler Brille Delfin Fuchs Gabel Kaktus Lupe'.split(' ');
+const zufall = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }, kennwort = () => WORT[zufall(WORT.length)] + (100 + zufall(900));
+
+async function laden(leise) {
+  if (!leise) $('stand').textContent = 'Lädt …';
+  try { R = (await rpc('da_liste', {})).map(r => { const s = {}; IDS.forEach(i => { const f = norm(i, (r.spiele || {})[i]); if (f) s[i] = f; }); const z = Object.values(s).map(f => f.zuletzt).filter(Boolean).sort().pop(); return { id: r.id, name: r.benutzer, klasse: r.klasse || '', seit: r.created_at, gesperrt: r.gesperrt, s, zuletzt: z }; }); try { sessionStorage.setItem('da_lehrer', KEY); } catch (e) { } $('fKey').classList.add('weg'); $('inhalt').classList.remove('weg'); $('stand').textContent = 'Stand: ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr'; klassen(); zeig(); return true; }
+  catch (e) { const nein = /verweigert/.test(e.message); if (nein) { KEY = ''; try { sessionStorage.removeItem('da_lehrer'); } catch (x) { } $('fKey').classList.remove('weg'); $('inhalt').classList.add('weg'); } $('fehler').textContent = nein ? 'Der Schlüssel stimmt nicht.' : 'Keine Verbindung zum Server.'; $('stand').textContent = 'Keine Verbindung'; return false; }
+}
+function klassen() { const k = [...new Set(R.map(r => r.klasse))].sort(), s = $('fKlasse'), alt = s.value; s.innerHTML = '<option value="*">alle Klassen</option>' + k.map(x => `<option value="${esc(x)}">${esc(x || 'ohne Klasse')}</option>`).join(''); s.value = k.includes(alt) && alt !== '' ? alt : '*'; }
+const L = () => { const k = $('fKlasse').value; return R.filter(r => k === '*' || r.klasse === k); };
+
+const TABS = { konten: 'Konten', fort: 'Fortschritt', aufgaben: 'Aufgaben', texte: 'Texte', selbst: 'Selbsteinschätzung' };
+function zeig() {
+  $('reiter').innerHTML = Object.entries(TABS).map(([k, n]) => `<button type="button" data-t="${k}" class="${k === TAB ? 'an' : ''}" aria-pressed="${k === TAB}">${n}</button>`).join(''); $('reiter').querySelectorAll('button').forEach(b => b.onclick = () => { TAB = b.dataset.t; zeig(); });
+  $('lSpiel').classList.toggle('weg', !['aufgaben', 'texte', 'selbst'].includes(TAB)); ({ konten, fort, aufgaben, texte, selbst })[TAB]();
+}
+
+/* ---------- Konten ---------- */
+let EINGABE = '', KLASSE = '9a';
+function konten() {
+  const l = L(); $('seite').innerHTML = `<div class="box nodruck"><h2>Konten anlegen</h2><div class="zwei"><div><label class="feld"><span>Ein Name pro Zeile. Bitte nur Vornamen oder Fantasienamen, keine Nachnamen.</span><textarea id="kNamen" spellcheck="false" placeholder="Mia 9a&#10;Lukas 9a&#10;…">${esc(EINGABE)}</textarea></label></div>
+    <div><div class="reihe"><label><span>Klasse</span><input id="kKlasse" value="${esc(KLASSE)}" maxlength="10" style="width:90px"></label><button id="kLos" type="button">Konten anlegen</button></div><p class="matt">Jedes Konto bekommt ein eigenes Zufallskennwort. Es gilt für alle vier Spiele. Du siehst die Kennwörter nur jetzt: Drucke danach die Zugangskarten aus oder speichere die Liste.</p><p class="matt">Willst du ein Kennwort selbst festlegen, schreib es mit einem Semikolon dahinter, zum Beispiel <b>Mia 9a; Leuchtturm22</b>.</p><p class="matt">Schülerinnen und Schüler können sich auch selbst ein Konto anlegen (Knopf „Neues Konto“).</p><p id="kInfo" class="fehler" role="alert"></p></div></div></div>
+    ${NEU.length ? `<div class="box"><h2>Neue Zugänge</h2><div class="rolle"><table><thead><tr><th>Name</th><th>Kennwort</th><th>Status</th></tr></thead><tbody>${NEU.map(n => `<tr><td><b>${esc(n.name)}</b></td><td class="kw">${n.status === 'neu' ? esc(n.pin) : '–'}</td><td>${{ neu: '<span class="ok">angelegt</span>', vergeben: '<span class="fehler">Name schon vergeben, bitte ändern</span>', eingabe: '<span class="fehler">Name (3–30 Zeichen) oder Kennwort (ab 4 Zeichen) passt nicht</span>', voll: '<span class="fehler">Höchstzahl der Konten erreicht</span>' }[n.status] || esc(n.status)}</td></tr>`).join('')}</tbody></table></div><div class="reihe nodruck" style="margin-top:10px"><button id="kKarten" type="button">Zugangskarten drucken</button><button class="leise" id="kCsv" type="button">Liste speichern (CSV)</button><button class="leise" id="kWeg" type="button">Liste schließen</button></div></div>` : ''}
+    <div class="box"><h2>Vorhandene Konten (${l.length})</h2><div class="rolle"><table><thead><tr><th>Name</th><th>Klasse</th><th>angelegt</th><th>zuletzt gespielt</th><th class="nodruck">Aktionen</th></tr></thead><tbody>${l.map(r => `<tr><td><b>${esc(r.name)}</b>${r.gesperrt ? ' <span class="fehler">kurz gesperrt</span>' : ''}</td><td>${esc(r.klasse || '–')}</td><td>${datum(r.seit)}</td><td>${datum(r.zuletzt)}</td><td class="nodruck"><button class="leise klein" type="button" data-a="pin" data-i="${r.id}">Neues Kennwort</button> <button class="leise klein" type="button" data-a="name" data-i="${r.id}">Ändern</button> <button class="leise klein" type="button" data-a="reset" data-i="${r.id}" ${Object.keys(r.s).some(i => i !== 'kurzgeschichte') ? '' : 'disabled'}>Spiel zurücksetzen</button> <button class="leise klein" type="button" data-a="weg" data-i="${r.id}">Löschen</button></td></tr>`).join('') || '<tr><td colspan="5" class="matt">Noch keine Konten in dieser Auswahl.</td></tr>'}</tbody></table></div></div>`;
+  $('kNamen').oninput = () => { EINGABE = $('kNamen').value; }; $('kKlasse').oninput = () => { KLASSE = $('kKlasse').value; }; $('kLos').onclick = anlegen;
+  if ($('kKarten')) { $('kKarten').onclick = () => karten(NEU.filter(n => n.status === 'neu')); $('kCsv').onclick = () => csv('Zugaenge_Deutsch-Adventures', [['Name', 'Klasse', 'Kennwort', 'Adresse']].concat(NEU.filter(n => n.status === 'neu').map(n => [n.name, n.klasse, n.pin, HUB]))); $('kWeg').onclick = () => { if (confirm('Die Kennwörter werden danach nicht mehr angezeigt. Liste schließen?')) { NEU = []; zeig(); } }; }
+  $('seite').querySelectorAll('[data-a]').forEach(b => b.onclick = () => aktion(b.dataset.a, R.find(r => r.id === b.dataset.i)));
+}
+async function anlegen() {
+  const Z = $('kNamen').value.split('\n').map(z => z.trim()).filter(Boolean), kl = $('kKlasse').value.trim(), info = $('kInfo'); if (!Z.length) { info.textContent = 'Bitte mindestens einen Namen eintragen.'; return; } if (Z.length > 60) { info.textContent = 'Bitte höchstens 60 Namen auf einmal.'; return; }
+  const liste = Z.map(z => { const i = z.indexOf(';'), n = (i < 0 ? z : z.slice(0, i)).trim().replace(/\s+/g, ' '), p = i < 0 ? '' : z.slice(i + 1).trim(); return { benutzer: n, pin: p || kennwort(), klasse: kl }; });
+  $('kLos').disabled = true; info.textContent = 'Konten werden angelegt …';
+  try { const erg = await rpc('da_konten_anlegen', { p_liste: liste }); const neu = erg.map((e, i) => ({ name: e.benutzer, status: e.status, pin: liste[i].pin, klasse: kl })); NEU = NEU.filter(n => n.status === 'neu').concat(neu); EINGABE = neu.map((n, i) => n.status === 'neu' ? null : Z[i]).filter(Boolean).join('\n'); await laden(true); }
+  catch (e) { info.textContent = 'Das hat nicht geklappt: ' + e.message; $('kLos').disabled = false; }
+}
+async function aktion(a, r) {
+  if (!r) return; try {
+    if (a === 'pin') { const p = prompt(`Neues Kennwort für „${r.name}“ (mindestens 4 Zeichen):`, kennwort()); if (!p) return; const ok = await rpc('kg_pin_neu', { eintrag: r.id, neue_pin: p }); if (ok === false) return alert('Das Kennwort ist zu kurz.'); NEU = NEU.filter(n => n.name !== r.name).concat([{ name: r.name, klasse: r.klasse, pin: p, status: 'neu' }]); await laden(true); }
+    if (a === 'name') { const n = prompt('Benutzername:', r.name); if (n == null) return; const k = prompt('Klasse:', r.klasse); if (k == null) return; const e = await rpc('da_konto_aendern', { eintrag: r.id, p_benutzer: n, p_klasse: k }); if (e !== 'ok') return alert({ vergeben: 'Diesen Namen gibt es schon.', eingabe: 'Der Name braucht 3 bis 30 Zeichen.' }[e] || 'Das hat nicht geklappt.'); await laden(true); }
+    if (a === 'reset') { const I = Object.keys(r.s).filter(i => i !== 'kurzgeschichte'), w = prompt(`Welches Spiel von „${r.name}“ soll auf null gesetzt werden?\n${I.map((i, n) => `${n + 1} = ${SP[i].titel}`).join('\n')}`, I.length === 1 ? '1' : ''); if (!w) return; const i = I[+w - 1]; if (!i) return alert('Bitte eine der Zahlen eingeben.'); if (!confirm(`„${SP[i].titel}“ von ${r.name} mit allen Speicherplätzen löschen? Das lässt sich nicht rückgängig machen.`)) return; await rpc('da_stand_loeschen', { eintrag: r.id, p_spiel: i }); await laden(true); }
+    if (a === 'weg') { if (!confirm(`Konto „${r.name}“ mit allen Spielständen in allen Spielen endgültig löschen?`)) return; await rpc('kg_loeschen', { eintrag: r.id }); await laden(true); }
+  } catch (e) { alert('Das hat nicht geklappt: ' + e.message); }
+}
+function karten(K) { if (!K.length) return; $('karten').innerHTML = K.map(k => `<div class="zk"><div><h3>Deutsch-Adventures${k.klasse ? ' · Klasse ' + esc(k.klasse) : ''}</h3><p>Benutzername:<br><span class="kw">${esc(k.name)}</span></p><p>Kennwort:<br><span class="kw">${esc(k.pin)}</span></p><p>Gilt für alle vier Spiele. Verrate dein Kennwort niemandem.</p></div><div><img src="qr.png" alt=""><p style="font-size:10px;overflow-wrap:anywhere">${HUB.replace('https://', '')}</p></div></div>`).join(''); document.body.classList.add('kartendruck'); const ab = () => { document.body.classList.remove('kartendruck'); window.removeEventListener('afterprint', ab); }; window.addEventListener('afterprint', ab); const im = $('karten').querySelector('img'); const los = () => window.print(); im.complete ? los() : (im.onload = im.onerror = los); }
+
+/* ---------- Fortschritt ---------- */
+function fort() {
+  const l = L(), akt = l.filter(r => Object.keys(r.s).length); $('seite').innerHTML = `<div class="box kpi"><div><b>${l.length}</b>Konten</div>${IDS.map(i => { const f = l.map(r => r.s[i]).filter(Boolean); return `<div><b>${f.filter(x => x.fertig).length} / ${f.length}</b>${KURZ[i]} geschafft</div>`; }).join('')}</div><div class="box rolle"><table><thead><tr><th>Name</th><th>Klasse</th>${IDS.map(i => `<th>${KURZ[i]}</th>`).join('')}<th>zuletzt gespielt</th></tr></thead><tbody>${l.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.klasse || '–')}</td>${IDS.map(i => { const f = r.s[i]; if (!f) return '<td class="matt">–</td>'; const q = quote(f); return `<td>${f.fertig ? '<span class="ok">✔ geschafft</span>' : `Kapitel ${f.kap} von ${f.kapMax}`}<div class="matt">${q == null ? '' : q + ' % richtig · '}${f.min || 0} Min.${f.tipps ? ' · ' + f.tipps + ' Tipps' : ''}</div>${q == null ? '' : bar(q)}</td>`; }).join('')}<td>${datum(r.zuletzt)}</td></tr>`).join('') || '<tr><td colspan="7" class="matt">Noch keine Konten.</td></tr>'}</tbody></table></div><p class="matt">Der Prozentwert zählt nur Aufgaben, die schon bearbeitet wurden. Freie Texte bekommen die Punkte fürs Schreiben, nicht für den Inhalt.${akt.length < l.length ? ` ${l.length - akt.length} Konten haben noch nichts gespielt.` : ''}</p>`;
+}
+const spiel = () => $('fSpiel').value;
+/* ---------- Aufgaben ---------- */
+function aufgaben() {
+  const i = spiel(), A = SP[i].aufgaben, l = L().map(r => r.s[i]).filter(Boolean); if (i === 'kurzgeschichte') { $('seite').innerHTML = '<div class="box">Die Einzelauswertung für „Der Fall LEKTRON“ findest du in der <a href="../kurzgeschichte/lehrer.html">LEKTRON-Übersicht</a>.</div>'; return; }
+  const Z = Object.entries(A).filter(([, a]) => a.m && a.art !== 'text').map(([k, a]) => { const w = l.map(f => f.ant[k]).filter(Boolean); return { t: a.t, n: w.length, q: w.length ? Math.round(w.reduce((s, x) => s + x[0], 0) / w.reduce((s, x) => s + x[1], 0) * 100) : null }; }).sort((a, b) => (a.q == null) - (b.q == null) || a.q - b.q);
+  $('seite').innerHTML = `<div class="box"><h2>${esc(SP[i].titel)}: Was fällt schwer?</h2><p class="matt">Die schwierigsten Aufgaben stehen oben. ${l.length} Spielstände.</p><div class="rolle"><table><thead><tr><th>Aufgabe</th><th>bearbeitet</th><th style="width:40%">im Schnitt richtig</th></tr></thead><tbody>${Z.map(z => `<tr><td>${esc(z.t)}</td><td>${z.n}</td><td>${z.q == null ? '<span class="matt">noch keine Daten</span>' : z.q + ' %' + bar(z.q)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+/* ---------- Texte ---------- */
+function texte() {
+  const i = spiel(), A = SP[i].aufgaben; if (i === 'kurzgeschichte') { $('seite').innerHTML = '<div class="box">In „Der Fall LEKTRON“ werden keine freien Texte gespeichert.</div>'; return; }
+  const l = L().filter(r => r.s[i] && Object.keys(r.s[i].texte).length); $('seite').innerHTML = `<div class="box"><h2>${esc(SP[i].titel)}: Texte der Schülerinnen und Schüler</h2>${l.map(r => `<h3 style="margin-top:14px">${esc(r.name)} <span class="matt">${esc(r.klasse)}</span></h3>${Object.entries(r.s[i].texte).map(([k, t]) => `<div class="text"><b>${esc((A[k] || {}).t || k)}</b>\n${esc(t)}</div>`).join('')}`).join('') || '<p class="matt">Noch keine Texte.</p>'}</div>`;
+}
+/* ---------- Selbsteinschätzung ---------- */
+function selbst() {
+  const i = spiel(); if (i === 'kurzgeschichte') { $('seite').innerHTML = '<div class="box">Die Reflexion zu „Der Fall LEKTRON“ findest du in der <a href="../kurzgeschichte/lehrer.html">LEKTRON-Übersicht</a>.</div>'; return; }
+  const l = L().map(r => [r, r.s[i]]).filter(x => x[1]), Z = {}, W = {}; l.forEach(([, f]) => { (f.meinung.ziele || []).forEach(([t, w]) => { Z[t] = Z[t] || [0, 0, 0]; Z[t][w]++; }); for (const k in f.meinung) if (k !== 'ziele' && typeof f.meinung[k] === 'string') { W[k] = W[k] || {}; W[k][f.meinung[k]] = (W[k][f.meinung[k]] || 0) + 1; } });
+  $('seite').innerHTML = `<div class="box"><h2>${esc(SP[i].titel)}: Das kann ich jetzt</h2><div class="rolle"><table><thead><tr><th>Lernziel</th><th>Kann ich</th><th>Geht so</th><th>Muss ich üben</th></tr></thead><tbody>${Object.entries(Z).map(([t, w]) => `<tr><td>${esc(t)}</td><td class="ok">${w[2]}</td><td>${w[1]}</td><td class="${w[0] ? 'fehler' : ''}">${w[0]}</td></tr>`).join('') || '<tr><td colspan="4" class="matt">Noch keine Rückmeldungen. Sie kommen am Ende des Spiels.</td></tr>'}</tbody></table></div></div>${Object.entries(W).map(([k, w]) => `<div class="box"><h3>${esc((SP[i].aufgaben[k] || {}).t || k)}</h3><ul style="margin:0">${Object.entries(w).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><b>${n}×</b> ${esc(t)}</li>`).join('')}</ul></div>`).join('')}`;
+}
+
+/* ---------- Ausgabe ---------- */
+function csv(name, Z) { const t = '\ufeff' + Z.map(z => z.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"').join(';')).join('\r\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = name + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('bCsv').onclick = () => csv('Deutsch-Adventures_Fortschritt', [['Name', 'Klasse'].concat(IDS.flatMap(i => ['Kapitel', 'geschafft', 'Prozent richtig', 'Minuten'].map(x => KURZ[i] + ' ' + x)), ['zuletzt gespielt'])].concat(L().map(r => [r.name, r.klasse].concat(IDS.flatMap(i => { const f = r.s[i]; return f ? [f.kap, f.fertig ? 'ja' : 'nein', quote(f), f.min || 0] : ['', '', '', '']; }), [datum(r.zuletzt)]))));
+$('bDruck').onclick = () => window.print(); $('bNeu').onclick = () => laden(); $('fKlasse').onchange = zeig; $('fSpiel').innerHTML = IDS.slice(1).concat(IDS[0]).map(i => `<option value="${i}">${esc(SP[i].titel)}</option>`).join(''); $('fSpiel').onchange = zeig;
+$('bZu').onclick = () => { KEY = ''; R = []; NEU = []; try { sessionStorage.removeItem('da_lehrer'); } catch (e) { } $('inhalt').classList.add('weg'); $('fKey').classList.remove('weg'); $('key').value = ''; $('fehler').textContent = ''; };
+$('fKey').onsubmit = async e => { e.preventDefault(); KEY = $('key').value; if (!KEY) return; $('fehler').textContent = 'Einen Moment …'; if (await laden()) { $('fehler').textContent = ''; $('key').value = ''; } };
+try { KEY = sessionStorage.getItem('da_lehrer') || ''; } catch (e) { } if (KEY) laden();
+</script>
+</body>
+</html>

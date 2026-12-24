@@ -14,6 +14,10 @@ Entwickelt von **Thorsten von Plotho-Kettner** (t.von.plotho-kettner@pagskuelshe
 | `religion/jesus-quiz/` | Religion Klasse 4a/b: Quizshow „Das große Jesus-Quiz“ für 6 Teams (ca. 60 Min.) zur Klassenarbeit – Runden nach „1, 2 oder 3“, „Wer wird Millionär?“, „Der große Preis“, „Familien-Duell“ und Finale mit Einsatz; Punkte, Joker, Lösungen, Ranking, Siegerehrung, Urkunden; für iPad im Querformat optimiert, Splitscreen mit mitlaufendem Punkte-Logger (Knopf ◫) (als App zum Home-Bildschirm hinzufügbar); PowerPoint im iPad-Format und als 16:9-Beamerfassung zum Download; `logger.html` = Punkte-Logger zur PowerPoint (gespielte Felder werden gesperrt, Punkte automatisch summiert) |
 | `geographie/orientierung-5/` | Geographie Klasse 5: Beamer-Präsentation „Sich auf der Erde orientieren“ zur Testvorbereitung – Inputphase (Kontinente & Ozeane, Gradnetz mit drehendem Globus, Luftbild/Karte mit Schieberegler, Maßstab, Himmelsrichtungen, Sonne–Erde–Mond mit Animationen zu Tag/Nacht, Jahr und Mondphasen) und Quiz mit 20 Fragen (je 30-s-Timer, Lösung nach jeder Frage). Steuerung: →/Leertaste/Presenter, F Vollbild, Ü Übersicht, Q zum Quiz, T Timer. `antwortzettel.html` = Antwortzettel zum Drucken (2 pro A4) |
 | `deutsch/kurzgeschichte/` | Deutsch Klasse 9a: Grafikadventure „Kurz & Knapp – Der Fall LEKTRON“ zur Übungsphase Kurzgeschichte (ca. 30–40 Min.), siehe unten |
+| `deutsch/adventures/` | Deutsch Klasse 9a: Startseite aller Deutsch-Adventures mit einem Konto für alle Spiele, dazu der Lehrerbereich `lehrer.html` (Konten für die Klasse anlegen, Ergebnisse), siehe unten |
+| `deutsch/eroerterung/` | Deutsch Klasse 9a: Grafikadventure „Das Geheimnis von Kap Kontra“ zur linearen Erörterung (ca. 40–50 Min.) |
+| `deutsch/lyrik/` | Deutsch Klasse 9a: Grafikadventure „Gleis 9a – Nachtzug ins Gedicht“ zur Textbeschreibung Lyrik (ca. 45–60 Min.) |
+| `deutsch/lektuere/` | Deutsch Klasse 9a: Grafikadventure „Das Foto – Drei Freunde, drei Wege“ zur Klassenlektüre „Als die Welt uns gehörte“ (ca. 40–55 Min., in Etappen) |
 | `religion/kloster/` | Religion Klasse 9: Grafikadventure „Die verlorene Regel – ein Tag im Kloster“ im Stil von Zak McKracken (ca. 90 Min.), siehe unten |
 | `werkstatt/` | Lehrkräfte: Prompt-Werkstatt – 45-Minuten-Workshop zum Leitfaden „Claude im Schulalltag“ mit Login und Speicherständen, siehe unten |
 | `technik/strom-check/` | Technik Klasse 9: „Strom-Check“ zur Klassenarbeit Elektrotechnik – Lernkarten, Quiz, Ohm-Trainer, Farbcode-Trainer, Vorwiderstand-Trainer, Schaltungs-Labor (Schalter klicken, Lampen sehen, Wertetabellen üben), Probe-Klassenarbeit mit Note, Erklärvideo mit Sprecher (MP4), Lernheft mit allen Arbeitsblättern und Lösungen (PDF), Lernzettel (PDF), QR-Code |
@@ -241,3 +245,22 @@ Link: `https://ratpoison-de.github.io/pags-app/religion/kloster/abt/` · QR-Code
 - **Lehrerübersicht:** `deutsch/kurzgeschichte/lehrer.html` mit dem Lehrer-Hauptschlüssel: Fortschritt, Punkte, Spielzeit, Reflexionsantworten (sicher bei / will üben / Notlüge), Kennwort zurücksetzen, Zugang löschen, CSV.
 
 Link: `https://ratpoison-de.github.io/pags-app/deutsch/kurzgeschichte/` · QR-Code: `deutsch/kurzgeschichte/kurzgeschichte-qr.png`
+
+## Deutsch-Adventures (Deutsch 9a: Erörterung, Lyrik, Klassenlektüre)
+
+Drei Point-and-Click-Adventures im Stil von Monkey Island und Zak McKracken für die Klasse 9a (Deutsch, M-Niveau) an der PAGS Külsheim, entwickelt von Thorsten von Plotho-Kettner. Zusammen mit „Der Fall LEKTRON“ und „Villa Kauderwelsch“ decken sie die Themen des Stoffverteilungsplans 2026/27 ab.
+
+| Spiel | Thema | Umfang |
+|---|---|---|
+| **Das Geheimnis von Kap Kontra** (`deutsch/eroerterung/`) | Lineare Erörterung: Themenfrage, Meinung/Behauptung, Argument (Behauptung, Begründung, Beleg/Beispiel, Folgerung), Ordnen nach Gewicht, Gliederung, Einleitung, Überleitungen, Schluss, Überarbeiten, eigener Text | 28 Aufgaben, 5 Kapitel |
+| **Gleis 9a – Nachtzug ins Gedicht** (`deutsch/lyrik/`) | Textbeschreibung Lyrik an Eichendorff „Mondnacht“, Wolfenstein „Städter“ und Lichtenstein „Abschied“ (gemeinfrei) sowie „Die Laterne“ (eigener Text): Basissatz, Inhalt, Form, Reimschema, Metrum, lyrisches Ich, sprachliche Bilder, Zitieren, Deutung; drei wachsende Mustertexte zum Ausdrucken | 36 Aufgaben, 5 Kapitel |
+| **Das Foto – Drei Freunde, drei Wege** (`deutsch/lektuere/`) | Klassenlektüre Liz Kessler, „Als die Welt uns gehörte“: Figuren, Handlung, Zeitgeschichte, Begriffe, Roman und Wirklichkeit, Erzählperspektive, Titel, Themen, Verantwortung, eigener Text aus Sicht einer Figur; Bezug zu Külsheim. Fragt vor jedem Kapitel nach dem Lesestand. Enthält keine Zitate aus dem Roman | 24 Aufgaben, 5 Kapitel |
+
+- **Startseite:** `deutsch/adventures/` – einmal anmelden, alle Spiele mit Fortschritt.
+- **Konten:** Ein Konto (Benutzername + Kennwort, bcrypt) gilt für alle Deutsch-Adventures, auch für LEKTRON (`public.kg_spieler`). Schülerinnen und Schüler legen es selbst an, oder die Lehrkraft legt im Lehrerbereich die ganze Klasse an. Nach vielen falschen Kennwörtern ist ein Konto zehn Minuten gesperrt.
+- **Spielstände:** `public.da_spielstaende`, ein Eintrag je Konto und Spiel, nur über Funktionen erreichbar (`supabase/deutsch-adventures.sql`). Automatisches Speichern nach jeder Handlung plus fünf Speicherplätze; zuerst auf dem Gerät, dann online. Ohne Netz wird das Hochladen nachgeholt. Haben zwei Geräte verschiedene Stände, fragt das Spiel nach. Ohne Konto bleibt der Stand nur auf dem Gerät.
+- **Lehrerbereich:** `deutsch/adventures/lehrer.html` mit dem Lehrer-Hauptschlüssel: Klassenliste einfügen, Kennwörter erzeugen, Zugangskarten drucken, Kennwort neu vergeben, Konto umbenennen oder löschen, einzelnes Spiel zurücksetzen; Fortschritt, schwierige Aufgaben, freie Texte, Selbsteinschätzung, CSV.
+- **Technik:** gemeinsame Engine in `deutsch/engine/` (Räume, Laufen, Verben, Gespräche, Inventar, 16 Aufgabenarten, Ton, Urkunde). Jedes Spiel besteht nur aus `js/bilder.js`, `js/aufgaben-daten.js` und `js/geschichte.js`. Alle Grafiken werden im Code gezeichnet. Ändern sich Aufgaben, muss `deutsch/adventures/daten.js` (Aufgabentitel für den Lehrerbereich) angepasst werden.
+- **Zugänglichkeit:** Tastatur (Ziffern 1–9, Leertaste, Esc), „Gut lesbare Schrift“, Vorlesefunktion, Umschauen-Knopf, gestufte Tipps, jede Aufgabe lässt sich mit „Später“ verschieben.
+
+Links: `https://ratpoison-de.github.io/pags-app/deutsch/adventures/` · `…/deutsch/eroerterung/` · `…/deutsch/lyrik/` · `…/deutsch/lektuere/` · QR-Codes: `apps/qr/deutsch-adventures.png`, `apps/qr/eroerterung.png`, `apps/qr/lyrik.png`, `apps/qr/lektuere.png`

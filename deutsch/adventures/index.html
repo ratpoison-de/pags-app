@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deutsch-Adventures der Klasse 9a</title>
+<meta name="description" content="Alle Grafikadventures für den Deutschunterricht der Klasse 9a an der Pater-Alois-Grimm-Schule Külsheim, entwickelt von Thorsten von Plotho-Kettner.">
+<meta name="author" content="Thorsten von Plotho-Kettner">
+<meta name="theme-color" content="#0d1420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch 9a">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="../engine/adventure.css?v=1">
+<style>
+.seite{max-width:1180px;margin:0 auto;padding:18px 14px 30px}
+.kopf{text-align:center;margin:6px 0 16px}
+.kopf h1{font:1.15rem/1.5 var(--pix);color:var(--akz);text-shadow:3px 3px 0 #000;text-wrap:balance}
+html.lesbar .kopf h1{font-size:1.7rem}
+.kopf p{color:var(--matt)}
+.anmeld{max-width:760px;margin:0 auto 20px}
+.anmeld form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px 10px;align-items:end}
+.anmeld form .eing{margin:0}.anmeld form .btn{margin:0;height:50px}
+.anmeld .reit2{margin-bottom:8px}
+.hallo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem 1rem}
+.spiele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.spielk{background:var(--bg2);border:4px solid #000;box-shadow:0 0 0 3px var(--rand);display:flex;flex-direction:column;color:var(--hell);text-decoration:none}
+.spielk:hover,.spielk:focus-visible{box-shadow:0 0 0 3px var(--akz);outline:0}
+.spielk img{width:100%;height:auto;aspect-ratio:320/150;object-fit:cover;image-rendering:pixelated;display:block;background:#000;border-bottom:4px solid #000}
+.spielk .in{padding:10px 14px 12px;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.spielk h2{font:.66rem/1.5 var(--pix);color:var(--akz)}html.lesbar .spielk h2{font-size:1.1rem}
+.spielk .thema{color:var(--hell);font-size:1.06rem}.spielk .wann{color:var(--matt);font-size:.88rem}
+.spielk .stand{margin-top:auto;padding-top:.35rem;display:flex;align-items:center;gap:.6rem}
+.balken{flex:1;height:14px;background:var(--bg);border:2px solid var(--rand)}.balken i{display:block;height:100%;background:var(--akz2)}.balken.voll i{background:#4aa062}
+.spielk .los{display:inline-block;background:var(--kopf);border:3px solid var(--akz);padding:.35rem .7rem;font:.46rem/1.5 var(--pix);box-shadow:3px 3px 0 #000}html.lesbar .spielk .los{font-size:.85rem;font-weight:700}
+.mehr{margin-top:22px}.mehr h2{font:.6rem/1.5 var(--pix);color:var(--akz);margin-bottom:.4rem}html.lesbar .mehr h2{font-size:1rem}
+.mehr a{color:var(--akz)}.mehr li{margin:.2rem 0}
+.fussz{margin-top:24px;color:var(--matt);font-size:.84rem;text-align:center}.fussz a{color:var(--akz)}
+@media(max-width:700px){.anmeld form,.spiele{grid-template-columns:minmax(0,1fr)}.kopf h1{font-size:.9rem}}
+</style>
+</head>
+<body>
+<main class="seite">
+  <header class="kopf"><h1>Deutsch-Adventures der Klasse 9a</h1><p>Vier Themen, vier Abenteuer, ein Konto · Pater-Alois-Grimm-Schule Külsheim</p></header>
+
+  <section class="kasten anmeld" aria-label="Anmeldung">
+    <div id="aus">
+      <div class="reit2"><button id="tAn" class="an" type="button">Anmelden</button><button id="tNeu" type="button">Neues Konto</button></div>
+      <form id="fLogin">
+        <label class="eing"><span id="lNutzerT">Benutzername</span><input id="lNutzer" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required></label>
+        <label class="eing"><span>Kennwort (mindestens 4 Zeichen)</span><input id="lPin" type="password" autocomplete="current-password" maxlength="40" required></label>
+        <button class="btn gross" id="lLos" type="submit">Anmelden</button>
+        <label class="eing weg" id="lKlasseF"><span>Klasse</span><select id="lKlasse"><option>9a</option><option>9b</option><option>9c</option><option>10a</option><option>10b</option><option value="">andere</option></select></label>
+      </form>
+      <div class="fehlerz" id="lFehler" role="alert"></div>
+      <p class="hinw">Mit einem Konto kannst du an jedem Gerät weiterspielen. Ohne Anmeldung geht es auch: Dann bleibt der Spielstand nur auf diesem Gerät.</p>
+    </div>
+    <div id="an" class="hallo weg"><div><h2 id="hallo" style="margin:0"></h2><p class="hinw" style="margin:0">Du bist für alle Spiele angemeldet, solange dieser Tab offen ist.</p></div><button class="btn" id="bAb" type="button">Abmelden</button></div>
+  </section>
+
+  <section class="spiele" id="spiele" aria-label="Spiele"></section>
+
+  <section class="mehr"><h2>Noch mehr zum Üben</h2><ul class="anl">
+    <li><a href="../villa-kauderwelsch.html">Villa Kauderwelsch</a>: Rechtschreibung und Grammatik</li>
+    <li><a href="../stilmittel.html">DECODE – Operation Rhetorik</a>: Stilmittel</li></ul></section>
+
+  <p class="fussz">Für Lehrkräfte: <a href="lehrer.html">Konten anlegen und Ergebnisse ansehen</a><br>Entwickelt von Thorsten von Plotho-Kettner. Kennwort vergessen? Deine Lehrkraft kann ein neues vergeben.</p>
+</main>
+<script src="../../config.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SPIELE = [
+  { id: 'kurzgeschichte', t: 'Der Fall LEKTRON', th: 'Kurzgeschichte: „Nachts schlafen die Ratten doch“', w: '30 bis 40 Minuten', u: '../kurzgeschichte/', eigen: 1 },
+  { id: 'eroerterung', t: 'Das Geheimnis von Kap Kontra', th: 'Lineare Erörterung', w: '40 bis 50 Minuten', u: '../eroerterung/' },
+  { id: 'lyrik', t: 'Gleis 9a – Nachtzug ins Gedicht', th: 'Textbeschreibung Lyrik: Natur-, Stadt- und Kriegslyrik', w: '45 bis 60 Minuten', u: '../lyrik/' },
+  { id: 'lektuere', t: 'Das Foto', th: 'Klassenlektüre „Als die Welt uns gehörte“', w: '40 bis 55 Minuten, in Etappen zum Lesen', u: '../lektuere/' }
+];
+const GRUND = { eingabe: 'Benutzername: 3 bis 30 Zeichen. Kennwort: mindestens 4 Zeichen.', vergeben: 'Diesen Benutzernamen gibt es schon. Wähle einen anderen.', unbekannt: 'Diesen Benutzernamen gibt es nicht. Neu hier? Dann wähle „Neues Konto“.', pin: 'Das Kennwort stimmt nicht.', gesperrt: 'Zu viele Fehlversuche. Bitte warte 10 Minuten.', voll: 'Es sind keine weiteren Konten möglich.' };
+async function rpc(fn, daten) { const c = window.PAGS_CONFIG, st = new AbortController(), t = setTimeout(() => st.abort(), 15000); try { const r = await fetch(c.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', signal: st.signal, headers: { 'Content-Type': 'application/json', apikey: c.supabaseAnonKey, Authorization: 'Bearer ' + c.supabaseAnonKey }, body: JSON.stringify(daten) }); if (!r.ok) throw new Error('Fehler ' + r.status); return await r.json(); } finally { clearTimeout(t); } }
+const lies = () => { try { return JSON.parse(sessionStorage.getItem('da_sitzung')); } catch (e) { return null; } };
+let neu = false, stand = {};
+/* LEKTRON speichert seinen Fortschritt in einem etwas anderen Format */
+function norm(id, f) { if (!f) return null; if (id === 'kurzgeschichte') return { kap: f.kapitel || 1, kapMax: 5, p: f.punkte || 0, m: f.max || 0, st: f.seiten || 0, stMax: 8, fertig: !!f.fertig }; return f.kap ? f : null; }
+function gastStand(id) { try { const d = JSON.parse(localStorage.getItem('da_' + id + '_gast')); return d && d.fort; } catch (e) { return null; } }
+function zeichne(angemeldet) {
+  $('spiele').innerHTML = SPIELE.map(s => { const f = norm(s.id, angemeldet ? stand[s.id] : gastStand(s.id)); let q = 0; if (f) q = f.fertig ? 100 : Math.max(4, Math.round(((f.kap - 1) / f.kapMax * .5 + (f.stMax ? f.st / f.stMax : 0) * .5) * 100)); return `<a class="spielk" href="${s.u}"><img src="bilder/${s.id}.png" width="640" height="300" alt="" loading="lazy"><div class="in"><h2>${esc(s.t)}</h2><div class="thema">${esc(s.th)}</div><div class="wann">${esc(s.w)}${s.eigen && angemeldet ? ' · bitte im Spiel noch einmal anmelden' : ''}</div><div class="stand"><div class="balken${q === 100 ? ' voll' : ''}" role="img" aria-label="Fortschritt ${q} Prozent"><i style="width:${q}%"></i></div><span>${f ? f.fertig ? 'geschafft!' : 'Kapitel ' + f.kap + ' von ' + f.kapMax : 'noch neu'}</span><span class="los">${f && !f.fertig ? 'Weiter' : 'Spielen'}</span></div></div></a>`; }).join('');
+}
+function zeig(s) { $('aus').classList.toggle('weg', !!s); $('an').classList.toggle('weg', !s); if (s) $('hallo').textContent = 'Hallo ' + s.benutzer + '!'; zeichne(!!s); }
+function reiter(n) { neu = n; $('tAn').classList.toggle('an', !n); $('tNeu').classList.toggle('an', n); $('lKlasseF').classList.toggle('weg', !n); $('lLos').textContent = n ? 'Konto anlegen' : 'Anmelden'; $('lNutzerT').textContent = n ? 'Benutzername (ausgedacht, kein Nachname)' : 'Benutzername'; $('lPin').autocomplete = n ? 'new-password' : 'current-password'; $('lFehler').textContent = ''; }
+async function anmelden(b, p, n, k) { const r = await rpc('da_anmelden', { p_benutzer: b, p_pin: p, p_neu: !!n, p_klasse: n ? k : null, p_spiel: null }); if (!r.ok) return GRUND[r.grund] || 'Das hat nicht geklappt.'; const s = { id: r.id, benutzer: r.benutzer, klasse: r.klasse, pin: p }; try { sessionStorage.setItem('da_sitzung', JSON.stringify(s)); } catch (e) { } stand = r.spiele || {}; zeig(s); return ''; }
+$('tAn').onclick = () => reiter(false); $('tNeu').onclick = () => reiter(true);
+$('fLogin').onsubmit = async ev => { ev.preventDefault(); $('lLos').disabled = true; $('lFehler').textContent = 'Einen Moment …'; try { $('lFehler').textContent = await anmelden($('lNutzer').value.trim(), $('lPin').value, neu, $('lKlasse').value); if (lies()) $('lPin').value = ''; } catch (e) { $('lFehler').textContent = 'Keine Verbindung zum Server. Ohne Anmeldung kannst du trotzdem spielen.'; } finally { $('lLos').disabled = false; } };
+$('bAb').onclick = () => { try { sessionStorage.removeItem('da_sitzung'); } catch (e) { } stand = {}; reiter(false); zeig(null); };
+try { const e = JSON.parse(localStorage.getItem('da_einst')); document.documentElement.classList.toggle('lesbar', !!(e && e.lesbar)); } catch (e) { }
+async function start() { const s = lies(); zeig(null); if (s && s.id) { $('lFehler').textContent = 'Anmeldung wird geprüft …'; try { const f = await anmelden(s.benutzer, s.pin, false); $('lFehler').textContent = f; if (f) sessionStorage.removeItem('da_sitzung'); } catch (e) { $('lFehler').textContent = 'Keine Verbindung zum Server.'; } } }
+start(); window.addEventListener('pageshow', e => { if (e.persisted) start(); });
+</script>
+</body>
+</html>
