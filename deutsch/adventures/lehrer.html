@@ -52,7 +52,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <div class="karten" id="karten"></div>
 <script src="../../config.js"></script>
-<script src="daten.js?v=1"></script>
+<script src="daten.js?v=2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -114,14 +114,14 @@ function karten(K) { if (!K.length) return; $('karten').innerHTML = K.map(k => `
 
 /* ---------- Fortschritt ---------- */
 function fort() {
-  const l = L(), akt = l.filter(r => Object.keys(r.s).length); $('seite').innerHTML = `<div class="box kpi"><div><b>${l.length}</b>Konten</div>${IDS.map(i => { const f = l.map(r => r.s[i]).filter(Boolean); return `<div><b>${f.filter(x => x.fertig).length} / ${f.length}</b>${KURZ[i]} geschafft</div>`; }).join('')}</div><div class="box rolle"><table><thead><tr><th>Name</th><th>Klasse</th>${IDS.map(i => `<th>${KURZ[i]}</th>`).join('')}<th>zuletzt gespielt</th></tr></thead><tbody>${l.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.klasse || '–')}</td>${IDS.map(i => { const f = r.s[i]; if (!f) return '<td class="matt">–</td>'; const q = quote(f); return `<td>${f.fertig ? '<span class="ok">✔ geschafft</span>' : `Kapitel ${f.kap} von ${f.kapMax}`}<div class="matt">${q == null ? '' : q + ' % richtig · '}${f.min || 0} Min.${f.tipps ? ' · ' + f.tipps + ' Tipps' : ''}</div>${q == null ? '' : bar(q)}</td>`; }).join('')}<td>${datum(r.zuletzt)}</td></tr>`).join('') || '<tr><td colspan="7" class="matt">Noch keine Konten.</td></tr>'}</tbody></table></div><p class="matt">Der Prozentwert zählt nur Aufgaben, die schon bearbeitet wurden. Freie Texte bekommen die Punkte fürs Schreiben, nicht für den Inhalt.${akt.length < l.length ? ` ${l.length - akt.length} Konten haben noch nichts gespielt.` : ''}</p>`;
+  const l = L(), akt = l.filter(r => Object.keys(r.s).length); $('seite').innerHTML = `<div class="box kpi"><div><b>${l.length}</b>Konten</div>${IDS.map(i => { const f = l.map(r => r.s[i]).filter(Boolean); return `<div><b>${f.filter(x => x.fertig).length} / ${f.length}</b>${KURZ[i]} geschafft</div>`; }).join('')}</div><div class="box rolle"><table><thead><tr><th>Name</th><th>Klasse</th>${IDS.map(i => `<th>${KURZ[i]}</th>`).join('')}<th>zuletzt gespielt</th></tr></thead><tbody>${l.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.klasse || '–')}</td>${IDS.map(i => { const f = r.s[i]; if (!f) return '<td class="matt">–</td>'; const q = quote(f); return `<td>${f.fertig ? '<span class="ok">✔ geschafft</span>' : `Kapitel ${f.kap} von ${f.kapMax}`}<div class="matt">${q == null ? '' : q + ' % richtig · '}${f.min || 0} Min.${f.tipps ? ' · ' + f.tipps + (f.tipps === 1 ? ' Tipp' : ' Tipps') : ''}</div>${q == null ? '' : bar(q)}</td>`; }).join('')}<td>${datum(r.zuletzt)}</td></tr>`).join('') || '<tr><td colspan="7" class="matt">Noch keine Konten.</td></tr>'}</tbody></table></div><p class="matt">Der Prozentwert zählt nur Aufgaben, die schon bearbeitet wurden. Freie Texte bekommen die Punkte fürs Schreiben, nicht für den Inhalt.${akt.length < l.length ? ` ${l.length - akt.length === 1 ? 'Ein Konto hat' : l.length - akt.length + ' Konten haben'} noch nichts gespielt.` : ''}</p>`;
 }
 const spiel = () => $('fSpiel').value;
 /* ---------- Aufgaben ---------- */
 function aufgaben() {
   const i = spiel(), A = SP[i].aufgaben, l = L().map(r => r.s[i]).filter(Boolean); if (i === 'kurzgeschichte') { $('seite').innerHTML = '<div class="box">Die Einzelauswertung für „Der Fall LEKTRON“ findest du in der <a href="../kurzgeschichte/lehrer.html">LEKTRON-Übersicht</a>.</div>'; return; }
   const Z = Object.entries(A).filter(([, a]) => a.m && a.art !== 'text').map(([k, a]) => { const w = l.map(f => f.ant[k]).filter(Boolean); return { t: a.t, n: w.length, q: w.length ? Math.round(w.reduce((s, x) => s + x[0], 0) / w.reduce((s, x) => s + x[1], 0) * 100) : null }; }).sort((a, b) => (a.q == null) - (b.q == null) || a.q - b.q);
-  $('seite').innerHTML = `<div class="box"><h2>${esc(SP[i].titel)}: Was fällt schwer?</h2><p class="matt">Die schwierigsten Aufgaben stehen oben. ${l.length} Spielstände.</p><div class="rolle"><table><thead><tr><th>Aufgabe</th><th>bearbeitet</th><th style="width:40%">im Schnitt richtig</th></tr></thead><tbody>${Z.map(z => `<tr><td>${esc(z.t)}</td><td>${z.n}</td><td>${z.q == null ? '<span class="matt">noch keine Daten</span>' : z.q + ' %' + bar(z.q)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  $('seite').innerHTML = `<div class="box"><h2>${esc(SP[i].titel)}: Was fällt schwer?</h2><p class="matt">Die schwierigsten Aufgaben stehen oben. ${l.length === 1 ? 'Ein Spielstand' : l.length + ' Spielstände'}.</p><div class="rolle"><table><thead><tr><th>Aufgabe</th><th>bearbeitet</th><th style="width:40%">im Schnitt richtig</th></tr></thead><tbody>${Z.map(z => `<tr><td>${esc(z.t)}</td><td>${z.n}</td><td>${z.q == null ? '<span class="matt">noch keine Daten</span>' : z.q + ' %' + bar(z.q)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 /* ---------- Texte ---------- */
 function texte() {
