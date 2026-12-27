@@ -1,0 +1,82 @@
+@font-face{font-family:"Grenze Gotisch";src:url(schrift/grenze-gotisch.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Grenze";src:url(schrift/grenze-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(schrift/alegreya-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Alegreya Sans";src:url(schrift/alegreya-sans-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--beere:#b7263f;--auf-beere:#fff}
+body[data-licht=nacht]{--oben:#0b1626;--unten:#2b4660;--h1:#1d3248;--h2:#101d2d;--wald:#152639;--wand:#33495f;--balken:#1a2a3b;--fenster:#ffd76a;--stern:#f4d67a;--tafel:#101d2d;--tinte:#eef2f0;--leise:#a9bac6;--linie:#3a5068;--feld:#1a2b3f;--wahl:#ffd76a;color-scheme:dark}
+body[data-licht=tag]{--oben:#8fc0cb;--unten:#e3efdf;--h1:#8fb08d;--h2:#4e7558;--wald:#5f8a6a;--wand:#f6eedb;--balken:#5a4636;--fenster:#40606e;--stern:#ffe08a;--tafel:#f2f6f0;--tinte:#14262b;--leise:#4b6066;--linie:#b5c6bf;--feld:#fff;--wahl:#b7263f;color-scheme:light}
+body[data-licht=abend]{--oben:#5d4a72;--unten:#f2a266;--h1:#8a5a62;--h2:#4a3547;--wald:#6a4657;--wand:#ecd0ae;--balken:#4a3138;--fenster:#ffe08a;--stern:#ffcf7a;--tafel:#fbf0e6;--tinte:#2c1b2a;--leise:#6a5162;--linie:#dcc0b0;--feld:#fff;--wahl:#b7263f;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;display:flex;flex-direction:column;min-height:100dvh;max-width:34rem;margin-inline:auto;font:400 1.125rem/1.4 "Alegreya Sans",system-ui,sans-serif;color:var(--tinte);background:var(--tafel);-webkit-tap-highlight-color:transparent;transition:background-color .9s}
+html{background:#0b1626}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--wahl);outline-offset:2px}
+header{position:absolute;z-index:3;top:0;left:0;right:0;max-width:34rem;margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:calc(env(safe-area-inset-top) + .5rem) .75rem .25rem 1rem;color:#fff;text-shadow:0 1px 3px #0009}
+#runde{font:600 1.35rem/1 "Grenze Gotisch",serif}
+.knoepfe{display:flex;gap:.25rem}
+.knoepfe button{border:0;background:#0b162699;color:#fff;border-radius:1rem;padding:.4rem .75rem;font-size:.95rem;min-height:2.25rem}
+#netz{position:fixed;z-index:9;bottom:0;left:0;right:0;margin:0;padding:.6rem 1rem calc(env(safe-area-inset-bottom) + .6rem);background:#7a1a2b;color:#fff;text-align:center}
+
+/* Das Dorf */
+#dorf{position:relative;flex:none;height:clamp(13rem,37dvh,19rem);overflow:hidden;background:linear-gradient(var(--oben),var(--unten));transition:background 1s}
+.gestirn{position:absolute;left:50%;top:18%;width:4.6rem;height:4.6rem;margin-left:-2.3rem;border-radius:50%;background:var(--stern);box-shadow:0 0 3rem .4rem color-mix(in srgb,var(--stern) 55%,transparent);transition:transform 1.2s cubic-bezier(.3,.8,.3,1),background-color 1s}
+[data-licht=nacht] .gestirn{transform:translateX(2.5rem)}
+[data-licht=tag] .gestirn{transform:translate(-6rem,-.2rem) scale(.85)}
+[data-licht=abend] .gestirn{transform:translate(6rem,3.2rem) scale(1.15)}
+.huegel{position:absolute;inset:auto 0 0;width:100%;height:58%}
+.huegel path{transition:fill 1s}.h1{fill:var(--h1)}.h2{fill:var(--h2)}.wald{fill:var(--wald)}
+#haeuser{position:absolute;inset:auto .4rem .5rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.15rem}
+.haus,.haus:disabled{position:relative;border:0;background:none;padding:.2rem 0 .15rem;display:flex;flex-direction:column;align-items:center;min-width:0;border-radius:.8rem;color:#fff;cursor:default;opacity:1}
+.haus svg{width:100%;height:5.4rem;overflow:visible;transition:transform .2s}
+.haus .wand{fill:var(--wand)}.haus .balken{fill:var(--balken)}.haus .fe{fill:var(--fenster)}
+.haus .dach{fill:var(--dach)}
+[data-licht=nacht] .haus .dach{fill:color-mix(in srgb,var(--dach) 60%,#0b1626)}
+.haus path,.haus rect{transition:fill .8s}
+.haus .bretter{display:none;stroke:var(--balken);stroke-width:4;stroke-linecap:round}
+.haus.tot .wand{fill:color-mix(in srgb,var(--wand) 45%,#4a5560)}.haus.tot .dach{fill:#4a5560}.haus.tot .fe{fill:#1b242c}.haus.tot .bretter{display:block;stroke:#8a7a68}
+.haus b,.haus i{display:block;max-width:100%;white-space:nowrap;font-size:1rem;line-height:1.15;text-shadow:0 1px 3px #000c;font-style:normal}
+.haus i{font-size:.85rem;min-height:1.15em}
+.haus.weg b::after{content:" ⏸";font-size:.75em}
+.haus.leer svg{opacity:.35}
+.haus.offen{cursor:pointer;background:#0b162640;box-shadow:inset 0 0 0 2px #ffffff90}
+.haus.gewaehlt{background:#0b162699;box-shadow:inset 0 0 0 4px #ffd76a}
+.haus.gewaehlt svg{transform:translateY(-.25rem)}
+
+/* Die Tafel */
+main{flex:1;padding:1.1rem 1.1rem calc(env(safe-area-inset-bottom) + 1.2rem);display:flex;flex-direction:column;gap:.8rem}
+h1,h2{font:700 2.2rem/1.05 "Grenze",serif;margin:0;text-wrap:balance}
+h3{font:700 1.1rem/1.2 "Alegreya Sans",sans-serif;margin:.9rem 0 .2rem}
+p{margin:0;text-wrap:pretty}
+.leise{color:var(--leise)}.klein{font-size:1rem;color:var(--leise)}
+.haupt,.neben{width:100%;min-height:3.25rem;border-radius:.9rem;padding:.55rem 1rem;font-weight:700;font-size:1.15rem;border:2px solid var(--linie);background:var(--feld)}
+.haupt{background:var(--beere);border-color:var(--beere);color:var(--auf-beere)}
+button:disabled:not(.haus){background:var(--feld);border-color:var(--linie);color:var(--leise);cursor:default}
+.haupt:not(:disabled):active,.neben:not(:disabled):active{transform:translateY(2px)}
+.text{display:block;margin-inline:auto;border:0;background:none;text-decoration:underline;text-underline-offset:.2em;color:var(--leise);padding:.6rem;font-size:1rem;align-self:center}
+.unten{margin-top:auto;display:flex;flex-direction:column;gap:.6rem;padding-top:.4rem}
+label{font-weight:700;display:block;margin-bottom:.25rem}
+input{width:100%;min-height:3.25rem;border:2px solid var(--linie);border-radius:.9rem;background:var(--feld);padding:.4rem .9rem;font-size:1.25rem}
+#code{text-transform:uppercase;letter-spacing:.2em}
+.fehler{color:var(--tinte);border:2px solid var(--beere);border-radius:.9rem;padding:.6rem .9rem}
+.reihe{display:flex;gap:.6rem;align-items:flex-end}.reihe>div{flex:1}.reihe .neben{width:auto}
+.einladung{display:flex;gap:1rem;align-items:center}
+.einladung svg{flex:none;width:8.5rem;height:8.5rem;background:#fff;border-radius:.7rem;padding:.4rem}
+.raumcode{font:700 1.7rem/1.1 "Alegreya Sans",sans-serif;letter-spacing:.12em}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:700;padding:0;margin-bottom:.3rem}
+.wahl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--linie);border-radius:.9rem;overflow:hidden}
+.wahl button{border:0;background:var(--feld);min-height:2.8rem;padding:.25rem;font-size:1rem}
+.wahl button+button{border-left:2px solid var(--linie)}
+.wahl button[aria-pressed=true]{background:var(--tinte);color:var(--tafel);font-weight:700}
+.uhr{font:700 3.2rem/1 "Alegreya Sans",sans-serif;font-variant-numeric:tabular-nums}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+.liste li{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--linie);padding:.3rem 0}
+ol,ul{margin:.2rem 0;padding-left:1.3rem}
+.halten{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#karte{position:fixed;inset:0;z-index:5;background:#0b1626f2;color:#eef2f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;text-align:center;padding:1.5rem 1.5rem 9rem;pointer-events:none}
+#karte svg{width:7.5rem;height:7.5rem;fill:#f4d67a}
+#karte h2{font-size:2.8rem}#karte p{max-width:21rem}
+dialog{border:0;border-radius:1.1rem;max-width:min(32rem,calc(100vw - 1.5rem));max-height:88dvh;padding:1.2rem;background:var(--tafel);color:var(--tinte)}
+dialog::backdrop{background:#0b1626cc}dialog li{margin:.25rem 0}dialog form{margin-top:1rem}dialog .klein{margin-top:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

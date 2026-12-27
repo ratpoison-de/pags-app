@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Werwolf zu viert</title>
+<meta name="description" content="Werwolf für vier Spieler, jeder am eigenen Handy. Die App ist der Erzähler.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1b2c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1b2c'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23f4d67a'/%3E%3Cpath d='M15 12l11 9h12l11-9 2 20-7 11-8 11h-8l-8-11-7-11z' fill='%230e1b2c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-licht="nacht">
+<header>
+  <span id="runde">Werwolf</span>
+  <span class="knoepfe">
+    <button id="stimme" type="button" aria-pressed="false">Vorlesen: aus</button>
+    <button id="regeln" type="button">Regeln</button>
+  </span>
+</header>
+<p id="netz" role="status" hidden>Keine Verbindung. Ich versuche es weiter …</p>
+<section id="dorf" aria-label="Das Dorf">
+  <div class="gestirn" aria-hidden="true"></div>
+  <svg class="huegel" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 60 C60 20 120 34 180 52 S310 20 400 48 V120 H0Z"/><path class="wald" d="M0 66l8-22 8 20 9-28 9 28 8-20 8 22zM338 58l9-26 9 26 9-32 10 32 8-22 9 22 8-14v20z"/><path class="h2" d="M0 84 C90 62 190 92 270 78 S360 70 400 80 V120 H0Z"/></svg>
+  <div id="haeuser"></div>
+</section>
+<main id="tafel" aria-live="polite"></main>
+<div id="karte" hidden></div>
+<dialog id="regelblatt">
+  <h2 tabindex="-1" autofocus style="outline:0">So geht’s</h2>
+  <p>Vier Leute, ein Dorf. Eine Person ist heimlich der <b>Werwolf</b>. Die anderen drei wollen ihn finden, bevor es zu spät ist.</p>
+  <h3>Die Rollen</h3>
+  <ul>
+    <li><b>Werwolf:</b> holt sich ab der zweiten Nacht jede Nacht jemanden.</li>
+    <li><b>Seherin:</b> erfährt jede Nacht von einer Person, ob sie der Werwolf ist.</li>
+    <li><b>Hexe:</b> hat einen Trank und kann damit einmal im Spiel jemanden retten oder vergiften.</li>
+    <li><b>Dorfbewohner:</b> hat keine Fähigkeit, aber eine Stimme.</li>
+    <li><b>Jäger:</b> darf noch einmal schießen, wenn er ausscheidet. Er kann den Dorfbewohner ersetzen.</li>
+  </ul>
+  <h3>Der Ablauf</h3>
+  <ol>
+    <li><b>Nacht:</b> Alle tippen gleichzeitig, auch wer nichts zu tun hat. So verrät sich niemand. In der ersten Nacht passiert keinem etwas.</li>
+    <li><b>Tag:</b> Redet miteinander. Wer verhält sich seltsam?</li>
+    <li><b>Abstimmung:</b> Wer die meisten Stimmen hat, muss gehen – aber nur mit mindestens zwei Stimmen und ohne Gleichstand.</li>
+  </ol>
+  <h3>Wer gewinnt?</h3>
+  <p>Das Dorf, wenn der Werwolf ausscheidet. Der Werwolf, wenn nur noch er und eine weitere Person übrig sind.</p>
+  <p>Wer ausscheidet, wird zum Geist, sieht alle Rollen und verrät nichts.</p>
+  <p class="klein">Gespeichert werden nur euer Spielname und der Spielstand, ohne Anmeldung. Alte Runden werden beim Anlegen eines neuen Spiels gelöscht.</p>
+  <form method="dialog"><button class="haupt">Alles klar</button></form>
+</dialog>
+<script src="qrcode.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>
